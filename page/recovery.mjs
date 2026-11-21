@@ -60,9 +60,9 @@ export function stagedIncident(linkedRequest) {
     steps: [
       { name: "Detect", s: "done", note: "Alicia (Meridian) replied questioning the S$380 quote" },
       { name: "Assess", s: "done", note: "1 client affected · money · reversible → medium severity" },
-      { name: "Contain", s: "done", note: "Client reply agent paused. Held: H01 and T01, both quote the old S$380 logo price" },
+      { name: "Contain", s: "done", note: "Client reply agent paused. Held: 2 quotes to new enquiries that use the old S$380 logo price." },
       { name: "Correct", s: "wait", note: "Correction passed the quality desk, awaiting your approval. Optional goodwill gesture below" },
-      { name: "Fix the cause", s: "wait", note: "Linked to " + linkNote(linkedRequest) + ", no duplicate created. Approving it releases the 2 held quotes" },
+      { name: "Fix the cause", s: "wait", note: "Linked to the change request \"Lock in S$450 as the logo price\", waiting for your approval. Approving it corrects and sends the 2 held quotes." },
       { name: "Log", s: "todo", note: "Record what happened, who was told, what changed" },
     ],
     log: [
@@ -92,7 +92,7 @@ export function approvedIncident(inc, goodwillChoice) {
   steps[3] = { name: "Correct", s: "done", note: gw.status === "approved"
     ? "Correction approved and sent to Alicia (Meridian), with the goodwill gesture"
     : "Correction approved and sent to Alicia (Meridian)" };
-  steps[4] = { name: "Fix the cause", s: "wait", note: "Approve the price-logo change to release the 2 held quotes (H01, T01)" };
+  steps[4] = { name: "Fix the cause", s: "wait", note: "Linked to the change request \"Lock in S$450 as the logo price\", waiting for your approval. Approving it corrects and sends the 2 held quotes." };
   const log = [...inc.log,
     { event: "Corrected", detail: "Correction sent to Alicia (Meridian); client reply agent resumed", by: "founder" }];
   if (gw.status === "approved") log.push({ event: "Goodwill", detail: "10% off Alicia's next invoice, founder-approved", by: "founder" });
@@ -105,7 +105,7 @@ export function takeoverIncident(inc, text, goodwillChoice) {
   const { gw } = withGoodwill(inc, goodwillChoice);
   const steps = inc.steps.map(s => ({ ...s }));
   steps[3] = { name: "Correct", s: "done", note: "You took over and sent your own correction" };
-  steps[4] = { name: "Fix the cause", s: "wait", note: "Approve the price-logo change to release the 2 held quotes (H01, T01)" };
+  steps[4] = { name: "Fix the cause", s: "wait", note: "Linked to the change request \"Lock in S$450 as the logo price\", waiting for your approval. Approving it corrects and sends the 2 held quotes." };
   const log = [...inc.log,
     { event: "Corrected", detail: "Founder took over and sent their own correction to Alicia (Meridian); client reply agent resumed", by: "founder" }];
   if (gw.status === "approved") log.push({ event: "Goodwill", detail: "10% off Alicia's next invoice, founder-approved", by: "founder" });
@@ -116,7 +116,7 @@ export function takeoverIncident(inc, text, goodwillChoice) {
 // Approving the price-logo change (step 5) releases the held quotes, corrected to S$450.
 export function releaseHeld(inc) {
   const steps = inc.steps.map(s => ({ ...s }));
-  steps[4] = { name: "Fix the cause", s: "done", note: "2 held quotes corrected and sent (H01, T01 now S$450)" };
+  steps[4] = { name: "Fix the cause", s: "done", note: "2 held quotes corrected and sent to new enquiries (now S$450)" };
   steps[5] = { name: "Log", s: "done", note: "Incident logged: cause, correction, and who was told" };
   return { ...inc, status: "resolved", held_released: true, steps,
     log: [...inc.log,

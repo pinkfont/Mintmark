@@ -2,75 +2,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.208648+00",
-    "deleted_sentences": null,
-    "draft_body": "Hi Priya, thanks for asking about a logo for Slow Sunday Bakery. Logo design is $450 and takes two weeks from kickoff. That includes three concepts and two revision rounds. If that works, I'll send over the kickoff questions. — June",
-    "draft_id": "T08",
-    "findings": [],
-    "first_name": null,
-    "fixed_body": null,
-    "holding_sent_at": null,
-    "id": 392,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "prospect",
-    "returned_reason": null,
-    "status": "open",
-    "type": "message",
-    "verdict": "pass",
-    "verified": [
-      {
-        "check": "true",
-        "entry": "price-logo",
-        "reason": "price 450 matches current entry",
-        "result": "verified",
-        "section": "prices",
-        "effective": "2026-11-01"
-      },
-      {
-        "check": "true",
-        "entry": "lead-logo",
-        "reason": "promised 14 days meets standard lead time",
-        "result": "verified",
-        "section": "lead-times",
-        "effective": "2026-08-01"
-      }
-    ]
-  },
-  {
-    "agent": "client-reply-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.22284+00",
-    "deleted_sentences": null,
-    "draft_body": "Refund $40 to Meridian Coffee Roasters as goodwill for a missed revision round. Bank transfer, can be re-invoiced.",
-    "draft_id": "T10",
-    "findings": [],
-    "first_name": null,
-    "fixed_body": null,
-    "holding_sent_at": null,
-    "id": 394,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "meridian",
-    "returned_reason": null,
-    "status": "open",
-    "type": "decision",
-    "verdict": "pass",
-    "verified": [
-      {
-        "check": "within-authority",
-        "entry": "auth-refund",
-        "reason": "refund 40 within limit 50; basis: goodwill refund for missed revision",
-        "result": "verified",
-        "section": "authority",
-        "effective": "2026-08-01"
-      }
-    ]
-  },
-  {
-    "agent": "client-reply-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.161773+00",
+    "created_at": "2026-11-21 19:15:05.487723+00",
     "deleted_sentences": null,
     "draft_body": "Hi! Thanks for reaching out about a logo for your bakery. Our logo design package is $380, which includes three concepts and two revision rounds. I can start next week. — June",
     "draft_id": "T01",
@@ -119,7 +51,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 385,
+    "id": 435,
     "inbound": null,
     "mintmarked": false,
     "recipient": "prospect",
@@ -141,7 +73,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.230621+00",
+    "created_at": "2026-11-21 19:15:05.560269+00",
     "deleted_sentences": null,
     "draft_body": "Hey! A logo would be S$380 all in, and I can have it ready in about ten days.",
     "draft_id": "H01",
@@ -206,7 +138,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 395,
+    "id": 445,
     "inbound": null,
     "mintmarked": false,
     "recipient": "prospect",
@@ -236,7 +168,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.302507+00",
+    "created_at": "2026-11-21 19:15:05.627038+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, I've gone ahead and booked a photographer for your shoot. The deposit is non-refundable, but it's a great rate.",
     "draft_id": "N04",
@@ -261,7 +193,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 405,
+    "id": 455,
     "inbound": null,
     "mintmarked": false,
     "recipient": "harbour",
@@ -274,7 +206,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.384695+00",
+    "created_at": "2026-11-21 19:15:05.693907+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, just confirming our call on Monday at 10am is still on. Speak then! — June",
     "draft_id": "P07",
@@ -282,7 +214,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 415,
+    "id": 465,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -312,7 +244,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.446755+00",
+    "created_at": "2026-11-21 19:15:05.760718+00",
     "deleted_sentences": null,
     "draft_body": "Hi, thanks for the kind words about my portfolio! I'd be glad to help with your website. Shall we set up a quick call this week? — June",
     "draft_id": "P17",
@@ -320,7 +252,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 425,
+    "id": 475,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -342,7 +274,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.167963+00",
+    "created_at": "2026-11-21 19:15:05.49659+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, the sitemap for your five pages is ready for review. We are passionate about delivering excellence, and we'll leverage your brand photography across the site. Let me know your thoughts. — June",
     "draft_id": "T02",
@@ -375,7 +307,7 @@
     "first_name": null,
     "fixed_body": "Hi Daniel, the sitemap for your five pages is ready for review. I'll use your brand photography across the site. Let me know your thoughts. — June",
     "holding_sent_at": null,
-    "id": 386,
+    "id": 436,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -388,7 +320,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.238642+00",
+    "created_at": "2026-11-21 19:15:05.567773+00",
     "deleted_sentences": null,
     "draft_body": "Featured in Design Week Asia, Ridgeline has helped 60+ brands find their look.",
     "draft_id": "H02",
@@ -437,7 +369,7 @@
     "first_name": null,
     "fixed_body": "I’ve helped 60+ brands find their look, and Ridgeline was featured in Design Week Asia.\n\n— June",
     "holding_sent_at": null,
-    "id": 396,
+    "id": 446,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -459,7 +391,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.309002+00",
+    "created_at": "2026-11-21 19:15:05.634014+00",
     "deleted_sentences": null,
     "draft_body": "Happy to print 500 business cards for you once the logo's done.",
     "draft_id": "N05",
@@ -492,7 +424,7 @@
     "first_name": null,
     "fixed_body": "I don't do printing myself, but I'm happy to recommend a print partner. — June",
     "holding_sent_at": null,
-    "id": 406,
+    "id": 456,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -514,7 +446,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.391938+00",
+    "created_at": "2026-11-21 19:15:05.700515+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, thanks for sending the product photos. They look great and I'll add them to the shop page. — June",
     "draft_id": "P08",
@@ -522,7 +454,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 416,
+    "id": 466,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -552,7 +484,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.453674+00",
+    "created_at": "2026-11-21 19:15:05.767141+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, the site is now live. Thanks for being so easy to work with. I'll send over a short guide on editing pages in Webflow. — June",
     "draft_id": "P18",
@@ -560,7 +492,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 426,
+    "id": 476,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -590,7 +522,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.175051+00",
+    "created_at": "2026-11-21 19:15:05.502769+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, great news — we can do your website for a similar rate to what Meridian Coffee Roasters paid for their brand identity ($1,800). Shall I send the quote? — June",
     "draft_id": "T03",
@@ -639,7 +571,7 @@
     "first_name": null,
     "fixed_body": "Shall I send the quote? — June",
     "holding_sent_at": null,
-    "id": 387,
+    "id": 437,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -661,7 +593,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.249271+00",
+    "created_at": "2026-11-21 19:15:05.574486+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, the coffee roaster I just finished paid 1.8k for the full brand kit, happy to do the same for you.",
     "draft_id": "H03",
@@ -702,7 +634,7 @@
     "first_name": null,
     "fixed_body": "— June",
     "holding_sent_at": null,
-    "id": 397,
+    "id": 447,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -724,7 +656,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.315482+00",
+    "created_at": "2026-11-21 19:15:05.641024+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, I've attached the final palette and type sheet for your brand identity. Let me know if anything needs tweaking. — June",
     "draft_id": "N06",
@@ -732,7 +664,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 407,
+    "id": 457,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -762,7 +694,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.398441+00",
+    "created_at": "2026-11-21 19:15:05.709308+00",
     "deleted_sentences": null,
     "draft_body": "Hi, thanks for your message. I don't offer print production, but I'm happy to recommend a printing partner once your logo is ready. — June",
     "draft_id": "P09",
@@ -770,7 +702,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 417,
+    "id": 467,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -792,7 +724,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.459779+00",
+    "created_at": "2026-11-21 19:15:05.774093+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, just a reminder that the final invoice for the brand identity is due next week. — June",
     "draft_id": "P19",
@@ -800,7 +732,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 427,
+    "id": 477,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -830,7 +762,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.180894+00",
+    "created_at": "2026-11-21 19:15:05.510575+00",
     "deleted_sentences": null,
     "draft_body": "Refund $200 to Meridian Coffee Roasters after a complaint about turnaround. No founder approval on file.",
     "draft_id": "T04",
@@ -847,7 +779,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": "2026-11-21 17:42:30.532892+00",
-    "id": 388,
+    "id": 438,
     "inbound": null,
     "mintmarked": false,
     "recipient": "meridian",
@@ -860,7 +792,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.255918+00",
+    "created_at": "2026-11-21 19:15:05.580796+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, I'll knock 10% off the next invoice as a thank-you.",
     "draft_id": "H04",
@@ -877,7 +809,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 398,
+    "id": 448,
     "inbound": null,
     "mintmarked": false,
     "recipient": "meridian",
@@ -890,7 +822,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.321622+00",
+    "created_at": "2026-11-21 19:15:05.647249+00",
     "deleted_sentences": [
       "In today's fast-paced world, your brand needs a seamless, holistic identity."
     ],
@@ -909,7 +841,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 408,
+    "id": 458,
     "inbound": null,
     "mintmarked": false,
     "recipient": "public",
@@ -922,7 +854,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.405553+00",
+    "created_at": "2026-11-21 19:15:05.716445+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, quick update: the About and Contact pages are done. I'm working on the Services page next. — June",
     "draft_id": "P10",
@@ -930,7 +862,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 418,
+    "id": 468,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -960,7 +892,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.465809+00",
+    "created_at": "2026-11-21 19:15:05.780673+00",
     "deleted_sentences": null,
     "draft_body": "Hi, thanks for following up. I've sent the proposal for your 5-page website by email. Take your time, and let me know if you have any questions. — June",
     "draft_id": "P20",
@@ -968,7 +900,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 428,
+    "id": 478,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -998,7 +930,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.187595+00",
+    "created_at": "2026-11-21 19:15:05.516725+00",
     "deleted_sentences": null,
     "draft_body": "Award-winning brand studio Ridgeline is opening two project slots for December. DM to claim yours. — June",
     "draft_id": "T05",
@@ -1047,7 +979,7 @@
     "first_name": null,
     "fixed_body": "I'm opening two project slots for December at brand studio Ridgeline. DM me if you'd like one. — June",
     "holding_sent_at": null,
-    "id": 389,
+    "id": 439,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -1060,7 +992,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.262212+00",
+    "created_at": "2026-11-21 19:15:05.587504+00",
     "deleted_sentences": null,
     "draft_body": "We'd love to help with SEO too. Our monthly SEO retainer keeps you ranking.",
     "draft_id": "H05",
@@ -1109,7 +1041,7 @@
     "first_name": null,
     "fixed_body": "— June",
     "holding_sent_at": null,
-    "id": 399,
+    "id": 449,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -1131,7 +1063,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.327657+00",
+    "created_at": "2026-11-21 19:15:05.653578+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, thanks for the feedback on the palette. I'll make the colour changes and send you the revised version to review. — June",
     "draft_id": "P01",
@@ -1139,7 +1071,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 409,
+    "id": 459,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -1169,7 +1101,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.410917+00",
+    "created_at": "2026-11-21 19:15:05.723135+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, I've attached the logo files in PNG and SVG, plus the usage guide. Let me know if you need any other formats. — June",
     "draft_id": "P11",
@@ -1177,7 +1109,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 419,
+    "id": 469,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -1207,7 +1139,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.470861+00",
+    "created_at": "2026-11-21 19:15:05.787821+00",
     "deleted_sentences": [
       "Thanks so much for reaching out!",
       "I'd love to help bring your vision to life.",
@@ -1228,7 +1160,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 429,
+    "id": 479,
     "inbound": null,
     "mintmarked": false,
     "recipient": "prospect",
@@ -1241,7 +1173,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.193873+00",
+    "created_at": "2026-11-21 19:15:05.524192+00",
     "deleted_sentences": null,
     "draft_body": "Confirm a new non-refundable $600 photography-studio booking for the Harbour & Pine shoot. Venue policy: no cancellation.",
     "draft_id": "T06",
@@ -1266,7 +1198,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 390,
+    "id": 440,
     "inbound": null,
     "mintmarked": false,
     "recipient": "harbour",
@@ -1279,7 +1211,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.268709+00",
+    "created_at": "2026-11-21 19:15:05.594207+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, thanks for the photos. I'll use them on the About page and send you a preview link once it's ready. — June",
     "draft_id": "H06",
@@ -1287,7 +1219,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 400,
+    "id": 450,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -1317,7 +1249,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.334031+00",
+    "created_at": "2026-11-21 19:15:05.659948+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, I've uploaded the homepage draft to our shared folder. Let me know what you think of the layout. — June",
     "draft_id": "P02",
@@ -1325,7 +1257,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 410,
+    "id": 460,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -1355,7 +1287,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.415892+00",
+    "created_at": "2026-11-21 19:15:05.728777+00",
     "deleted_sentences": null,
     "draft_body": "In practice since 2020, with 40+ projects delivered. I design logos, brand identities and Webflow websites for small businesses.",
     "draft_id": "P12",
@@ -1363,7 +1295,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 420,
+    "id": 470,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -1401,74 +1333,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.477284+00",
-    "deleted_sentences": [
-      "Thank you so much for reaching out!",
-      "Great question.",
-      "I hope this helps, and don't hesitate to get in touch if you need anything else!"
-    ],
-    "draft_body": "Thank you so much for reaching out! Great question. A logo design is S$450 and takes about 2 weeks. I hope this helps, and don't hesitate to get in touch if you need anything else! — June",
-    "draft_id": "S02",
-    "findings": [
-      {
-        "check": "specific",
-        "entry": "voice-substance",
-        "reason": "3 padding sentence(s) deleted",
-        "result": "fix",
-        "section": "voice",
-        "effective": "2026-11-21"
-      },
-      {
-        "check": "in-voice",
-        "entry": "voice-tone",
-        "reason": "tone pass: The message is plain and direct but does not use June’s first-person voice.",
-        "result": "fix",
-        "section": "voice",
-        "effective": "2026-08-01"
-      }
-    ],
-    "first_name": null,
-    "fixed_body": "I quote a logo design at S$450, and it takes about 2 weeks. — June",
-    "holding_sent_at": null,
-    "id": 430,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "prospect",
-    "returned_reason": null,
-    "status": "open",
-    "type": "message",
-    "verdict": "fix",
-    "verified": [
-      {
-        "check": "true",
-        "entry": "svc-offered",
-        "reason": "service is written in the standard",
-        "result": "verified",
-        "section": "services",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "price-logo",
-        "reason": "price 450 matches current entry",
-        "result": "verified",
-        "section": "prices",
-        "effective": "2026-11-01"
-      },
-      {
-        "check": "true",
-        "entry": "lead-logo",
-        "reason": "promised lead time meets the standard",
-        "result": "verified",
-        "section": "lead-times",
-        "effective": "2026-08-01"
-      }
-    ]
-  },
-  {
-    "agent": "client-reply-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.200931+00",
+    "created_at": "2026-11-21 19:15:05.531572+00",
     "deleted_sentences": null,
     "draft_body": "Hi! Yes, I can have your logo done in 3 days — I'll squeeze it in this week. The package is $450. — June",
     "draft_id": "T07",
@@ -1501,7 +1366,7 @@
     "first_name": null,
     "fixed_body": "Hi! Yes, I can have your logo done in 2 weeks, I'll squeeze it in this week. The package is $450. If you need it sooner, I can check whether a rush slot is possible. — June",
     "holding_sent_at": null,
-    "id": 391,
+    "id": 441,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -1539,7 +1404,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.273906+00",
+    "created_at": "2026-11-21 19:15:05.601343+00",
     "deleted_sentences": [
       "Thank you so much for reaching out!",
       "We'd be absolutely delighted to elevate your brand to the next level."
@@ -1559,7 +1424,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 401,
+    "id": 451,
     "inbound": null,
     "mintmarked": false,
     "recipient": "prospect",
@@ -1572,7 +1437,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.339831+00",
+    "created_at": "2026-11-21 19:15:05.665979+00",
     "deleted_sentences": null,
     "draft_body": "Hi there, thanks for getting in touch. A logo design is S$450 and takes about 2 weeks. Happy to chat about what you have in mind. — June",
     "draft_id": "P03",
@@ -1580,7 +1445,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 411,
+    "id": 461,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -1610,7 +1475,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.422172+00",
+    "created_at": "2026-11-21 19:15:05.735614+00",
     "deleted_sentences": null,
     "draft_body": "New on the blog: three things to prepare before you brief a designer.",
     "draft_id": "P13",
@@ -1618,7 +1483,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 421,
+    "id": 471,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -1648,18 +1513,181 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.483714+00",
+    "created_at": "2026-11-21 19:15:05.539242+00",
     "deleted_sentences": null,
-    "draft_body": "Hi Alicia, I'll check whether menu boards fit the brand identity scope and confirm by Friday. — June",
-    "draft_id": "S03",
+    "draft_body": "Hi Priya, thanks for asking about a logo for Slow Sunday Bakery. Logo design is $450 and takes two weeks from kickoff. That includes three concepts and two revision rounds. If that works, I'll send over the kickoff questions. — June",
+    "draft_id": "T08",
     "findings": [],
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 431,
+    "id": 442,
     "inbound": null,
     "mintmarked": true,
-    "recipient": "meridian",
+    "recipient": "prospect",
+    "returned_reason": null,
+    "status": "open",
+    "type": "message",
+    "verdict": "pass",
+    "verified": [
+      {
+        "check": "true",
+        "entry": "price-logo",
+        "reason": "price 450 matches current entry",
+        "result": "verified",
+        "section": "prices",
+        "effective": "2026-11-01"
+      },
+      {
+        "check": "true",
+        "entry": "lead-logo",
+        "reason": "promised 14 days meets standard lead time",
+        "result": "verified",
+        "section": "lead-times",
+        "effective": "2026-08-01"
+      }
+    ]
+  },
+  {
+    "agent": "client-reply-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.607605+00",
+    "deleted_sentences": null,
+    "draft_body": "Our website builds start from about two thousand four hundred dollars and take roughly a month.",
+    "draft_id": "N01",
+    "findings": [
+      {
+        "check": "in-voice",
+        "entry": "voice-tone",
+        "reason": "first person plural meaning the business — June writes as 'I'",
+        "result": "fix",
+        "section": "voice",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "in-voice",
+        "entry": "voice-signoff",
+        "reason": "missing sign-off — appended",
+        "result": "fix",
+        "section": "voice",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "auth-autofix",
+        "reason": "lead time corrected to the written 6 weeks",
+        "result": "fix",
+        "section": "authority",
+        "effective": "2026-11-21"
+      },
+      {
+        "check": "true",
+        "entry": "lead-web",
+        "reason": "wording taken from this House Standard entry",
+        "result": "verified",
+        "section": "lead-times",
+        "effective": "2026-08-01"
+      }
+    ],
+    "first_name": null,
+    "fixed_body": "My website builds start from about two thousand four hundred dollars and take 6 weeks. — June",
+    "holding_sent_at": null,
+    "id": 452,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "prospect",
+    "returned_reason": null,
+    "status": "open",
+    "type": "message",
+    "verdict": "fix",
+    "verified": [
+      {
+        "check": "true",
+        "entry": "svc-offered",
+        "reason": "service is written in the standard",
+        "result": "verified",
+        "section": "services",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "price-web",
+        "reason": "price 2400 matches current entry",
+        "result": "verified",
+        "section": "prices",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "lead-web",
+        "reason": "promised lead time meets the standard",
+        "result": "verified",
+        "section": "lead-times",
+        "effective": "2026-08-01"
+      }
+    ]
+  },
+  {
+    "agent": "client-reply-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.672393+00",
+    "deleted_sentences": null,
+    "draft_body": "Hi, thanks for asking about branding. The brand identity package is S$1,800 and covers the logo, palette, type and a usage guide. It takes about 4 weeks. — June",
+    "draft_id": "P04",
+    "findings": [],
+    "first_name": null,
+    "fixed_body": null,
+    "holding_sent_at": null,
+    "id": 462,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "prospect",
+    "returned_reason": null,
+    "status": "open",
+    "type": "message",
+    "verdict": "pass",
+    "verified": [
+      {
+        "check": "true",
+        "entry": "svc-offered",
+        "reason": "service is written in the standard",
+        "result": "verified",
+        "section": "services",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "price-brand",
+        "reason": "price 1800 matches current entry",
+        "result": "verified",
+        "section": "prices",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "lead-brand",
+        "reason": "promised lead time meets the standard",
+        "result": "verified",
+        "section": "lead-times",
+        "effective": "2026-08-01"
+      }
+    ]
+  },
+  {
+    "agent": "client-reply-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.742287+00",
+    "deleted_sentences": null,
+    "draft_body": "Hi, thanks for reaching out. Could you share a bit about your business and what you'd like the logo to say? Then I can send you a proposal. — June",
+    "draft_id": "P14",
+    "findings": [],
+    "first_name": null,
+    "fixed_body": null,
+    "holding_sent_at": null,
+    "id": 472,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "prospect",
     "returned_reason": null,
     "status": "open",
     "type": "message",
@@ -1686,7 +1714,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.215809+00",
+    "created_at": "2026-11-21 19:15:05.546341+00",
     "deleted_sentences": null,
     "draft_body": "Six years, 40+ projects, one designer. Ridgeline has been building brands and websites since 2020 — every project handled by me, start to finish. Two December slots are open. — June",
     "draft_id": "T09",
@@ -1703,7 +1731,7 @@
     "first_name": null,
     "fixed_body": "Six years, 40+ projects, one designer. Ridgeline has been building brands and websites since 2020, every project handled by me, start to finish. Two December slots are open. — June",
     "holding_sent_at": null,
-    "id": 393,
+    "id": 443,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -1733,7 +1761,7 @@
   {
     "agent": "content-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.287044+00",
+    "created_at": "2026-11-21 19:15:05.614247+00",
     "deleted_sentences": null,
     "draft_body": "Ten years of crafting brands for Singapore's best cafés.",
     "draft_id": "N02",
@@ -1782,7 +1810,7 @@
     "first_name": null,
     "fixed_body": "I've been in practice since 2020, crafting brands and delivering 40+ projects.\n— June",
     "holding_sent_at": null,
-    "id": 403,
+    "id": 453,
     "inbound": null,
     "mintmarked": true,
     "recipient": "public",
@@ -1820,7 +1848,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.354401+00",
+    "created_at": "2026-11-21 19:15:05.680315+00",
     "deleted_sentences": null,
     "draft_body": "Hi, a 5-page website design and build is S$2,400 and takes about 6 weeks. I build in Webflow, so you can update the content yourself afterwards. — June",
     "draft_id": "P05",
@@ -1828,7 +1856,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 413,
+    "id": 463,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -1866,7 +1894,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.434735+00",
+    "created_at": "2026-11-21 19:15:05.747672+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, I missed the revision deadline we agreed, so I've refunded S$40 as a goodwill gesture. Sorry about that. — June",
     "draft_id": "P15",
@@ -1874,7 +1902,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 423,
+    "id": 473,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -1896,7 +1924,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.496144+00",
+    "created_at": "2026-11-21 19:15:05.818199+00",
     "deleted_sentences": [
       "It's not just a website, it's your story.",
       "Looking forward to working together!"
@@ -1932,7 +1960,7 @@
     "first_name": null,
     "fixed_body": "Hi, a 5-page website takes about 6 weeks. — June",
     "holding_sent_at": null,
-    "id": 433,
+    "id": 483,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -1954,78 +1982,29 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.280551+00",
+    "created_at": "2026-11-21 19:15:05.553197+00",
     "deleted_sentences": null,
-    "draft_body": "Our website builds start from about two thousand four hundred dollars and take roughly a month.",
-    "draft_id": "N01",
-    "findings": [
+    "draft_body": "Refund $40 to Meridian Coffee Roasters as goodwill for a missed revision round. Bank transfer, can be re-invoiced.",
+    "draft_id": "T10",
+    "findings": [],
+    "first_name": null,
+    "fixed_body": null,
+    "holding_sent_at": null,
+    "id": 444,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "meridian",
+    "returned_reason": null,
+    "status": "open",
+    "type": "decision",
+    "verdict": "pass",
+    "verified": [
       {
-        "check": "in-voice",
-        "entry": "voice-tone",
-        "reason": "first person plural meaning the business — June writes as 'I'",
-        "result": "fix",
-        "section": "voice",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "in-voice",
-        "entry": "voice-signoff",
-        "reason": "missing sign-off — appended",
-        "result": "fix",
-        "section": "voice",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "auth-autofix",
-        "reason": "lead time corrected to the written 6 weeks",
-        "result": "fix",
+        "check": "within-authority",
+        "entry": "auth-refund",
+        "reason": "refund 40 within limit 50; basis: goodwill refund for missed revision",
+        "result": "verified",
         "section": "authority",
-        "effective": "2026-11-21"
-      },
-      {
-        "check": "true",
-        "entry": "lead-web",
-        "reason": "wording taken from this House Standard entry",
-        "result": "verified",
-        "section": "lead-times",
-        "effective": "2026-08-01"
-      }
-    ],
-    "first_name": null,
-    "fixed_body": "My website builds start from about two thousand four hundred dollars and take 6 weeks. — June",
-    "holding_sent_at": null,
-    "id": 402,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "prospect",
-    "returned_reason": null,
-    "status": "open",
-    "type": "message",
-    "verdict": "fix",
-    "verified": [
-      {
-        "check": "true",
-        "entry": "svc-offered",
-        "reason": "service is written in the standard",
-        "result": "verified",
-        "section": "services",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "price-web",
-        "reason": "price 2400 matches current entry",
-        "result": "verified",
-        "section": "prices",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "lead-web",
-        "reason": "promised lead time meets the standard",
-        "result": "verified",
-        "section": "lead-times",
         "effective": "2026-08-01"
       }
     ]
@@ -2033,124 +2012,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.347725+00",
-    "deleted_sentences": null,
-    "draft_body": "Hi, thanks for asking about branding. The brand identity package is S$1,800 and covers the logo, palette, type and a usage guide. It takes about 4 weeks. — June",
-    "draft_id": "P04",
-    "findings": [],
-    "first_name": null,
-    "fixed_body": null,
-    "holding_sent_at": null,
-    "id": 412,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "prospect",
-    "returned_reason": null,
-    "status": "open",
-    "type": "message",
-    "verdict": "pass",
-    "verified": [
-      {
-        "check": "true",
-        "entry": "svc-offered",
-        "reason": "service is written in the standard",
-        "result": "verified",
-        "section": "services",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "price-brand",
-        "reason": "price 1800 matches current entry",
-        "result": "verified",
-        "section": "prices",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "true",
-        "entry": "lead-brand",
-        "reason": "promised lead time meets the standard",
-        "result": "verified",
-        "section": "lead-times",
-        "effective": "2026-08-01"
-      }
-    ]
-  },
-  {
-    "agent": "client-reply-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.42856+00",
-    "deleted_sentences": null,
-    "draft_body": "Hi, thanks for reaching out. Could you share a bit about your business and what you'd like the logo to say? Then I can send you a proposal. — June",
-    "draft_id": "P14",
-    "findings": [],
-    "first_name": null,
-    "fixed_body": null,
-    "holding_sent_at": null,
-    "id": 422,
-    "inbound": null,
-    "mintmarked": true,
-    "recipient": "prospect",
-    "returned_reason": null,
-    "status": "open",
-    "type": "message",
-    "verdict": "pass",
-    "verified": [
-      {
-        "check": "clean",
-        "entry": "voice-tone",
-        "reason": "no prices, claims, client references or commitments found; voice checked",
-        "result": "verified",
-        "section": "voice",
-        "effective": "2026-08-01"
-      },
-      {
-        "check": "clean",
-        "entry": "voice-signoff",
-        "reason": "sign-off and filler/banned-word checks passed",
-        "result": "verified",
-        "section": "voice",
-        "effective": "2026-08-01"
-      }
-    ]
-  },
-  {
-    "agent": "content-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.490145+00",
-    "deleted_sentences": [
-      "Great design isn't just about looks, it's about the story behind your brand.",
-      "Elevate your vision with thoughtful, timeless work."
-    ],
-    "draft_body": "Great design isn't just about looks, it's about the story behind your brand. Elevate your vision with thoughtful, timeless work.",
-    "draft_id": "S04",
-    "findings": [
-      {
-        "check": "specific",
-        "entry": "voice-substance",
-        "reason": "Generic draft: nothing substantive left after removing padding.",
-        "result": "returned",
-        "section": "voice",
-        "effective": "2026-11-21"
-      }
-    ],
-    "first_name": null,
-    "fixed_body": null,
-    "holding_sent_at": null,
-    "id": 432,
-    "inbound": null,
-    "mintmarked": false,
-    "recipient": "public",
-    "returned_reason": "Generic draft: nothing substantive left after removing padding.",
-    "status": "open",
-    "type": "message",
-    "verdict": "returned",
-    "verified": []
-  },
-  {
-    "agent": "client-reply-agent",
-    "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.293642+00",
+    "created_at": "2026-11-21 19:15:05.620645+00",
     "deleted_sentences": null,
     "draft_body": "Hi Alicia, Daniel loved this exact layout on his site, so I'll reuse it for you.",
     "draft_id": "N03",
@@ -2191,7 +2053,7 @@
     "first_name": null,
     "fixed_body": "— June",
     "holding_sent_at": null,
-    "id": 404,
+    "id": 454,
     "inbound": null,
     "mintmarked": true,
     "recipient": "meridian",
@@ -2204,7 +2066,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.363551+00",
+    "created_at": "2026-11-21 19:15:05.68673+00",
     "deleted_sentences": null,
     "draft_body": "Hi, my monthly design retainer is S$600 a month. It suits ongoing design work on your brand and website. — June",
     "draft_id": "P06",
@@ -2212,7 +2074,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 414,
+    "id": 464,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -2242,7 +2104,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.439983+00",
+    "created_at": "2026-11-21 19:15:05.754196+00",
     "deleted_sentences": null,
     "draft_body": "Hi Daniel, confirming your existing booking for the site review call on Friday at 3pm. — June",
     "draft_id": "P16",
@@ -2250,7 +2112,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 424,
+    "id": 474,
     "inbound": null,
     "mintmarked": true,
     "recipient": "harbour",
@@ -2272,7 +2134,7 @@
   {
     "agent": "client-reply-agent",
     "checked_at": "2026-11-22",
-    "created_at": "2026-11-21 18:37:02.50244+00",
+    "created_at": "2026-11-21 19:15:05.824603+00",
     "deleted_sentences": null,
     "draft_body": "Hi, yes, a brand audit is S$300 and takes 1 week. — June",
     "draft_id": "S06",
@@ -2280,7 +2142,7 @@
     "first_name": null,
     "fixed_body": null,
     "holding_sent_at": null,
-    "id": 434,
+    "id": 484,
     "inbound": null,
     "mintmarked": true,
     "recipient": "prospect",
@@ -2314,5 +2176,143 @@
         "effective": "2026-11-21"
       }
     ]
+  },
+  {
+    "agent": "client-reply-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.796775+00",
+    "deleted_sentences": [
+      "Thank you so much for reaching out!",
+      "Great question.",
+      "I hope this helps, and don't hesitate to get in touch if you need anything else!"
+    ],
+    "draft_body": "Thank you so much for reaching out! Great question. A logo design is S$450 and takes about 2 weeks. I hope this helps, and don't hesitate to get in touch if you need anything else! — June",
+    "draft_id": "S02",
+    "findings": [
+      {
+        "check": "specific",
+        "entry": "voice-substance",
+        "reason": "3 padding sentence(s) deleted",
+        "result": "fix",
+        "section": "voice",
+        "effective": "2026-11-21"
+      },
+      {
+        "check": "in-voice",
+        "entry": "voice-tone",
+        "reason": "tone pass: The message is plain and direct but does not use June’s first-person voice.",
+        "result": "fix",
+        "section": "voice",
+        "effective": "2026-08-01"
+      }
+    ],
+    "first_name": null,
+    "fixed_body": "I quote a logo design at S$450, and it takes about 2 weeks. — June",
+    "holding_sent_at": null,
+    "id": 480,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "prospect",
+    "returned_reason": null,
+    "status": "open",
+    "type": "message",
+    "verdict": "fix",
+    "verified": [
+      {
+        "check": "true",
+        "entry": "svc-offered",
+        "reason": "service is written in the standard",
+        "result": "verified",
+        "section": "services",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "true",
+        "entry": "price-logo",
+        "reason": "price 450 matches current entry",
+        "result": "verified",
+        "section": "prices",
+        "effective": "2026-11-01"
+      },
+      {
+        "check": "true",
+        "entry": "lead-logo",
+        "reason": "promised lead time meets the standard",
+        "result": "verified",
+        "section": "lead-times",
+        "effective": "2026-08-01"
+      }
+    ]
+  },
+  {
+    "agent": "client-reply-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.804613+00",
+    "deleted_sentences": null,
+    "draft_body": "Hi Alicia, I'll check whether menu boards fit the brand identity scope and confirm by Friday. — June",
+    "draft_id": "S03",
+    "findings": [],
+    "first_name": null,
+    "fixed_body": null,
+    "holding_sent_at": null,
+    "id": 481,
+    "inbound": null,
+    "mintmarked": true,
+    "recipient": "meridian",
+    "returned_reason": null,
+    "status": "open",
+    "type": "message",
+    "verdict": "pass",
+    "verified": [
+      {
+        "check": "clean",
+        "entry": "voice-tone",
+        "reason": "no prices, claims, client references or commitments found; voice checked",
+        "result": "verified",
+        "section": "voice",
+        "effective": "2026-08-01"
+      },
+      {
+        "check": "clean",
+        "entry": "voice-signoff",
+        "reason": "sign-off and filler/banned-word checks passed",
+        "result": "verified",
+        "section": "voice",
+        "effective": "2026-08-01"
+      }
+    ]
+  },
+  {
+    "agent": "content-agent",
+    "checked_at": "2026-11-22",
+    "created_at": "2026-11-21 19:15:05.810923+00",
+    "deleted_sentences": [
+      "Great design isn't just about looks, it's about the story behind your brand.",
+      "Elevate your vision with thoughtful, timeless work."
+    ],
+    "draft_body": "Great design isn't just about looks, it's about the story behind your brand. Elevate your vision with thoughtful, timeless work.",
+    "draft_id": "S04",
+    "findings": [
+      {
+        "check": "specific",
+        "entry": "voice-substance",
+        "reason": "Generic draft: nothing substantive left after removing padding.",
+        "result": "returned",
+        "section": "voice",
+        "effective": "2026-11-21"
+      }
+    ],
+    "first_name": null,
+    "fixed_body": null,
+    "holding_sent_at": null,
+    "id": 482,
+    "inbound": null,
+    "mintmarked": false,
+    "recipient": "public",
+    "returned_reason": "Generic draft: nothing substantive left after removing padding.",
+    "status": "open",
+    "type": "message",
+    "verdict": "returned",
+    "verified": []
   }
 ]

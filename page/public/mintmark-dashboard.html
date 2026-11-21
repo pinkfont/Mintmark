@@ -1240,6 +1240,24 @@ function waitLabel(v) {
 }
 function dueLabel(v) { return v.due_at ? timeStr(v.due_at) : ""; }
 function itemOf(v) { return state.queue.find(q => q.id === v.id) || toQueueItem(v); }
+const AGENT_NAME = { "client-reply-agent": "Client reply agent", "content-agent": "Content agent", "away-manager": "Away manager" };
+function agentName(slug) { return AGENT_NAME[slug] || slug; }
+function bookingLabel(v) {
+  const t = (v.draft_body || "").toLowerCase();
+  if (t.includes("studio")) return "Studio booking";
+  if (t.includes("photographer")) return "Photographer booking";
+  return "Booking";
+}
+function plainFact(e) {
+  const f = e.fields || {};
+  if (f.item) return cap(f.item);
+  if (f.claim) return cap(f.claim);
+  if (f.offers) return "Offered services";
+  if (f.excludes) return "Excluded services";
+  if (f.rule) return "A written rule";
+  if (f.text) return cap(f.text);
+  return "A written fact";
+}
 function highlightDeleted(body, deleted) {
   let h = esc(body || "");
   for (const d of (deleted || [])) { const e = esc(d); if (e) h = h.replace(e, `<del class="cut">${e}</del>`); }
@@ -1260,7 +1278,7 @@ function hgroup(name, items, fn) {
 }
 function needsCard(c) {
   if (c.kind === "bundle") {
-    const orig = c.items.map(v => `<div class="noriginal"><b>${esc(v.draft_id)}:</b> ${esc(noDash(v.draft_body || ""))}</div>`).join("");
+    const orig = c.items.map(v => `<div class="noriginal"><b>${esc(bookingLabel(v))}:</b> ${esc(noDash(v.draft_body || ""))}</div>`).join("");
     return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="ndetail">${esc(c.detail)}</div>${orig}<div class="actions"><button class="btn primary" data-bundle="photoshoot" data-bact="approve">Approve both</button><button class="btn danger" data-bundle="photoshoot" data-bact="reject">Reject both</button></div></div>`;
   }
   if (c.kind === "refund") {
@@ -1576,7 +1594,7 @@ function renderIncident() {
     <div class="incident-head">
       <b>${esc(i.title)}</b>
       <span class="sev">${esc(i.severity)} severity</span>
-      <span class="hint">${esc(i.agent)} · ${esc(i.when)}</span>
+      <span class="hint">${esc(agentName(i.agent))} · ${esc(i.when)}</span>
     </div>
     <div class="steps">
       ${i.steps.map((s, idx) => `
@@ -2139,7 +2157,7 @@ $("search").addEventListener("focus", () => go("queue"));
 const LIVE = { active: false, total: 0, pass: 0, fix: 0, block: 0, requests: [], standard: null, entries: [], incident: null };
 const RECIPIENT_NAME = { meridian: "Meridian", harbour: "Harbour & Pine", prospect: "a prospect", public: "Social media" };
 const AGENT_KEY = { "client-reply-agent": "reply", "content-agent": "content", "away-manager": "away" };
-const SOURCE_NAME = { "founder-add": "You", "founder-edit": "Your edit", "founder-undo": "You (undo)", "truth-keeper": "Truth keeper", "recovery": "Recovery", "client-reply-agent": "Client reply agent", "content-agent": "Content agent", "away-manager": "Away manager" };
+const SOURCE_NAME = { "founder-add": "You", "founder-edit": "Your edit", "founder-undo": "You (undo)", "system-setup": "Setup", "truth-keeper": "Truth keeper", "recovery": "Recovery", "client-reply-agent": "Client reply agent", "content-agent": "Content agent", "away-manager": "Away manager" };
 const SOURCE_CLASS = { "truth-keeper": "truth", "recovery": "recovery" };
 const SECTION_ORDER = ["prices", "services", "lead-times", "claims", "voice", "clients", "authority", "away"];
 
@@ -2178,7 +2196,17 @@ function historyTitle(entry, f) {
     "svc-no-seo": "Stopped offering SEO retainers",
     "voice-banned": "Added a banned word after you removed it from three drafts",
     "price-logo": "Raised the logo price from S$380 to S$450",
-    "claim-projects": "Updated the projects claim"
+    "claim-projects": "Updated the projects claim",
+    "voice-substance": "Added a substance rule for replies",
+    "voice-answer": "Added a rule to answer every question",
+    "voice-patterns": "Added the list of slop patterns to cut",
+    "auth-autofix": "Allowed auto-fix from written wording only",
+    "reply-promise": "Set the reply promise to one working day",
+    "holding-reply": "Added a holding reply template",
+    "svc-brand-audit": "Added a service: brand audit",
+    "lead-brand-audit": "Added the brand audit lead time",
+    "voice-greeting": "Added a written greeting",
+    "auth-client-scope": "Limited the client reply agent to the current client"
   };
   if (T[entry]) return T[entry];
   const r = (f.reason || "").trim();
@@ -2206,7 +2234,7 @@ function liveHealth() {
   const todayStr = today.toISOString().slice(0, 10);
   const stale = facts.filter(e => e.fields.review_by && e.fields.review_by < todayStr);
   return { total: facts.length, confirmed: facts.length - stale.length,
-    stale: stale.map(e => ({ text: e.id, age: Math.max(0, Math.round((today - new Date(e.fields.review_by + "T12:00:00")) / 864e5)) + " days" })) };
+    stale: stale.map(e => ({ text: plainFact(e), age: Math.max(0, Math.round((today - new Date(e.fields.review_by + "T12:00:00")) / 864e5)) + " days" })) };
 }
 function awaitingFounder() { return LIVE.requests.filter(r => r.status === "awaiting-founder"); }
 
@@ -2241,7 +2269,7 @@ function toQueueItem(v) {
   const f = blocks[0] || (v.findings || [])[0] || {};
   const rawDraft = v.draft_body || v.fixed_body || "";
   const txt = noDash(String(rawDraft).replace(/\s+/g, " ")).trim();
-  const title = txt.length > 64 ? txt.slice(0, 61) + "…" : (txt || (v.draft_id + " " + v.type));
+  const title = txt.length > 64 ? txt.slice(0, 61) + "…" : (txt || (v.type === "decision" ? "A decision" : "A reply"));
   return {
     id: v.id, kind: v.type === "decision" ? "decision" : "message",
     agent: AGENT_KEY[v.agent] || "reply", to: recipientName(v.recipient),

@@ -35,7 +35,7 @@
         {
           "s": "done",
           "name": "Contain",
-          "note": "Client reply agent paused. Held: H01 and T01, both quote the old S$380 logo price"
+          "note": "Client reply agent paused. Held: 2 quotes to new enquiries that use the old S$380 logo price."
         },
         {
           "s": "wait",
@@ -45,7 +45,7 @@
         {
           "s": "wait",
           "name": "Fix the cause",
-          "note": "Linked to change request #189 (price-logo, awaiting-founder), no duplicate created. Approving it releases the 2 held quotes"
+          "note": "Linked to the change request \"Lock in S$450 as the logo price\", waiting for your approval. Approving it corrects and sends the 2 held quotes."
         },
         {
           "s": "todo",
@@ -80,7 +80,7 @@
       "trigger_text": "Hi June, your website says S$450 for a logo. Which is right?",
       "held_released": false,
       "linked_request": {
-        "id": 189,
+        "id": 207,
         "status": "awaiting-founder",
         "target_entry": "price-logo"
       },
@@ -107,6 +107,6 @@
       }
     },
     "id": 1,
-    "updated_at": "2026-11-21 18:37:02.525+00"
+    "updated_at": "2026-11-21 19:15:05.853+00"
   }
 ]
