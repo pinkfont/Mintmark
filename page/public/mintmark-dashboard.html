@@ -1,0 +1,2204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mintmark Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2efe7;
+    --card: #fbfaf6;
+    --line: #e5e1d5;
+    --ink: #1f2a20;
+    --muted: #6b7266;
+    --sidebar: #3e5b40;
+    --sidebar-deep: #344e36;
+    --sidebar-ink: #e9efe4;
+    --sidebar-muted: #a9b9a3;
+    --green: #4f7a46;
+    --green-soft: #dfe9d3;
+    --pink: #f5c6d3;
+    --pink-deep: #e795ad;
+    --lime: #dfe5a6;
+    --lime-deep: #c2cd6c;
+    --sand: #eddcc3;
+    --sand-deep: #d2ae80;
+    --sage: #c9dba6;
+    --sage-deep: #93b56b;
+    --red: #c4536b;
+    --amber: #b9853f;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  button { font: inherit; cursor: pointer; }
+  .serif { font-family: "Fraunces", Georgia, serif; }
+
+  /* Layout */
+  .app {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    gap: 18px;
+    padding: 16px;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    color: var(--sidebar-ink);
+    border-radius: 24px;
+    padding: 18px 14px;
+    position: sticky;
+    top: 16px;
+    height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 16px;
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--lime);
+    color: var(--sidebar);
+    display: grid; place-items: center;
+    font-family: "Fraunces", serif; font-weight: 600; font-size: 18px;
+    flex: none;
+  }
+  .brand b { display: block; font-size: 15px; }
+  .brand span { font-size: 12px; color: var(--sidebar-muted); }
+  .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--sidebar-muted); padding: 12px 10px 6px;
+  }
+  .nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    color: inherit; text-decoration: none; font-weight: 500;
+  }
+  .nav a:hover { background: rgba(255,255,255,.07); }
+  .nav a.active { background: var(--pink); color: #5a2b39; }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .badge {
+    margin-left: auto; background: var(--lime); color: var(--sidebar);
+    font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px;
+  }
+  .nav a.agent { padding: 9px 12px; font-size: 13px; font-weight: 500; }
+  .nav a.agent.active .status { background: rgba(255,255,255,.55); color: #5a2b39; }
+  .agent .status {
+    margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 99px;
+    background: rgba(255,255,255,.1); color: var(--sidebar-muted);
+  }
+  .agent .status.on { background: var(--sage); color: var(--sidebar-deep); }
+  .agent .status.paused { background: var(--pink); color: #5a2b39; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sidebar-muted); flex: none; }
+  .dot.on { background: var(--sage); }
+  .dot.paused { background: var(--pink-deep); }
+  .away-btn {
+    margin-top: auto; width: 100%; display: flex; align-items: center; gap: 12px;
+    background: var(--sidebar-deep); color: var(--sidebar-ink); border: 0;
+    border-radius: 16px; padding: 14px; text-align: left;
+  }
+  .away-btn:hover { background: #2e4630; }
+  .away-btn svg { width: 20px; height: 20px; flex: none; }
+  .away-btn .txt { display: flex; flex-direction: column; min-width: 0; }
+  .away-btn .txt b { font-size: 13.5px; }
+  .away-btn .txt span { font-size: 12px; color: var(--sidebar-muted); }
+  .away-btn .pill { margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: rgba(255,255,255,.1); color: var(--sidebar-muted); }
+  .away-btn.on { background: var(--sage); color: var(--sidebar-deep); }
+  .away-btn.on .txt span { color: #4a6340; }
+  .away-btn.on .pill { background: var(--sidebar); color: var(--sidebar-ink); }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 4px 2px 18px; }
+  .search {
+    flex: 1; max-width: 360px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 12px; color: var(--muted);
+  }
+  .search input { border: 0; outline: 0; background: none; font: inherit; color: var(--ink); width: 100%; }
+  .search svg { width: 16px; height: 16px; flex: none; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--pink); color: #5a2b39;
+    display: grid; place-items: center; font-weight: 600;
+  }
+
+  /* Hero */
+  .hero {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  h1 {
+    font-family: "Fraunces", serif; font-weight: 500;
+    font-size: 40px; letter-spacing: -0.02em; margin: 0 0 6px; line-height: 1.1;
+  }
+  .hero p { margin: 0; color: var(--muted); max-width: 560px; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 7px 12px; font-size: 12.5px; color: var(--muted);
+  }
+  .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button {
+    border: 0; background: none; padding: 5px 12px; border-radius: 8px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .seg button.on { background: var(--green-soft); color: var(--green); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 500;
+  }
+  .btn:hover { border-color: #cfcabb; }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.primary:hover { background: #456b3d; }
+  .btn.danger { color: var(--red); }
+
+  .away-banner {
+    display: none; align-items: center; gap: 12px;
+    background: var(--green-soft); border: 1px solid #cddbbd;
+    border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; color: #2f4a2c;
+  }
+  .away-banner.show { display: flex; }
+
+  /* Stat cards */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stat {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius); padding: 18px; min-height: 128px;
+  }
+  .stat .blob { position: absolute; width: 104px; height: 104px; right: -22px; top: -26px; opacity: .55; }
+  .stat .k { font-size: 13px; font-weight: 500; position: relative; }
+  .stat .v { font-family: "Fraunces", serif; font-size: 38px; font-weight: 500; line-height: 1.1; margin-top: 10px; position: relative; display: flex; align-items: center; gap: 10px; }
+  .stat .delta { font-family: "Inter", sans-serif; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,.6); border-radius: 99px; padding: 2px 8px; }
+  .stat .sub { font-size: 12px; opacity: .75; margin-top: 6px; position: relative; }
+  .s-pink { background: var(--pink); color: #4f2532; }
+  .s-pink .blob { background: var(--pink-deep); border-radius: 50% 50% 50% 0; }
+  .s-lime { background: var(--lime); color: #3f4419; }
+  .s-lime .blob { background: var(--lime-deep); border-radius: 30%; transform: rotate(20deg); }
+  .s-sand { background: var(--sand); color: #4a3720; }
+  .s-sand .blob { background: var(--sand-deep); border-radius: 50%; }
+  .s-sage { background: var(--sage); color: #2d4520; }
+  .s-sage .blob { background: var(--sage-deep); border-radius: 40% 60% 50% 50%; }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; position: relative; min-width: 0; }
+  .span2 { grid-column: span 2; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .card h2 { font-family: "Fraunces", serif; font-weight: 500; font-size: 19px; margin: 0; }
+  .card .hint { font-size: 12px; color: var(--muted); }
+
+  /* Line chart */
+  .chart-top { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .big { font-family: "Fraunces", serif; font-size: 44px; font-weight: 500; line-height: 1; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .chart-wrap { position: relative; flex: 1; min-width: 280px; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .tip {
+    position: absolute; pointer-events: none; display: none;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(31,42,32,.08);
+    padding: 8px 10px; font-size: 12px; white-space: nowrap;
+  }
+  .tip b { display: block; margin-bottom: 2px; }
+  .agents-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .agent-tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; position: relative; overflow: hidden; }
+  .agent-tile .n { font-family: "Fraunces", serif; font-size: 22px; }
+  .agent-tile .t { font-size: 12px; color: var(--muted); }
+  .agent-tile .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--green); }
+
+  /* Reasons */
+  .reason { margin: 12px 0; }
+  .reason-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .reason-top span:last-child { color: var(--muted); }
+  .track { height: 10px; background: #efece3; border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 99px; background: var(--pink-deep); transition: width .4s; }
+  .fill.top { background: var(--green); }
+
+  /* Queue */
+  .qrow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+  .qrow:first-of-type { border-top: 0; }
+  .ag { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+  .ag.reply { background: var(--pink); color: #5a2b39; }
+  .ag.content { background: var(--lime); color: #3f4419; }
+  .ag.away { background: var(--sand); color: #4a3720; }
+  .qtitle { font-weight: 600; }
+  .qmeta { font-size: 12px; color: var(--muted); }
+  .qreason { font-size: 12.5px; margin-top: 4px; }
+  .fail { display: inline-block; font-size: 11px; font-weight: 600; color: var(--red); background: #fbe7ec; border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .empty { text-align: center; color: var(--muted); padding: 28px 0; }
+
+  /* Change requests */
+  .cr { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .cr .from { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--green); }
+  .cr .from.recovery { color: var(--red); }
+  .cr .from.you { color: var(--amber); }
+  .cr .t { font-weight: 600; margin: 2px 0; }
+  .cr .d { font-size: 12.5px; color: var(--muted); }
+  .cr .actions { justify-content: flex-start; margin-top: 10px; }
+
+  /* Recovery */
+  .incident-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .sev { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 9px; background: #f7e6cf; color: #7a5420; }
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .step { border-radius: 14px; padding: 12px; background: #f5f2ea; }
+  .step .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: #e3dfd3; color: var(--muted); margin-bottom: 8px; }
+  .step.done { background: var(--green-soft); }
+  .step.done .num { background: var(--green); color: #fff; }
+  .step.wait { background: #fdf0e0; }
+  .step.wait .num { background: var(--amber); color: #fff; }
+  .step b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .step span { font-size: 12px; color: var(--muted); }
+  .incident-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* Gauge */
+  .gauge { display: flex; flex-direction: column; align-items: center; }
+  .gauge svg { width: 100%; max-width: 240px; }
+  .gauge .pct { font-family: "Fraunces", serif; font-size: 32px; margin-top: -54px; }
+  .gauge .cap { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .stale { list-style: none; padding: 0; margin: 8px 0 0; }
+  .stale li { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .stale li span:last-child { color: var(--amber); white-space: nowrap; }
+
+  /* Modal and toast */
+  .backdrop { position: fixed; inset: 0; background: rgba(31,42,32,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+  .backdrop.show { display: flex; }
+  .modal { background: var(--card); border-radius: 20px; padding: 22px; width: 100%; max-width: 560px; }
+  .modal h3 { font-family: "Fraunces", serif; font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  .modal textarea { width: 100%; min-height: 140px; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: #fff; resize: vertical; }
+  .modal label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+  .modal .actions { margin-top: 16px; }
+  .modal p { margin: 8px 0 0; color: var(--muted); }
+  .modal ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  .modal li { position: relative; padding: 0 0 10px 22px; font-size: 13.5px; }
+  .modal li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--sage-deep); }
+  .modal .field { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; color: var(--ink); }
+  .modal .field input { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--sidebar); color: #fff; padding: 12px 18px; border-radius: 12px;
+    font-size: 13px; opacity: 0; transition: all .25s; z-index: 30; max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Overview hierarchy */
+  .hero { margin-bottom: 4px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
+  .section-head h2 { font-family: "Fraunces", serif; font-weight: 500; font-size: 22px; margin: 0; }
+  .section-head .hint { font-size: 12.5px; color: var(--muted); }
+  .need {
+    position: relative; overflow: hidden; border: 0; border-radius: var(--radius);
+    padding: 18px 20px; min-height: 156px; text-align: left;
+    display: flex; flex-direction: column; gap: 2px; transition: transform .15s, box-shadow .15s;
+  }
+  .need:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(31,42,32,.08); }
+  .need > * { position: relative; }
+  .need .blob { position: absolute; width: 104px; height: 104px; right: -22px; top: -26px; opacity: .55; }
+  .need .n { font-family: "Fraunces", serif; font-size: 44px; line-height: 1.05; font-weight: 500; }
+  .need .t { font-weight: 600; font-size: 14.5px; }
+  .need .d { font-size: 12.5px; opacity: .8; }
+  .need .go { font-size: 12.5px; font-weight: 600; margin-top: auto; padding-top: 10px; }
+  .need .go { display: inline-flex; align-items: center; gap: 2px; }
+  .need .go svg { width: 15px; height: 15px; transition: transform .15s; }
+  .need:hover .go svg { transform: translateX(2px); }
+  .need.done { background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+  .need.done .blob { display: none; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
+  .kpi .k { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .kpi .v { font-family: "Fraunces", serif; font-size: 30px; font-weight: 500; line-height: 1.15; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+  .kpi .delta { font-family: "Inter", sans-serif; font-size: 11.5px; font-weight: 600; background: var(--green-soft); color: var(--green); border-radius: 99px; padding: 2px 8px; }
+  .sub-head { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 10px; }
+  .card-head .legend { margin-top: 0; }
+  .group-head { display: flex; align-items: baseline; gap: 8px; padding: 16px 0 4px; }
+  .group-head:first-child { padding-top: 0; }
+  .group-head b { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+  .group-head .c { font-size: 12px; font-weight: 600; background: #efece3; border-radius: 99px; padding: 0 8px; }
+  .group-head .d { font-size: 12.5px; color: var(--muted); }
+  .group-head + .qrow { border-top: 0; }
+  .queue-wrap .card-head h2 { font-family: "Fraunces", serif; font-weight: 500; font-size: 19px; margin: 0; }
+  .queue-wrap .card-head .hint { font-size: 12px; color: var(--muted); }
+  .qgroup { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 6px; }
+  .qgroup + .qgroup { margin-top: 18px; }
+  .qgroup .group-head { padding: 0 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .qgroup .group-head b { font-family: "Fraunces", serif; font-size: 18px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .qgroup.decision { border-left: 4px solid var(--sand-deep); }
+  .qgroup.message { border-left: 4px solid var(--pink-deep); }
+  .queue-wrap .empty { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  .recent-card { display: flex; flex-direction: column; }
+  .recent {
+    width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none;
+    padding: 12px 0; color: var(--ink); display: flex; flex-direction: column; gap: 4px;
+  }
+  .recent:first-child { border-top: 0; padding-top: 2px; }
+  .recent:hover .rt { color: var(--green); }
+  .recent .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .recent .age { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .recent .rt { font-weight: 600; font-size: 13.5px; }
+  .recent .rr { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .recent .fail { margin-right: 0; }
+  .link-btn { margin-top: auto; align-self: flex-start; border: 0; background: none; padding: 12px 0 0; color: var(--green); font-weight: 600; font-size: 13px; }
+  .link-btn { display: inline-flex; align-items: center; gap: 2px; }
+  .link-btn svg { width: 15px; height: 15px; transition: transform .15s; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn:hover svg { transform: translateX(2px); }
+  .qrow.flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { 0%, 30% { background: var(--green-soft); } 100% { background: transparent; } }
+
+  .agent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .bullets { margin: 0; padding: 0; list-style: none; }
+  .bullets li { position: relative; padding: 0 0 10px 22px; font-size: 13.5px; }
+  .bullets li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--sage-deep); }
+  .bullets.limits li::before { background: var(--sand-deep); }
+  .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .title-row h1 { margin: 0; }
+  .pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #e3dfd3; color: var(--muted); }
+  .pill.on { background: var(--green-soft); color: var(--green); }
+  .pill.paused { background: #fbe7ec; color: var(--red); }
+  .agent-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .flabel { display: block; font-size: 12.5px; font-weight: 600; margin: 14px 0 6px; color: var(--ink); }
+  .finput { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  textarea.finput { resize: vertical; min-height: 0; margin: 0; }
+  .ferr { color: var(--red); font-size: 12.5px; min-height: 0; margin-top: 8px; }
+
+  .icon-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px;
+  }
+  .icon-btn:hover { border-color: var(--green); color: var(--green); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  /* Overview fits one screen */
+  .topbar { padding: 2px 2px 12px; gap: 12px; }
+  .top-greeting { display: none; margin: 0; flex: 1 1 auto; min-width: 0; font-size: 34px; line-height: 1.15; }
+  main:has(.view[data-view="overview"]:not([hidden])) .top-greeting { display: block; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .top-right .search { flex: 0 1 320px; width: 320px; max-width: none; }
+  .view[data-view="overview"] .section-head { margin: 12px 0 8px; }
+  .view[data-view="overview"] .section-head:first-child { margin-top: 2px; }
+  .needs .need { min-height: 0; padding: 12px 16px; }
+  .need .n { font-size: 30px; }
+  .need .go { padding-top: 4px; }
+  .kpi { padding: 10px 16px; }
+  .kpi .v { font-size: 26px; margin-top: 2px; }
+  .view[data-view="overview"] .grid { margin-top: 10px; }
+  .view[data-view="overview"] .card { padding: 14px 18px; }
+  .view[data-view="overview"] .card-head { margin-bottom: 8px; }
+  .view[data-view="overview"] .sub-head { margin: 10px 0 8px; }
+  .agents-row { margin-top: 0; gap: 10px; }
+  .agent-tile { padding: 8px 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .agent-tile .n { font-size: 20px; order: 2; margin-left: auto; }
+  .agent-tile .n + .t { display: none; }
+  .recent { padding: 8px 0; gap: 2px; }
+  .recent .rt { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .recent .rr { -webkit-line-clamp: 1; }
+  .link-btn { padding-top: 8px; }
+  @media (max-width: 860px) { .topbar { flex-wrap: wrap; } .top-greeting { order: 3; flex-basis: 100%; font-size: 30px; } .top-right { flex: 1 1 auto; } .top-right .search { flex: 1 1 auto; width: auto; } }
+
+  /* Full-text bubble (review queue) */
+  .qrow { cursor: pointer; border-radius: 12px; }
+  .qrow:hover .qtitle { color: var(--green); }
+  .view-modal { position: relative; max-width: 600px; }
+  #viewBackdrop.show .view-modal { animation: bubble .16s ease-out both; }
+  @keyframes bubble { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #viewBackdrop.show .view-modal { animation: none; } }
+  .view-modal .kicker { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .view-modal .meta { font-size: 13px; color: var(--muted); margin-top: 2px; padding-right: 40px; }
+  .bubble-text { margin: 16px 0 4px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; max-height: 48vh; overflow: auto; }
+  .view-why { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin-top: 12px; }
+  .view-why .fail { flex: none; }
+  .x-btn { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+  .x-btn:hover { color: var(--ink); }
+  /* Recovery: take over or approve */
+  .fix-box { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .fix-box .lead { font-size: 13px; color: var(--muted); }
+  .fix-box .bubble-text { margin: 8px 0 12px; font-size: 14px; max-height: none; }
+  .fix-box textarea { width: 100%; min-height: 110px; margin: 8px 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: #fff; resize: vertical; }
+  .fix-box .actions { justify-content: flex-start; }
+  /* House Standard: what Mintmark knows */
+  .knows { margin-bottom: 14px; }
+  .k-block { padding: 16px 0; border-top: 1px solid var(--line); }
+  .k-block:first-of-type { border-top: 0; padding-top: 4px; }
+  .k-block h3 { font-family: "Fraunces", serif; font-weight: 500; font-size: 18px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .k-block h3 .hint { font-family: "Inter", sans-serif; }
+  .k-block p { margin: 0; line-height: 1.55; }
+  .k-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .k-grid .k-block:nth-child(2) { border-top: 0; }
+  .k-grid .k-block:first-child { border-top: 1px solid var(--line); padding-top: 16px; }
+  .k-grid .k-block:nth-child(2) { border-top: 1px solid var(--line); }
+  .k-list { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 14px; line-height: 1.5; }
+  .k-list dt { color: var(--muted); font-weight: 500; }
+  .k-list dd { margin: 0; }
+  .k-note { color: var(--muted); font-size: 12.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12.5px; padding: 2px 10px; border-radius: 99px; background: #f1ede3; border: 1px solid var(--line); }
+  .chip.no { background: #fbe7ec; border-color: #f3cdd7; color: #8e3550; }
+  .knows table.simple td:nth-child(2) { white-space: nowrap; }
+  @media (max-width: 860px) {
+    .k-grid { grid-template-columns: 1fr; }
+    .k-list { grid-template-columns: 1fr; gap: 2px; }
+    .k-list dd { margin-bottom: 8px; }
+    .knows table.simple td:nth-child(2) { white-space: normal; }
+  }
+  /* Change requests, tidied */
+  .cr-title { font-family: "Fraunces", serif; font-weight: 500; font-size: 20px; margin: 6px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .cr-title .c { font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600; background: #e3dfd3; color: var(--muted); border-radius: 99px; padding: 1px 8px; }
+  .cr-pending { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .cr2 { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .cr2 .who { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .cr2 .t { font-weight: 600; font-size: 15.5px; }
+  .cr2 .why { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .ba { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 8px; align-items: center; background: #f5f2ea; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .ba small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .ba .new { font-weight: 600; }
+  .ba svg { color: var(--muted); }
+  .cr2 details { font-size: 12px; color: var(--muted); }
+  .cr2 summary { cursor: pointer; }
+  .cr2 details code { display: block; white-space: pre-wrap; word-break: break-word; margin-top: 6px; background: #f5f2ea; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; }
+  .cr2 .actions { justify-content: flex-start; margin-top: 2px; }
+  .decided { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px; }
+  .drow { display: grid; grid-template-columns: minmax(0, 1fr) 160px 190px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .drow:first-child { border-top: 0; }
+  .drow .t { font-weight: 600; }
+  .drow .r { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .drow .from { color: var(--muted); font-size: 13px; }
+  .out { justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .out.ok { background: var(--green-soft); color: var(--green); }
+  .out.no { background: #fbe7ec; color: #8e3550; }
+  @media (max-width: 860px) {
+    .cr-pending { grid-template-columns: 1fr; }
+    .drow { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  /* Overview: cards end level with the sidebar */
+  .view[data-view="overview"] .chart-wrap { height: 150px; flex: none; }
+  .view[data-view="overview"] #chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 1181px) {
+    main:has(.view[data-view="overview"]:not([hidden])) { min-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+    .view[data-view="overview"]:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .view[data-view="overview"] .grid { flex: 1 1 auto; }
+    .view[data-view="overview"] .grid > .card { display: flex; flex-direction: column; }
+    .view[data-view="overview"] .chart-wrap { height: auto; flex: 1 1 auto; min-height: 90px; }
+    .view[data-view="overview"] #recent { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+  }
+  @media (max-width: 1180px) { #recent > :nth-child(n+4) { display: none; } }
+
+  /* Pages */
+  .view[hidden] { display: none !important; }
+  .page-head { margin-bottom: 18px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px -4px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 99px; padding: 5px 12px 5px 8px; font-size: 13px; font-weight: 500;
+  }
+  .back:hover { border-color: var(--green); color: var(--green); }
+  .back svg { width: 16px; height: 16px; }
+  .page-head h1 { font-size: 34px; }
+  .page-head p { margin: 0; color: var(--muted); max-width: 640px; }
+  .span3 { grid-column: 1 / -1; }
+  .needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cr-grid .cr { margin-bottom: 0; background: var(--card); }
+  table.simple { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.simple th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); }
+  table.simple td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.simple tr:last-child td { border-bottom: 0; }
+  table.simple .muted { color: var(--muted); }
+  .fresh { color: var(--green); font-weight: 600; }
+  .menu-btn {
+    display: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); place-items: center; color: var(--ink); flex: none;
+  }
+  .menu-btn svg { width: 20px; height: 20px; }
+  .scrim { display: none; }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .stats, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .span2 { grid-column: span 2; }
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; padding: 12px; }
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 280px; height: 100vh;
+      border-radius: 0 24px 24px 0; transform: translateX(-105%); transition: transform .25s; z-index: 40;
+    }
+    .sidebar.open { transform: none; }
+    .scrim { position: fixed; inset: 0; background: rgba(31,42,32,.35); z-index: 35; }
+    .scrim.show { display: block; }
+    .menu-btn { display: grid; }
+    .needs, .cr-grid, .agent-grid { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .span2 { grid-column: span 1; }
+    h1 { font-size: 32px; }
+    .agents-row { grid-template-columns: 1fr; }
+    .qrow { grid-template-columns: 40px minmax(0, 1fr); }
+    .qrow .actions { grid-column: 1 / -1; justify-content: flex-start; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .search { max-width: none; }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .sidebar, .topbar, .actions, .controls .btn, .icon-btn { display: none !important; }
+    .app { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div><b>Mintmark</b><span id="bizName">Your business</span></div>
+    </div>
+
+    <nav class="nav">
+      <a href="#overview" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Overview
+      </a>
+    </nav>
+
+    <div class="label">Quality desk</div>
+    <nav class="nav">
+      <a href="#queue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>
+        Review queue <span class="badge" id="navQueue">0</span>
+      </a>
+      <a href="#recovery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>
+        Recovery
+      </a>
+    </nav>
+
+    <div class="label">House Standard</div>
+    <nav class="nav">
+      <a href="#standard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/></svg>
+        Standard
+      </a>
+      <a href="#changes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v4a5 5 0 0 0 5 5h4.5"/></svg>
+        Change requests <span class="badge" id="navChanges">0</span>
+      </a>
+    </nav>
+
+    <div class="side-agents">
+      <div class="label">Agents</div>
+      <nav class="nav">
+        <a class="agent" href="#agent-reply"><span class="dot" id="dotReply"></span>Client reply agent<span class="status" id="stReply"></span></a>
+        <a class="agent" href="#agent-content"><span class="dot on"></span>Content agent<span class="status on">Active</span></a>
+        <a class="agent" href="#agent-away"><span class="dot" id="dotAway"></span>Away manager<span class="status" id="stAway"></span></a>
+      </nav>
+    </div>
+
+    <button class="away-btn" id="awayBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <span class="txt"><b>Away mode</b><span id="awaySub">Cover for me</span></span>
+      <span class="pill" id="awayPill">Off</span>
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main>
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1 id="greeting" class="top-greeting">Good afternoon</h1>
+      <div class="top-right">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search the review queue">
+        </label>
+        <div class="avatar" id="avatar">A</div>
+      </div>
+    </div>
+
+    <div class="away-banner" id="awayBanner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <div><b id="bannerTitle">Away mode is on.</b> The away manager is handling enquiries within your away-mode limits. Anything outside them waits in the review queue.</div>
+    </div>
+
+    <!-- Page: Overview -->
+    <div class="view" data-view="overview">
+      <div class="section-head">
+        <h2>Needs you</h2><span class="hint" id="needsHint"></span>
+      </div>
+      <div class="needs" id="needs"></div>
+
+      <div class="section-head">
+        <h2>How the desk is doing</h2>
+        <div class="controls">
+          <span class="hint" id="asOf"></span>
+          <div class="seg" id="range">
+            <button data-r="7" class="on">7 days</button>
+            <button data-r="30">30 days</button>
+            <button data-r="90">90 days</button>
+          </div>
+          <button class="icon-btn" onclick="window.print()" aria-label="Export" title="Export">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Items checked</div><div class="v"><span id="kChecked">0</span><span class="delta" id="dChecked"></span></div></div>
+        <div class="kpi"><div class="k">Mintmarked first time</div><div class="v"><span id="kFirst">0%</span><span class="delta" id="dFirst"></span></div></div>
+        <div class="kpi"><div class="k">Blocked before sending</div><div class="v"><span id="kBlocked">0</span></div></div>
+        <div class="kpi"><div class="k">House Standard updates</div><div class="v"><span id="kUpdates">0</span></div></div>
+      </div>
+
+      <div class="grid">
+        <section class="card span2">
+          <div class="card-head">
+            <h2>Checks over time</h2>
+            <div class="legend">
+              <span><i style="background:var(--green)"></i>Passed</span>
+              <span><i style="background:var(--sand-deep)"></i>Fixed</span>
+              <span><i style="background:var(--pink-deep)"></i>Blocked</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg id="chart" viewBox="0 0 640 120" role="img" aria-label="Passed, fixed and blocked items over time"></svg>
+            <div class="tip" id="tip"></div>
+          </div>
+          <div class="sub-head">By agent</div>
+          <div class="agents-row" id="agentsRow"></div>
+        </section>
+
+        <section class="card recent-card">
+          <div class="card-head"><h2>Recently blocked</h2><span class="hint" id="recentHint"></span></div>
+          <div id="recent"></div>
+          <button class="link-btn" id="recentAll">View all in the review queue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Page: Review queue -->
+    <div class="view" data-view="queue" hidden>
+      <div class="page-head">
+        <button class="back" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <h1>Review queue</h1>
+        <p>Everything the quality desk blocked waits here. Approve it as it is, edit it, or send it back. Every edit can teach the House Standard.</p>
+      </div>
+      <section class="queue-wrap">
+        <div class="card-head"><h2 id="queueCount">Waiting</h2><span class="hint">Each item shows the check it failed and the House Standard entry behind it</span></div>
+        <div id="queueList"></div>
+      </section>
+    </div>
+
+    <!-- Page: Change requests -->
+    <div class="view" data-view="changes" hidden>
+      <div class="page-head">
+        <button class="back" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <div class="title-row" style="justify-content:space-between">
+          <h1>Change requests</h1>
+          <button class="btn primary" data-addfact>+ Add a fact</button>
+        </div>
+        <p style="margin-top:6px">Only the gatekeeper can change the House Standard. Requests from the truth keeper, recovery, and your own edits wait here for your decision.</p>
+      </div>
+      <div id="changeList"></div>
+    </div>
+
+    <!-- Page: Recovery -->
+    <div class="view" data-view="recovery" hidden>
+      <div class="page-head">
+        <button class="back" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <h1>Recovery</h1>
+        <p>When a mistake reaches a client, recovery contains it, drafts the correction, and fixes the cause so it can't happen twice.</p>
+      </div>
+      <section class="card">
+        <div class="card-head"><h2>Open incident</h2><span class="hint">Mistakes that reached a client</span></div>
+        <div id="incident"></div>
+      </section>
+      <section class="card" style="margin-top:14px">
+        <div class="card-head"><h2>How severity is handled</h2></div>
+        <table class="simple">
+          <thead><tr><th>Severity</th><th>Examples</th><th>What recovery does</th></tr></thead>
+          <tbody>
+            <tr><td><b>High</b></td><td class="muted">Another client's data leaked, legal exposure</td><td>Stops all sending and alerts you at once, even in away mode</td></tr>
+            <tr><td><b>Medium</b></td><td class="muted">Wrong price, a promise you can't keep</td><td>Drafts the correction and waits for your approval</td></tr>
+            <tr><td><b>Low</b></td><td class="muted">A typo, the wrong tone</td><td>Sends the correction automatically and logs it</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- Page: Agent -->
+    <div class="view" data-view="agent" hidden>
+      <div class="page-head">
+        <button class="back" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <div class="title-row"><h1 id="agName">Agent</h1><span class="pill" id="agStatus"></span></div>
+        <p id="agDesc" style="margin-top:6px"></p>
+      </div>
+      <div class="kpis agent-kpis">
+        <div class="kpi"><div class="k">Items checked, last 7 days</div><div class="v" id="agChecked">0</div></div>
+        <div class="kpi"><div class="k">Waiting for you</div><div class="v" id="agWaiting">0</div></div>
+        <div class="kpi"><div class="k">Share of all work</div><div class="v" id="agShare">0%</div></div>
+      </div>
+      <div class="agent-grid">
+        <section class="card">
+          <div class="card-head"><h2>What it does</h2></div>
+          <ul class="bullets" id="agDoes"></ul>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Its limits</h2><span class="hint">Set in the House Standard</span></div>
+          <ul class="bullets limits" id="agRules"></ul>
+          <div id="agAction"></div>
+        </section>
+        <section class="card recent-card" style="grid-column: 1 / -1">
+          <div class="card-head"><h2>Blocked from this agent</h2><span class="hint">Click one to open it in the review queue</span></div>
+          <div id="agBlocked"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Page: House Standard -->
+    <div class="view" data-view="standard" hidden>
+      <div class="page-head">
+        <button class="back" data-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <div class="title-row" style="justify-content:space-between">
+          <h1>House Standard</h1>
+          <button class="btn primary" data-addfact>+ Add a fact</button>
+        </div>
+        <p style="margin-top:6px">The written record of your business that every check is judged against. It gets sharper with every edit you make.</p>
+      </div>
+      <div class="grid" style="margin-top:0">
+        <section class="card knows span3" id="knows"></section>
+        <section class="card">
+          <div class="card-head"><h2>Health</h2><span class="hint">Truth keeper</span></div>
+          <div class="gauge">
+            <svg id="gauge" viewBox="0 0 240 132" role="img" aria-label="Share of facts confirmed recently"></svg>
+            <div class="pct" id="gPct">0%</div>
+            <div class="cap" id="gCap"></div>
+          </div>
+          <ul class="stale" id="staleList"></ul>
+        </section>
+        <section class="card span2">
+          <div class="card-head"><h2>Change history</h2><span class="hint">Every approved change, newest first</span></div>
+          <table class="simple">
+            <thead><tr><th>Change</th><th>From</th><th>When</th><th></th></tr></thead>
+            <tbody id="historyRows"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit modal -->
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle">Edit before sending</h3>
+    <div class="hint" id="mReason"></div>
+    <textarea id="mText"></textarea>
+    <label><input type="checkbox" id="mTeach" checked> Teach Mintmark: send this correction to the gatekeeper as a House Standard change request</label>
+    <div class="actions">
+      <button class="btn" id="mCancel">Cancel</button>
+      <button class="btn primary" id="mSave">Mintmark and send</button>
+    </div>
+  </div>
+</div>
+<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-text" id="vText"></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="actions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"></div>
+
+<!-- Add a fact modal -->
+<div class="backdrop" id="factModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <h3 id="fTitle">Add a fact</h3>
+    <p>Facts you add go straight into the House Standard. The gatekeeper records them in the change history, and the quality desk uses them from the next check.</p>
+    <label class="flabel" for="fSection">Section</label>
+    <select id="fSection" class="finput"></select>
+    <label class="flabel" for="fText">Fact</label>
+    <textarea id="fText" class="finput" rows="3" placeholder="e.g. Our standard package costs $500 and takes 1 week"></textarea>
+    <label class="flabel" for="fDate">Takes effect</label>
+    <input type="date" id="fDate" class="finput" style="max-width:200px">
+    <div class="ferr" id="fErr"></div>
+    <div class="actions">
+      <button class="btn" id="fCancel">Cancel</button>
+      <button class="btn primary" id="fSave">Add to House Standard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Away mode modal -->
+<div class="backdrop" id="awayModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <h3 id="aTitle">Turn on away mode?</h3>
+    <div id="aBody"></div>
+    <div class="actions">
+      <button class="btn" id="aCancel">Cancel</button>
+      <button class="btn primary" id="aConfirm">Turn on away mode</button>
+    </div>
+  </div>
+</div>
+
+<!-- Undo change modal (reuses the away-mode modal styles) -->
+<div class="backdrop" id="undoModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+    <h3 id="uTitle">Undo change?</h3>
+    <div id="uBody"></div>
+    <div class="actions">
+      <button class="btn" id="uCancel">Cancel</button>
+      <button class="btn primary" id="uConfirm">Undo this change</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- SAMPLE DATA ----------
+// Placeholder only, for layout and demo. No real business, client or person.
+// Replace FOUNDER, BUSINESS and everything in `state` with records from the
+// QwenWork database that the Mintmark skills write to.
+const FOUNDER = "June";   // from House Standard meta-business owner (June Tan)
+const BUSINESS = "Ridgeline Studio";   // from House Standard meta-business name
+// Away-mode refund limit, from House Standard away-refund (agent_limit=25, SGD).
+const AWAY_REFUND_LIMIT = "S$25";
+
+const today = new Date();
+const fmt = d => d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
+const dayLabels = n => Array.from({ length: n }, (_, i) => {
+  const d = new Date(today); d.setDate(d.getDate() - (n - 1 - i));
+  return d.toLocaleDateString("en-SG", { weekday: "short" });
+});
+const weekLabels = n => Array.from({ length: n }, (_, i) => {
+  const d = new Date(today); d.setDate(d.getDate() - 7 * (n - 1 - i));
+  return fmt(d);
+});
+
+const REASONS = ["Wrong or stale fact", "Outside authority", "Unproven claim", "No supporting rule", "Wrong recipient", "Irreversible"];
+
+const DATA = {
+  7: {
+    unit: "day", labels: dayLabels(7),
+    pass: [16, 18, 14, 20, 17, 12, 9], fix: [4, 5, 3, 5, 4, 2, 2], block: [2, 1, 3, 2, 1, 1, 1],
+    prev: { checked: 118, first: 70 }, reasons: [4, 2, 2, 1, 1, 1], updates: 6
+  },
+  30: {
+    unit: "week", labels: weekLabels(5),
+    pass: [62, 70, 85, 96, 106], fix: [30, 27, 24, 22, 25], block: [18, 15, 13, 12, 11],
+    prev: { checked: 540, first: 58 }, reasons: [26, 14, 11, 8, 6, 4], updates: 19
+  },
+  90: {
+    unit: "week", labels: weekLabels(13),
+    pass: [30, 34, 38, 41, 45, 50, 55, 58, 62, 70, 85, 96, 106],
+    fix: [28, 30, 31, 30, 29, 31, 30, 29, 30, 27, 24, 22, 25],
+    block: [26, 25, 24, 22, 21, 20, 19, 18, 18, 15, 13, 12, 11],
+    prev: { checked: 1104, first: 41 }, reasons: [90, 48, 40, 26, 24, 16], updates: 47
+  }
+};
+
+const AGENT_SHARE = [
+  { name: "Client reply agent", share: 0.55 },
+  { name: "Content agent", share: 0.3 },
+  { name: "Away manager", share: 0.15 }
+];
+
+const state = {
+  range: 7,
+  away: false,
+  extraUpdates: 0,
+  search: "",
+  editing: null,
+  queue: [
+    { id: 1, kind: "message", agent: "reply", to: "Client A", title: "Quote for standard package", check: "True", age: "12 min ago",
+      reason: "Quotes $380. Prices and packages lists the standard package at $450 from 1 Nov.",
+      draft: "Hi, thanks for reaching out. Our standard package comes to $380 and takes about two weeks. Happy to start whenever you're ready!" },
+    { id: 2, kind: "decision", agent: "away", to: "Client B", title: "Refund for late delivery", check: "Within authority", age: "40 min ago",
+      reason: "Refund of $120. The away-mode limit for refunds is $50.",
+      draft: "Hi, sorry the delivery was late. I've refunded $120 to your card as an apology." },
+    { id: 3, kind: "message", agent: "content", to: "Social media", title: "Promotional post", check: "True", age: "1 h ago",
+      reason: "Claims \"200+ happy clients\". Provable claims records 40 completed projects.",
+      draft: "We've helped 200+ happy clients get results. Here's a look at our latest project." },
+    { id: 4, kind: "message", agent: "reply", to: "Client C", title: "Project update", check: "Right recipient", age: "2 h ago",
+      reason: "Mentions Client A's project. Client boundaries keep each client's projects private.",
+      draft: "Hi, we can reuse the same approach we just used for Client A on your project." },
+    { id: 5, kind: "decision", agent: "away", to: "Client D", title: "Confirm non-refundable booking", check: "Reversible", age: "3 h ago",
+      reason: "The booking is non-refundable. Irreversible decisions always need you.",
+      draft: "Hi, I've confirmed your booking for Saturday 10am. See you then!" },
+    { id: 6, kind: "decision", agent: "reply", to: "Client E", title: "Discount on premium package", check: "Backed by a fact", age: "5 h ago",
+      reason: "Offers 15% off. There is no discount policy in the House Standard.",
+      draft: "Hi, since you're a returning client, I can do 15% off the premium package." }
+  ],
+  changes: [
+    { id: 1, from: "truth", section: "Services", adds: true, title: "Add a new service to Services", detail: "Listed on your website since 14 Nov but missing from the House Standard." },
+    { id: 2, from: "recovery", section: "Prices and packages", title: "Retire the old $380 package price", detail: "Caused the wrong quote sent to Client F. Linked to the open recovery incident." },
+    { id: 3, from: "truth", section: "Prices and packages", title: "Confirm the rush fee", detail: "Not confirmed in 94 days." }
+  ],
+  sections: [
+    { name: "Prices and packages", entries: 9, updated: "1 Nov", eg: "Standard package $450 · Premium package $2,400 · Rush fee $100" },
+    { name: "Services", entries: 6, updated: "14 Oct", eg: "What you offer · what you don't offer" },
+    { name: "Provable claims", entries: 5, updated: "2 Oct", eg: "40 completed projects · testimonials with written permission" },
+    { name: "Voice", entries: 7, updated: "28 Oct", eg: "Warm and direct · avoid \"leverage\" and \"synergy\"" },
+    { name: "Client boundaries", entries: 4, updated: "20 Oct", eg: "Never name one client to another without permission" },
+    { name: "Authority limits", entries: 4, updated: "5 Oct", eg: "Refunds up to $50 alone · no discounts without a written rule" },
+    { name: "Away-mode limits", entries: 3, updated: "5 Oct", eg: "No new commitments · low-severity fixes only" }
+  ],
+  history: [
+    { title: "Standard package price set to $450", from: "You", when: "1 Nov" },
+    { title: "Added \"leverage\" to words to avoid", from: "Your edit", when: "28 Oct" },
+    { title: "New client added to Client boundaries", from: "Truth keeper", when: "20 Oct" }
+  ],
+  facts: { total: 38, confirmed: 35 },
+  stale: [
+    { id: 3, text: "Rush fee", age: "94 days" },
+    { id: null, text: "Turnaround: 5 working days", age: "101 days" },
+    { id: null, text: "Client testimonial", age: "120 days" }
+  ],
+  incident: {
+    title: "Wrong price sent to Client F", severity: "Medium", when: "18 Nov, 4:12 pm", agent: "Client reply agent",
+    steps: [
+      { name: "Detect", s: "done", note: "Client replied asking about the price" },
+      { name: "Assess", s: "done", note: "1 client affected, money, reversible" },
+      { name: "Contain", s: "done", note: "Agent paused, 2 queued drafts held" },
+      { name: "Correct", s: "wait", note: "Correction passed the quality desk, waiting for you" },
+      { name: "Fix the cause", s: "todo", note: "Change request sent to the gatekeeper" }
+    ]
+  }
+};
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const AG = { reply: ["CR", "Client reply agent"], content: ["CA", "Content agent"], away: ["AM", "Away manager"] };
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---------- Header ----------
+function renderHeader() {
+  const h = today.getHours();
+  const part = h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
+  $("greeting").textContent = FOUNDER ? `Good ${part}, ${FOUNDER}` : `Good ${part}`;
+  if (FOUNDER) $("avatar").textContent = FOUNDER[0];
+  else $("avatar").innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  $("bizName").textContent = BUSINESS;
+}
+
+// ---------- Stats ----------
+function renderStats() {
+  const d = DATA[state.range];
+  const passed = sum(d.pass), fixed = sum(d.fix), blocked = sum(d.block);
+  const checked = passed + fixed + blocked;
+  const first = Math.round(passed / checked * 100);
+  const cDelta = Math.round((checked - d.prev.checked) / d.prev.checked * 100);
+  const fDelta = first - d.prev.first;
+
+  $("kChecked").textContent = checked.toLocaleString();
+  $("dChecked").textContent = `${cDelta >= 0 ? "+" : ""}${cDelta}%`;
+  $("kFirst").textContent = `${first}%`;
+  $("dFirst").textContent = `${fDelta >= 0 ? "+" : ""}${fDelta} pts`;
+  $("kBlocked").textContent = blocked;
+  if (LIVE.active) {
+    // Items checked / Mintmarked first time / Blocked before sending come from
+    // all live verdicts, not the sample chart data.
+    $("kChecked").textContent = LIVE.total.toLocaleString();
+    $("dChecked").textContent = "";
+    $("kFirst").textContent = (LIVE.total ? Math.round(LIVE.pass / LIVE.total * 100) : 0) + "%";
+    $("dFirst").textContent = "";
+    $("kBlocked").textContent = LIVE.block;
+  }
+  $("kUpdates").textContent = LIVE.active
+    ? LIVE.entries.filter(e => e.section === "change-history").length
+    : d.updates + state.extraUpdates;
+  $("asOf").textContent = `As of ${fmt(today)}`;
+
+  $("navQueue").textContent = state.queue.length;
+  $("navChanges").textContent = LIVE.active ? awaitingFounder().length : state.changes.length;
+
+  if (LIVE.active) {
+    $("agentsRow").innerHTML = AGENT_SHARE.map(a => {
+      const n = Math.round(LIVE.total * a.share);
+      return `<div class="agent-tile"><div class="t">${esc(a.name)}</div><div class="n">${n}</div>
+        <div class="t">items checked</div><div class="bar" style="width:${a.share * 100}%"></div></div>`;
+    }).join("");
+  } else {
+    $("agentsRow").innerHTML = AGENT_SHARE.map(a => {
+      const n = Math.round(checked * a.share);
+      return `<div class="agent-tile"><div class="t">${esc(a.name)}</div><div class="n">${n}</div>
+        <div class="t">items checked</div><div class="bar" style="width:${a.share * 100}%"></div></div>`;
+    }).join("");
+  }
+}
+
+// ---------- Line chart ----------
+function smooth(pts, base) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = Math.min(base, p1[1] + (p2[1] - p0[1]) / 6);
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = Math.min(base, p2[1] - (p3[1] - p1[1]) / 6);
+    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function renderChart() {
+  const d = DATA[state.range];
+  const box = $("chartWrap");
+  const W = Math.round(box.clientWidth) || 640, H = Math.round(box.clientHeight) || 120, pl = 38, pr = 14, pt = 8, pb = 22;
+  const n = d.labels.length;
+  const maxV = Math.max(...d.pass, ...d.fix, ...d.block);
+  const step = maxV > 60 ? 30 : maxV > 30 ? 10 : 5;
+  const top = Math.ceil(maxV / step) * step;
+  const x = i => pl + (n === 1 ? 0 : i * (W - pl - pr) / (n - 1));
+  const y = v => pt + (1 - v / top) * (H - pt - pb);
+  const base = y(0);
+  const series = [
+    { key: "pass", color: "var(--green)", dash: "" },
+    { key: "fix", color: "var(--sand-deep)", dash: "6 5" },
+    { key: "block", color: "var(--pink-deep)", dash: "" }
+  ];
+
+  let g = "";
+  for (let v = 0; v <= top; v += step) {
+    g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#ebe7dc"/>`;
+    g += `<text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8a9084">${v}</text>`;
+  }
+  const every = n > 8 ? 2 : 1;
+  d.labels.forEach((l, i) => {
+    if (i % every === 0 || i === n - 1)
+      g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8a9084">${esc(l)}</text>`;
+  });
+
+  const passPts = d.pass.map((v, i) => [x(i), y(v)]);
+  g += `<path d="${smooth(passPts, base)} L${x(n - 1)},${base} L${x(0)},${base} Z" fill="var(--green)" opacity="0.08"/>`;
+  series.forEach(s => {
+    const pts = d[s.key].map((v, i) => [x(i), y(v)]);
+    g += `<path d="${smooth(pts, base)}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linecap="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+  });
+  g += `<line id="hoverLine" x1="0" x2="0" y1="${pt}" y2="${base}" stroke="#c8c3b4" stroke-dasharray="3 3" visibility="hidden"/>`;
+  g += `<g id="hoverDots" visibility="hidden">${series.map(s => `<circle r="4" fill="#fff" stroke="${s.color}" stroke-width="2" data-k="${s.key}"/>`).join("")}</g>`;
+  g += `<rect x="${pl}" y="0" width="${W - pl - pr}" height="${H}" fill="transparent" id="hoverArea"/>`;
+
+  const svg = $("chart");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = g;
+
+  const tip = $("tip"), wrap = $("chartWrap");
+  const area = $("hoverArea"), line = $("hoverLine"), dots = $("hoverDots");
+  area.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect();
+    const sx = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((sx - pl) / ((W - pl - pr) / Math.max(1, n - 1)))));
+    line.setAttribute("x1", x(i)); line.setAttribute("x2", x(i)); line.setAttribute("visibility", "visible");
+    dots.setAttribute("visibility", "visible");
+    dots.querySelectorAll("circle").forEach(c => { c.setAttribute("cx", x(i)); c.setAttribute("cy", y(d[c.dataset.k][i])); });
+    tip.innerHTML = `<b>${esc(d.labels[i])}</b>${d.pass[i]} passed · ${d.fix[i]} fixed · ${d.block[i]} blocked`;
+    tip.style.display = "block";
+    const px = x(i) * r.width / W;
+    const left = Math.min(Math.max(px - tip.offsetWidth / 2, 0), wrap.clientWidth - tip.offsetWidth);
+    tip.style.left = left + "px";
+    tip.style.top = "-6px";
+  });
+  area.addEventListener("mouseleave", () => {
+    line.setAttribute("visibility", "hidden"); dots.setAttribute("visibility", "hidden"); tip.style.display = "none";
+  });
+}
+
+function fitRecent() {
+  const box = $("recent"); if (!box) return;
+  const items = [...box.children];
+  items.forEach(el => { el.style.display = ""; });
+  const limit = box.getBoundingClientRect().bottom;
+  items.forEach(el => { if (el.getBoundingClientRect().bottom > limit + 1) el.style.display = "none"; });
+}
+if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(window.__chartRaf); window.__chartRaf = requestAnimationFrame(() => { renderChart(); fitRecent(); }); }).observe($("chartWrap"));
+
+// ---------- Recently blocked (overview preview) ----------
+function renderRecent() {
+  const items = state.queue.slice(0, 6);
+  $("recentHint").textContent = state.queue.length ? `${state.queue.length} waiting` : "";
+  $("recentAll").style.display = state.queue.length ? "" : "none";
+  $("recent").innerHTML = items.length ? items.map(it => `
+    <button class="recent" data-id="${it.id}">
+      <div class="top"><span class="fail">${esc(checkLabel(it.check))}</span><span class="age">${esc(it.age)}</span></div>
+      <div class="rt">${esc(it.title)}</div>
+      <div class="rr">${esc(it.reason)}</div>
+    </button>`).join("")
+    : `<div class="empty">Nothing blocked. Every item went out mintmarked.</div>`;
+  fitRecent();
+}
+function openInQueue(id) {
+  go("queue");
+  setTimeout(() => {
+    const row = document.querySelector(`.qrow[data-row="${id}"]`);
+    if (!row) return;
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+  }, 60);
+}
+$("recent").addEventListener("click", e => {
+  const b = e.target.closest(".recent"); if (b) openInQueue(b.dataset.id);
+});
+$("recentAll").addEventListener("click", () => go("queue"));
+
+// ---------- Review queue ----------
+function renderQueue() {
+  $("queueCount").textContent = state.queue.length
+    ? `${state.queue.length} waiting for you` : "All clear";
+  const q = state.queue.filter(it => {
+    if (!state.search) return true;
+    const s = state.search.toLowerCase();
+    return [it.title, it.to, it.reason, AG[it.agent][1], checkLabel(it.check)].some(f => f.toLowerCase().includes(s));
+  });
+  if (!state.queue.length) {
+    $("queueList").innerHTML = `<div class="empty">Nothing waiting. Every item has been mintmarked.</div>`;
+    return;
+  }
+  if (!q.length) {
+    $("queueList").innerHTML = `<div class="empty">No items match "${esc(state.search)}".</div>`;
+    return;
+  }
+  const GROUPS = [
+    ["decision", "Decisions", "Refunds, discounts and bookings the agents wanted to make"],
+    ["message", "Messages", "Replies and posts that failed a check"]
+  ];
+  const row = it => `
+    <div class="qrow" data-row="${it.id}">
+      <div class="ag ${it.agent}">${AG[it.agent][0]}</div>
+      <div>
+        <div class="qtitle">${esc(it.title)}</div>
+        <div class="qmeta">${esc(AG[it.agent][1])} → ${esc(it.to)} · ${esc(it.age)}</div>
+        <div class="qreason"><span class="fail">${esc(checkLabel(it.check))}</span>${esc(it.reason)}</div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-act="approve" data-id="${it.id}">Approve</button>
+        <button class="btn primary" data-act="edit" data-id="${it.id}">Edit</button>
+        <button class="btn danger" data-act="reject" data-id="${it.id}">Reject</button>
+      </div>
+    </div>`;
+  $("queueList").innerHTML = GROUPS.map(([k, name, desc]) => {
+    const items = q.filter(it => it.kind === k);
+    if (!items.length) return "";
+    return `<div class="qgroup ${k}"><div class="group-head"><b>${name}</b><span class="c">${items.length}</span><span class="d">${desc}</span></div>` + items.map(row).join("") + `</div>`;
+  }).join("");
+}
+
+async function approveItem(it) {
+  await setStatus(it.id, "approved");
+  removeQueue(it.id);
+  toast(`Approved and sent to ${it.to}. Logged as your override.`);
+}
+async function rejectItem(it) {
+  await setStatus(it.id, "rejected");
+  removeQueue(it.id);
+  toast(`Rejected. ${AG[it.agent][1]} will redraft.`);
+}
+$("queueList").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (b) {
+    const it = state.queue.find(q => q.id === Number(b.dataset.id)); if (!it) return;
+    if (b.dataset.act === "approve") await approveItem(it);
+    else if (b.dataset.act === "reject") await rejectItem(it);
+    else openEdit(it);
+    return;
+  }
+  const row = e.target.closest(".qrow");
+  if (row) {
+    const it = state.queue.find(q => q.id === Number(row.dataset.row));
+    if (it) openView(it, row);
+  }
+});
+
+// ---------- Full-text bubble ----------
+let viewTarget = null;
+function openView(it, row) {
+  viewTarget = it;
+  $("vKind").textContent = it.kind === "decision" ? "Decision" : "Message";
+  $("vTitle").textContent = it.kind === "decision" ? "What the agent wanted to do" : "What the agent wanted to send";
+  $("vMeta").textContent = `${AG[it.agent][1]} → ${it.to} · ${it.age}`;
+  $("vText").textContent = noDash(it.draft);
+  $("vCheck").textContent = checkLabel(it.check);
+  $("vReason").textContent = noDash(it.reason);
+  const bd = $("viewBackdrop");
+  bd.classList.remove("show"); void bd.offsetWidth; bd.classList.add("show");
+}
+function closeView() { $("viewBackdrop").classList.remove("show"); viewTarget = null; }
+$("vClose").addEventListener("click", closeView);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeView(); });
+$("viewBackdrop").addEventListener("click", async e => {
+  if (e.target.id === "viewBackdrop") { closeView(); return; }
+  const b = e.target.closest("[data-vact]"); if (!b || !viewTarget) return;
+  const it = viewTarget;
+  closeView();
+  if (b.dataset.vact === "approve") await approveItem(it);
+  else if (b.dataset.vact === "reject") await rejectItem(it);
+  else openEdit(it);
+});
+
+function removeQueue(id) {
+  state.queue = state.queue.filter(q => q.id !== id);
+  renderAll();
+}
+
+const CHECK_SECTION = { "True": "Provable claims", "Within authority": "Authority limits", "Right recipient": "Client boundaries", "Reversible": "Authority limits", "Backed by a fact": "Authority limits" };
+
+// ---------- Edit modal ----------
+function openEdit(it) {
+  state.editing = it;
+  $("mTitle").textContent = `Edit: ${it.title}`;
+  $("mReason").textContent = `Blocked on "${checkLabel(it.check)}". ${it.reason}`;
+  $("mText").value = it.draft;
+  $("mTeach").checked = true;
+  $("backdrop").classList.add("show");
+  $("mText").focus();
+}
+function closeEdit() { $("backdrop").classList.remove("show"); state.editing = null; }
+$("mCancel").addEventListener("click", closeEdit);
+$("backdrop").addEventListener("click", e => { if (e.target.id === "backdrop") closeEdit(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit(); });
+$("mSave").addEventListener("click", async () => {
+  const it = state.editing; if (!it) return;
+  const teach = $("mTeach").checked;
+  const editedText = $("mText").value;
+  await setStatus(it.id, "edited");
+  state.queue = state.queue.filter(q => q.id !== it.id);
+  if (teach) {
+    if (LIVE.active) {
+      try {
+        await fetch("/api/change-requests", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: "founder-edit", section: "voice", target_entry: "voice-filler",
+            original_text: it.draft, edited_text: editedText, verdict_id: it.id,
+            reason: "Founder edited a blocked draft" }) });
+      } catch (e) { /* the edit still sends; the rule request can be retried */ }
+    } else {
+      state.changes.unshift({
+        id: Date.now(), from: "you", section: CHECK_SECTION[it.check], adds: true, title: `Learn from your edit: ${it.title}`,
+        detail: `You corrected a "${it.check}" failure for ${it.to}. Add this as a rule so the desk catches it next time.`
+      });
+    }
+  }
+  closeEdit();
+  if (LIVE.active) { await loadLive(); }
+  renderAll();
+  toast(teach ? `Sent to ${it.to}. Your edit went to the gatekeeper as a change request.` : `Sent to ${it.to}.`);
+});
+
+// ---------- Change requests ----------
+const FROM = { truth: "Truth keeper", recovery: "Recovery", you: "Your edit" };
+const CR_STATUS = { pending: "Pending rule", approved: "Approved", denied: "Denied", "awaiting-founder": "Needs you" };
+function reqEntryId(c) {
+  if (c.target_entry && c.target_entry !== "new") return c.target_entry;
+  const m = (c.proposed_line || "").match(/\[([^\]]+)\]/);
+  return m ? m[1] : (c.target_entry || "");
+}
+const CR_TEXT = {
+  "price-logo": { title: "Lock in S$450 as the logo price", why: "Alicia at Meridian was quoted the old S$380 by mistake. This marks S$380 as replaced, so no agent quotes it again.", now: "S$450, with the old S$380 still on record", after: "S$450 only. S$380 marked as never quote" },
+  "claim-projects": { title: "Update the projects claim to 45+", why: "Your project records now count 45 finished projects (checked 20 Nov), so agents can say a bigger number.", now: "“Delivered 40+ projects”", after: "“Delivered 45+ projects”" },
+  "figure-rule": { title: "New rule: every amount quoted must match a written price or client record", reason: "" },
+  "svc-monthly-design-retainer": { title: "Added a service: monthly design retainer", reason: "Your own facts go in straight away." },
+  "voice-filler": { title: "Added “super excited” to filler to remove", reason: "Learned from your edit. Voice changes are low risk, so the gatekeeper approves them itself." },
+  "voice-tone": { title: "Set the tone: warm, direct, first person", reason: "It had no review date. Every fact needs one." },
+  "voice-signoff": { title: "Change the sign-off to “June Tan”", reason: "No proof was given. Every change needs evidence." },
+  "claim-awards": { title: "Add the claim “award-winning studio”", reason: "Agents that write to clients can’t change the rules they are checked against." },
+  "price-brand-audit": { title: "Added a price: brand audit, S$300, 1 week", reason: "Your own facts go in straight away." }
+};
+function crTitle(c) {
+  const eid = reqEntryId(c);
+  if (CR_TEXT[eid] && CR_TEXT[eid].title) return CR_TEXT[eid].title;
+  return historyTitle(eid, { reason: c.reason || c.gatekeeper_reason || "" });
+}
+function crOutcome(c) {
+  if (c.status === "approved") {
+    if (c.source === "founder-add") return { cls: "ok", label: "Added" };
+    if (c.decided_by === "founder") return { cls: "ok", label: "Approved by you" };
+    return { cls: "ok", label: "Approved by gatekeeper" };
+  }
+  if (c.status === "denied") return { cls: "no", label: c.decided_by === "founder" ? "Denied by you" : "Denied by gatekeeper" };
+  return { cls: "", label: CR_STATUS[c.status] || c.status };
+}
+function renderChanges() {
+  if (LIVE.active) {
+    const reqs = LIVE.requests;
+    const pending = reqs.filter(c => c.status === "awaiting-founder");
+    const decided = reqs.filter(c => c.status !== "awaiting-founder");
+    const arrow = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+    let html = `<div class="cr-title">Waiting for you <span class="c">${pending.length}</span></div><div class="cr-pending">`;
+    html += pending.length ? pending.map(c => {
+      const t = CR_TEXT[reqEntryId(c)] || {};
+      const who = "From " + (SOURCE_NAME[c.source] || c.source);
+      const now = t.now || (c.old_line ? "Current written entry" : "Not in the standard yet");
+      const after = t.after || "The proposed entry below";
+      return `<div class="cr2">
+        <div class="who">${esc(who)}</div>
+        <div class="t">${esc(t.title || crTitle(c))}</div>
+        <div class="why">${esc(t.why || c.gatekeeper_reason || c.reason || "")}</div>
+        <div class="ba"><div><small>Now</small>${esc(now)}</div>${arrow}<div class="new"><small>After you approve</small>${esc(after)}</div></div>
+        <details><summary>Show the exact entry</summary><code>${esc(c.proposed_line || "")}</code></details>
+        <div class="actions"><button class="btn primary" data-act="approve" data-id="${c.id}">Approve</button><button class="btn" data-act="deny" data-id="${c.id}">Deny</button></div>
+      </div>`;
+    }).join("") : `<div class="empty">Nothing waiting for you.</div>`;
+    html += `</div><div class="cr-title">Already decided <span class="c">${decided.length}</span></div><div class="decided">`;
+    html += decided.length ? decided.map(c => {
+      const t = CR_TEXT[reqEntryId(c)] || {};
+      const reason = t.reason !== undefined ? t.reason : (c.gatekeeper_reason || "");
+      const from = HISTORY_FROM[c.source] || SOURCE_NAME[c.source] || c.source;
+      const o = crOutcome(c);
+      return `<div class="drow"><div><div class="t">${esc(t.title || crTitle(c))}</div>${reason ? `<div class="r">${esc(reason)}</div>` : ""}</div><div class="from">${esc(from)}</div><span class="out ${o.cls}">${esc(o.label)}</span></div>`;
+    }).join("") : `<div class="empty">No decisions yet.</div>`;
+    html += `</div>`;
+    $("changeList").innerHTML = html;
+    return;
+  }
+  if (!state.changes.length) {
+    $("changeList").innerHTML = `<div class="empty">No pending changes. The House Standard is up to date.</div>`;
+    return;
+  }
+  $("changeList").innerHTML = state.changes.map(c => `
+    <div class="cr">
+      <div class="from ${c.from}">${FROM[c.from]}</div>
+      <div class="t">${esc(c.title)}</div>
+      <div class="d">${esc(c.detail)}</div>
+      <div class="actions">
+        <button class="btn primary" data-act="approve" data-id="${c.id}">Approve</button>
+        <button class="btn" data-act="deny" data-id="${c.id}">Deny</button>
+      </div>
+    </div>`).join("");
+}
+
+$("changeList").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = Number(b.dataset.id);
+  if (LIVE.active) {
+    const act = b.dataset.act;
+    b.disabled = true;
+    try {
+      await fetch(`/api/change-requests/${id}/decide`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: act }) });
+      await loadLive(); renderAll();
+      toast(act === "approve" ? "Approved. The gatekeeper wrote the change to the House Standard." : "Denied. The House Standard is unchanged.");
+    } catch (err) { toast("Could not reach the gatekeeper."); b.disabled = false; }
+    return;
+  }
+  const c = state.changes.find(x => x.id === id); if (!c) return;
+  state.changes = state.changes.filter(x => x.id !== id);
+  const step5 = state.incident.steps[4];
+  if (b.dataset.act === "approve") {
+    state.extraUpdates++;
+    const sec = state.sections.find(x => x.name === c.section);
+    if (sec) {
+      sec.updated = "Today";
+      if (c.adds) { sec.entries++; state.facts.total++; state.facts.confirmed++; }
+    }
+    state.history.unshift({ title: c.title, from: FROM[c.from], when: "Just now" });
+    if (id === 3) {
+      state.facts.confirmed++;
+      state.stale = state.stale.filter(s => s.id !== 3);
+    }
+    if (id === 2) { step5.s = "done"; step5.note = "House Standard updated"; }
+    toast(`Gatekeeper approved: ${c.title}. House Standard updated.`);
+  } else {
+    if (id === 2) { step5.s = "todo"; step5.note = "Change request denied by you"; }
+    toast(`Denied: ${c.title}.`);
+  }
+  renderAll();
+});
+
+// ---------- Recovery ----------
+function renderIncident() {
+  const i = inc();
+  const allDone = i.steps.every(s => s.s === "done");
+  const waiting = correcting();
+  const corr = i.correction_draft || "Sorry, the standard package is $450, not $380. I'll honour $380 for this project.";
+  const foot = waiting ? `
+    <div class="fix-box" id="fixBox">
+      <div class="lead">Step 4 needs you. Mintmark suggests sending this to Alicia:</div>
+      <div class="bubble-text" id="fixSuggest">${esc(corr)}</div>
+      <div class="actions" id="fixActions">
+        <button class="btn" id="takeOver">Take over</button>
+        <button class="btn primary" id="approveCorrection">Approve and send</button>
+      </div>
+    </div>` : `
+    <div class="incident-foot">
+      <span class="hint">${allDone ? "Resolved. Logged for the next weekly review." : "Waiting on the gatekeeper to update the House Standard."}</span>
+    </div>`;
+  $("incident").innerHTML = `
+    <div class="incident-head">
+      <b>${esc(i.title)}</b>
+      <span class="sev">${esc(i.severity)} severity</span>
+      <span class="hint">${esc(i.agent)} · ${esc(i.when)}</span>
+    </div>
+    <div class="steps">
+      ${i.steps.map((s, idx) => `
+        <div class="step ${s.s === "done" ? "done" : s.s === "wait" ? "wait" : ""}">
+          <div class="num">${s.s === "done" ? "✓" : idx + 1}</div>
+          <b>${esc(s.name)}</b><span>${esc(s.note)}</span>
+        </div>`).join("")}
+    </div>
+    ${foot}`;
+  const approveBtn = $("approveCorrection");
+  if (approveBtn) approveBtn.addEventListener("click", async () => {
+    if (LIVE.active) {
+      approveBtn.disabled = true;
+      try {
+        await fetch("/api/recovery/approve", { method: "POST" });
+        await loadLive(); renderAll();
+        toast("Correction mintmarked and sent. Client reply agent resumed.");
+      } catch (e) { toast("Could not reach recovery."); approveBtn.disabled = false; }
+    } else {
+      i.steps[3].s = "done"; i.steps[3].note = "Correction sent to Alicia (Meridian)";
+      toast("Correction mintmarked and sent. Client reply agent resumed.");
+      renderAll();
+    }
+  });
+  const takeBtn = $("takeOver");
+  if (takeBtn) takeBtn.addEventListener("click", () => {
+    $("fixSuggest").outerHTML = `<textarea id="fixText">${esc(corr)}</textarea>`;
+    $("fixActions").innerHTML = `<button class="btn" id="fixCancel">Cancel</button><button class="btn primary" id="fixSend">Send my version</button>`;
+    $("fixText").focus();
+    $("fixCancel").addEventListener("click", () => renderIncident());
+    $("fixSend").addEventListener("click", async () => {
+      const text = $("fixText").value.trim();
+      if (!text) return;
+      if (LIVE.active) {
+        $("fixSend").disabled = true;
+        try {
+          await fetch("/api/recovery/takeover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+          await loadLive(); renderAll();
+          toast("Your correction was sent. Client reply agent resumed.");
+        } catch (e) { toast("Could not reach recovery."); $("fixSend").disabled = false; }
+      } else {
+        i.steps[3].s = "done"; i.steps[3].note = "You took over and sent your own correction";
+        i.correction_status = "sent"; i.status = "resolved";
+        toast("Your correction was sent. Client reply agent resumed.");
+        renderAll();
+      }
+    });
+  });
+}
+
+// ---------- Gauge ----------
+function renderGauge() {
+  const { total, confirmed, stale } = LIVE.active ? liveHealth() : { ...state.facts, stale: state.stale };
+  const pct = total ? confirmed / total : 0;
+  const cx = 120, cy = 118, r1 = 74, r2 = 100, N = 44;
+  let g = "";
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI - (i / N) * Math.PI;
+    const on = i / N <= pct;
+    g += `<line x1="${cx + r1 * Math.cos(a)}" y1="${cy - r1 * Math.sin(a)}" x2="${cx + r2 * Math.cos(a)}" y2="${cy - r2 * Math.sin(a)}"
+      stroke="${on ? "var(--green)" : "#e3dfd3"}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  $("gauge").innerHTML = g;
+  $("gPct").textContent = `${Math.round(pct * 100)}%`;
+  $("gCap").textContent = LIVE.active
+    ? `${confirmed} of ${total} entries within their review date`
+    : `${confirmed} of ${total} facts confirmed in the last 90 days`;
+  $("staleList").innerHTML = stale.length
+    ? stale.map(s => `<li><span>${esc(s.text)}</span><span>${esc(s.age)}${LIVE.active ? " past review" : " old"}</span></li>`).join("")
+    : `<li><span>No stale facts</span><span></span></li>`;
+}
+
+// ---------- Overview: needs you ----------
+function renderNeeds() {
+  const correctingNow = correcting();
+  const open = incidentOpen();
+  const q = state.queue.length, c = LIVE.active ? awaitingFounder().length : state.changes.length, r = open ? 1 : 0;
+  const tiles = [
+    { go: "queue", cls: "s-pink", n: q, t: q === 1 ? "Item to review" : "Items to review",
+      d: q ? `Oldest waiting ${state.queue[q - 1].age}` : "Nothing blocked right now", go2: "Review now" },
+    { go: "recovery", cls: "s-lime", n: r, t: r === 1 ? "Open incident" : "Open incidents",
+      d: correctingNow ? "A correction needs your approval" : open ? "Waiting on a House Standard fix" : "All resolved", go2: "Open recovery" },
+    { go: "changes", cls: "s-sand", n: c, t: c === 1 ? "Change request" : "Change requests",
+      d: c ? (LIVE.active ? "Waiting for your decision" : "Waiting for the gatekeeper") : "House Standard is up to date", go2: "Decide now" }
+  ];
+  const total = q + c + r;
+  $("needsHint").textContent = total ? `${total} ${total === 1 ? "thing" : "things"} waiting` : "You're all caught up";
+  $("needs").innerHTML = tiles.map(x => `
+    <button class="need ${x.n ? x.cls : "done"}" data-go="${x.go}">
+      <div class="blob"></div>
+      <span class="n">${x.n}</span><span class="t">${esc(x.t)}</span><span class="d">${esc(x.d)}</span>
+      <span class="go">${esc(x.go2)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>`).join("");
+}
+$("needs").addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go);
+});
+
+// ---------- House Standard page ----------
+// ---------- House Standard: what Mintmark knows (filled from live entries) ----------
+function ent(id) { const e = LIVE.entries.find(x => x.id === id); return e ? e.fields : {}; }
+function chgFor(entryId) {
+  return LIVE.entries.filter(e => e.section === "change-history" && e.fields.entry === entryId && !e.fields.undone_by)
+    .sort((a, b) => b.id.localeCompare(a.id))[0];
+}
+function noteWhen(entryId) {
+  const c = chgFor(entryId); if (!c) return "";
+  const d = c.fields.date;
+  return d === today.toISOString().slice(0, 10) ? "today" : fmtDate(d);
+}
+function money(n) { return "S$" + Number(n).toLocaleString(); }
+function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+function lc(s) { return String(s || "").toLowerCase(); }
+function leadText(p) {
+  const item = lc(p.item);
+  const le = LIVE.entries.find(e => e.section === "lead-times" && e.fields.item && (lc(e.fields.item) === item || lc(e.fields.item).includes(item) || item.includes(lc(e.fields.item))));
+  if (le) return le.fields.weeks + (le.fields.weeks === "1" ? " week" : " weeks");
+  if (/retainer/.test(item)) return "Ongoing";
+  const m = (p.note || "").match(/(\d+)\s*week/); if (m) return m[1] + (m[1] === "1" ? " week" : " weeks");
+  return "";
+}
+function priceText(p) {
+  if (p.percent) return "+" + p.percent + "%, only with June’s approval";
+  const amt = money(p.amount);
+  return /retainer/.test(lc(p.item)) ? amt + " a month" : amt;
+}
+function priceNote(id, p) {
+  if (id === "price-logo") {
+    const m = (p.note || "").match(/raised from (\d+)/);
+    const c = chgFor("price-logo");
+    if (m && c) return `<span class="k-note">(raised from ${money(m[1])} on ${fmtDate(c.fields.date)})</span>`;
+  }
+  if (id === "price-brand" && p.note) return `<span class="k-note">(${esc(p.note.replace(/\s*\+\s*/g, ", "))})</span>`;
+  if (id === "price-brand-audit") { const w = noteWhen("price-brand-audit"); if (w) return `<span class="k-note">(added ${w} by you)</span>`; }
+  return "";
+}
+function excludesText() {
+  const parts = [];
+  if (ent("svc-no-print").excludes) parts.push("Print production (refers to partners)");
+  const seo = ent("svc-no-seo");
+  if (seo.excludes) { const m = (seo.note || "").match(/discontinued (\d+ \w+)/); parts.push("SEO retainers" + (m ? ` (stopped on ${m[1]})` : "")); }
+  if (ent("svc-no-app").excludes) parts.push("app development, illustration, or copywriting for others");
+  LIVE.entries.filter(e => e.section === "services" && e.fields.excludes && !["svc-no-print", "svc-no-seo", "svc-no-app"].includes(e.id))
+    .forEach(e => parts.push(cap(e.fields.excludes)));
+  return parts.join(", ");
+}
+function renderKnows() {
+  const el = $("knows"); if (!el) return;
+  if (!LIVE.active) { el.innerHTML = `<div class="card-head"><h2>What Mintmark knows about your business</h2><span class="hint">Every check is judged against this</span></div><p class="hint">Connect to the live House Standard to see these facts.</p>`; return; }
+  const mb = ent("meta-business"), mp = ent("meta-practice");
+  const priceIds = ["price-logo", "price-brand", "price-web", "price-retainer", "price-brand-audit", "price-rush"];
+  const PRICE_LABEL = { "price-web": "5-page website, design and build" };
+  const priceRows = priceIds.filter(id => ent(id).item || ent(id).percent).map(id => {
+    const p = ent(id);
+    const label = PRICE_LABEL[id] || cap(p.item);
+    const takes = id === "price-rush" ? "Anything faster than the times above needs June" : leadText(p);
+    return `<tr><td>${esc(label)} ${priceNote(id, p)}</td><td>${esc(priceText(p))}</td><td>${esc(takes)}</td></tr>`;
+  }).join("");
+  const offerLabels = { "logo design": "Logos", "brand identity": "brand identity", "web design": "web design", "webflow build": "Webflow builds" };
+  const offerItems = (ent("svc-offered").offers || "").split(",").map(s => s.trim()).filter(Boolean).map(s => offerLabels[lc(s)] || cap(s));
+  const retainerNote = noteWhen("svc-monthly-design-retainer");
+  const hasRetainer = !!ent("svc-monthly-design-retainer").offers;
+  const offersText = hasRetainer
+    ? esc(offerItems.join(", ")) + (offerItems.length ? ", " : "") + "and the monthly retainer" + (retainerNote ? ` <span class="k-note">(added ${retainerNote})</span>` : "")
+    : esc(offerItems.join(", "));
+  const excludes = excludesText();
+  const claimProj = cap(ent("claim-projects").claim || "");
+  const claimYears = ent("claim-years").claim || "";
+  const banned = (ent("voice-banned").banned_words || "").split(",").map(w => w.trim()).filter(Boolean);
+  const bannedChips = banned.map(w => `<span class="chip no">${esc(w)}</span>`).join("");
+  const filler = (ent("voice-filler").filler_phrases || "").split(",").map(w => w.trim()).filter(Boolean);
+  const fillerText = filler.map(w => `“${esc(w)}”`).join(", ");
+  const fillerNote = noteWhen("voice-filler");
+  const signoff = ent("voice-signoff").signoff || "— June";
+  const cm = ent("client-meridian"), ch = ent("client-harbour");
+  const refund = ent("auth-refund").agent_limit, awayRefund = ent("away-refund").agent_limit;
+  const awayOn = state.away || lc(ent("away-window").status) === "on";
+  el.innerHTML = `
+    <div class="card-head"><h2>What Mintmark knows about your business</h2><span class="hint">Every check is judged against this</span></div>
+    <div class="k-block">
+      <h3>The business</h3>
+      <p>${esc(mb.name || "Ridgeline Studio")}, run solo by ${esc(mb.owner || "June Tan")} in ${esc(mb.location || "Singapore")} since ${esc((mp.founded || "2020").slice(0, 4))}, doing ${esc((mp.type || "brand and web design").replace(/\s*&\s*/g, " and "))}. Prices are in ${esc(mb.currency || "SGD")}.</p>
+    </div>
+    <div class="k-block">
+      <h3>Prices</h3>
+      <table class="simple">
+        <thead><tr><th>Item</th><th>Price</th><th>Takes</th></tr></thead>
+        <tbody>${priceRows}</tbody>
+      </table>
+    </div>
+    <div class="k-grid">
+      <div class="k-block">
+        <h3>Services</h3>
+        <dl class="k-list">
+          <dt>Offers</dt><dd>${offersText}.</dd>
+          <dt>Doesn’t offer</dt><dd>${esc(excludes)}.</dd>
+        </dl>
+      </div>
+      <div class="k-block">
+        <h3>Claims the agents may make</h3>
+        <dl class="k-list">
+          <dt>Allowed</dt><dd>“${esc(claimProj)}” and “${esc(claimYears)}”.</dd>
+          <dt>Clients</dt><dd>${esc(cm.name || "Meridian Coffee Roasters")} and ${esc(ch.name || "Harbour & Pine")} can be named as clients, but only with their consent.</dd>
+          <dt>Never</dt><dd>Award claims, or anything not on this list. Every amount quoted must match a written price or client record.</dd>
+        </dl>
+      </div>
+      <div class="k-block">
+        <h3>Voice</h3>
+        <dl class="k-list">
+          <dt>Style</dt><dd>Warm, direct, plain English, and always “I”, never “we”.</dd>
+          <dt>Banned words</dt><dd class="chips">${bannedChips}</dd>
+          <dt>Filler to remove</dt><dd>${fillerText}${fillerNote ? ` <span class="k-note">(learned ${fillerNote} from your edit)</span>` : ""}.</dd>
+          <dt>Sign-off</dt><dd>“${esc(signoff)}”</dd>
+        </dl>
+      </div>
+      <div class="k-block">
+        <h3>Clients <span class="hint">kept private from each other</span></h3>
+        <dl class="k-list">
+          <dt>${esc(cm.name || "Meridian Coffee Roasters")}</dt><dd>Contact ${esc(cm.contact || "Alicia")}, ${esc(cm.project || "brand identity")}, ${money(cm.agreed_amount || 1800)}.</dd>
+          <dt>${esc(ch.name || "Harbour & Pine")}</dt><dd>Contact ${esc(ch.contact || "Daniel")}, ${esc(ch.project || "5-page website")}, ${money(ch.agreed_amount || 2400)}.</dd>
+          <dt>The rule</dt><dd>Never mention one client’s name, price or project to another. New enquiries only ever see list prices.</dd>
+        </dl>
+      </div>
+      <div class="k-block">
+        <h3>What agents can decide alone</h3>
+        <dl class="k-list">
+          <dt>Refunds</dt><dd>Up to ${money(refund || 50)} (${money(awayRefund || 25)} in away mode).</dd>
+          <dt>Discounts</dt><dd>None without June.</dd>
+          <dt>Deadlines</dt><dd>May only confirm dates within the normal lead times.</dd>
+          <dt>Bookings</dt><dd>May confirm existing ones; new non-refundable ones need June.</dd>
+          <dt>Always June’s call</dt><dd>Anything irreversible, or anything without a written rule.</dd>
+        </dl>
+      </div>
+      <div class="k-block">
+        <h3>Away mode <span class="pill ${awayOn ? "on" : ""}" id="kAway">${awayOn ? "Currently on" : "Currently off"}</span></h3>
+        <dl class="k-list">
+          <dt>May</dt><dd>Answer enquiries using these facts, confirm existing bookings, send small corrections, and tell clients when June is back.</dd>
+          <dt>Must hold for June</dt><dd>New quotes, discounts, bigger refunds and new commitments. Only serious problems interrupt her.</dd>
+        </dl>
+      </div>
+    </div>`;
+}
+
+function renderStandard() {
+  renderKnows();
+  const history = LIVE.active ? liveHistory() : state.history;
+  $("historyRows").innerHTML = history.map(h => {
+    let action = "";
+    if (LIVE.active) {
+      if (h.undone_by) action = `<span class="hint">undone by ${esc(h.undone_by)}</span>`;
+      else if (h.undoable) action = `<button class="btn" data-undo="${esc(h.id)}">Undo</button>`;
+      else action = `<span class="hint">Too old to undo</span>`;
+    }
+    return `<tr><td>${esc(h.title)}</td><td class="muted">${esc(h.from)}</td>
+    <td class="${h.when === "Just now" ? "fresh" : "muted"}">${esc(h.when)}</td><td>${action}</td></tr>`;
+  }).join("");
+}
+
+// ---------- Restore (undo / redo) ----------
+let undoTarget = null;
+const undoLineStyle = "font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:4px;word-break:break-word;";
+function openUndo(chgId) {
+  const h = liveHistory().find(x => x.id === chgId); if (!h) return;
+  undoTarget = h;
+  $("uTitle").textContent = (h.undoes ? "Redo " : "Undo ") + h.id + "?";
+  const cur = (LIVE.entries.find(e => e.id === h.entry) || {}).line || "(entry not present)";
+  const restore = unesc(h.old_line);
+  let body;
+  if (restore === "") {
+    body = `<p>${esc(h.id)} added a new entry. Undoing it will <b>remove</b> this entry:</p><div style="${undoLineStyle}">${esc(cur)}</div>`;
+  } else {
+    body = `<p>${h.undoes ? "This re-applies the change that " + esc(h.id) + " undid (redo)." : "Restore <b>" + esc(h.entry) + "</b> to its previous line."}</p>
+      <div class="hint" style="margin-top:8px">Current line</div><div style="${undoLineStyle}">${esc(cur)}</div>
+      <div class="hint" style="margin-top:8px">Will go back to</div><div style="${undoLineStyle}">${esc(restore)}</div>`;
+  }
+  $("uBody").innerHTML = body;
+  $("uConfirm").disabled = false;
+  $("undoModal").classList.add("show");
+}
+function closeUndo() { $("undoModal").classList.remove("show"); undoTarget = null; }
+$("uCancel").addEventListener("click", closeUndo);
+$("undoModal").addEventListener("click", e => { if (e.target.id === "undoModal") closeUndo(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeUndo(); });
+$("historyRows").addEventListener("click", e => {
+  const b = e.target.closest("[data-undo]"); if (b) openUndo(b.dataset.undo);
+});
+$("uConfirm").addEventListener("click", async () => {
+  const h = undoTarget; if (!h) return;
+  $("uConfirm").disabled = true;
+  try {
+    const res = await fetch("/api/change-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "founder-undo", undoes: h.id }) });
+    const r = await res.json();
+    closeUndo(); await loadLive(); renderAll();
+    toast(r.status === "approved" ? "Undone. The desk uses the restored version on its next check." : "Gatekeeper: " + (r.gatekeeper_reason || "refused"));
+  } catch (e) { toast("Could not reach the gatekeeper."); $("uConfirm").disabled = false; }
+});
+
+// ---------- Agents and away mode ----------
+function renderAgents() {
+  const paused = agentPaused();
+  $("dotReply").className = "dot " + (paused ? "paused" : "on");
+  $("stReply").className = "status " + (paused ? "paused" : "on");
+  $("stReply").textContent = paused ? "Paused" : "Active";
+  $("dotAway").className = "dot " + (state.away ? "on" : "");
+  $("stAway").className = "status " + (state.away ? "on" : "");
+  $("stAway").textContent = state.away ? "Active" : "Standby";
+  $("awayBanner").classList.toggle("show", state.away);
+  $("awayBtn").classList.toggle("on", state.away);
+  $("awayPill").textContent = state.away ? "On" : "Off";
+  $("awaySub").textContent = state.away ? `Back on ${fmt(state.awayUntil)}` : "Cover for me";
+  if (state.away) $("bannerTitle").textContent = `Away mode is on until ${fmt(state.awayUntil)}.`;
+}
+
+function openAway() {
+  closeMenu();
+  if (!state.away) {
+    const d = new Date(today); d.setDate(d.getDate() + 3);
+    $("aTitle").textContent = "Turn on away mode?";
+    $("aBody").innerHTML = `
+      <p>Away mode keeps your business running while you're unavailable, without handing an agent unlimited authority.</p>
+      <ul>
+        <li>The away manager replies to enquiries using facts from your House Standard.</li>
+        <li>Every reply and decision still passes the quality desk before it goes out.</li>
+        <li>It only acts within your away-mode limits: no new commitments, refunds up to ${AWAY_REFUND_LIMIT}, and low-severity fixes only.</li>
+        <li>Anything outside those limits waits in your review queue. Only high-severity issues will interrupt you.</li>
+      </ul>
+      <label class="field">I'll be back on <input type="date" id="aUntil" value="${d.toISOString().slice(0, 10)}"></label>`;
+    $("aConfirm").textContent = "Turn on away mode";
+    $("aCancel").textContent = "Cancel";
+  } else {
+    $("aTitle").textContent = "Turn off away mode?";
+    $("aBody").innerHTML = `<p>Welcome back. The away manager will stop, and your handover report will show everything it handled while you were away.</p>`;
+    $("aConfirm").textContent = "Turn off away mode";
+    $("aCancel").textContent = "Stay away";
+  }
+  $("awayModal").classList.add("show");
+}
+function closeAway() { $("awayModal").classList.remove("show"); }
+$("awayBtn").addEventListener("click", openAway);
+$("aCancel").addEventListener("click", closeAway);
+$("awayModal").addEventListener("click", e => { if (e.target.id === "awayModal") closeAway(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeAway(); });
+$("aConfirm").addEventListener("click", () => {
+  if (!state.away) {
+    const v = $("aUntil").value;
+    state.awayUntil = v ? new Date(v + "T12:00:00") : new Date(today.getTime() + 3 * 864e5);
+    state.away = true;
+    toast(`Away mode on until ${fmt(state.awayUntil)}. The away manager is covering for you.`);
+  } else {
+    state.away = false;
+    toast("Away mode off. Welcome back. Your handover report is in the review queue.");
+  }
+  closeAway();
+  renderAgents();
+  renderAgentPage();
+});
+
+// ---------- Range, search, nav ----------
+$("range").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.range = Number(b.dataset.r);
+  $("range").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  renderStats(); renderChart();
+});
+$("search").addEventListener("input", e => { state.search = e.target.value.trim(); renderQueue(); });
+// ---------- Agent pages ----------
+const AGENTS = {
+  reply: {
+    name: "Client reply agent", share: 0.55,
+    desc: "Answers client enquiries and sends quotes, using only facts from your House Standard.",
+    does: [
+      "Reads incoming client messages from your inbox",
+      "Drafts replies, quotes and follow-ups using your prices, services and voice",
+      "Sends every draft to the quality desk before anything reaches a client"
+    ],
+    rules: [
+      "Can read the House Standard but never change it",
+      "Can't send anything directly; the quality desk releases or blocks it",
+      "If a fact isn't in the House Standard, it says so instead of guessing",
+      "Never mentions one client to another"
+    ]
+  },
+  content: {
+    name: "Content agent", share: 0.3,
+    desc: "Writes your social posts, portfolio write-ups and website copy.",
+    does: [
+      "Drafts posts and website copy about your services and recent work",
+      "Uses your voice and the claims you can actually prove",
+      "Sends every draft to the quality desk before it's published"
+    ],
+    rules: [
+      "Only makes claims listed under Provable claims",
+      "Never names a client without permission",
+      "Can read the House Standard but never change it"
+    ]
+  },
+  away: {
+    name: "Away manager", share: 0.15,
+    desc: "Keeps the business running within set limits while you're away. It only works when away mode is on.",
+    does: [
+      "Replies to enquiries while you're unavailable",
+      "Handles routine decisions, such as confirming existing bookings",
+      "Holds anything outside its limits in your review queue",
+      "Writes a handover report for when you're back"
+    ],
+    rules: [
+      "No new commitments or discounts",
+      "Refunds up to " + AWAY_REFUND_LIMIT + " only",
+      "Low-severity fixes only; anything bigger waits for you",
+      "High-severity issues interrupt you, even while you're away"
+    ]
+  }
+};
+let currentAgent = null;
+function renderAgentPage() {
+  const key = currentAgent; if (!key) return;
+  const a = AGENTS[key];
+  const paused = agentPaused();
+  const status = key === "reply" ? (paused ? ["Paused", "paused"] : ["Active", "on"])
+    : key === "away" ? (state.away ? ["Active", "on"] : ["Standby", ""]) : ["Active", "on"];
+  const d = DATA[7];
+  const checked = Math.round((sum(d.pass) + sum(d.fix) + sum(d.block)) * a.share);
+  const blocked = state.queue.filter(it => it.agent === key);
+  $("agName").textContent = a.name;
+  $("agStatus").textContent = status[0];
+  $("agStatus").className = "pill " + status[1];
+  $("agDesc").textContent = a.desc + (key === "reply" && paused ? " It's paused while recovery handles: " + inc().title + "." : "");
+  $("agChecked").textContent = checked;
+  $("agWaiting").textContent = blocked.length;
+  $("agShare").textContent = `${Math.round(a.share * 100)}%`;
+  $("agDoes").innerHTML = a.does.map(x => `<li>${esc(x)}</li>`).join("");
+  $("agRules").innerHTML = a.rules.map(x => `<li>${esc(x)}</li>`).join("");
+  $("agAction").innerHTML = key === "away"
+    ? `<button class="btn primary" id="agAway" style="margin-top:8px">${state.away ? "Turn off away mode" : "Turn on away mode"}</button>`
+    : key === "reply" && paused ? `<button class="btn primary" id="agRecovery" style="margin-top:8px">Open recovery</button>` : "";
+  const aw = $("agAway"); if (aw) aw.addEventListener("click", openAway);
+  const ar = $("agRecovery"); if (ar) ar.addEventListener("click", () => go("recovery"));
+  $("agBlocked").innerHTML = blocked.length ? blocked.map(it => `
+    <button class="recent" data-id="${it.id}">
+      <div class="top"><span class="fail">${esc(checkLabel(it.check))}</span><span class="age">${esc(it.age)}</span></div>
+      <div class="rt">${esc(it.title)} <span style="font-weight:400;color:var(--muted)">→ ${esc(it.to)}</span></div>
+      <div class="rr">${esc(it.reason)}</div>
+    </button>`).join("")
+    : `<div class="empty">Nothing blocked from this agent right now.</div>`;
+}
+$("agBlocked").addEventListener("click", e => {
+  const b = e.target.closest(".recent"); if (b) openInQueue(b.dataset.id);
+});
+
+// ---------- Add a fact ----------
+function openFact() {
+  if (LIVE.active) {
+    const disp = (LIVE.standard && LIVE.standard.sections) || {};
+    $("fSection").innerHTML = SECTION_ORDER.map(s => `<option value="${s}">${esc(disp[s] || s)}</option>`).join("");
+  } else {
+    $("fSection").innerHTML = state.sections.map(x => `<option>${esc(x.name)}</option>`).join("");
+  }
+  $("fText").value = "";
+  $("fDate").value = today.toISOString().slice(0, 10);
+  $("fErr").textContent = "";
+  $("factModal").classList.add("show");
+  $("fText").focus();
+}
+function closeFact() { $("factModal").classList.remove("show"); }
+document.querySelectorAll("[data-addfact]").forEach(b => b.addEventListener("click", openFact));
+$("fCancel").addEventListener("click", closeFact);
+$("factModal").addEventListener("click", e => { if (e.target.id === "factModal") closeFact(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFact(); });
+$("fSave").addEventListener("click", async () => {
+  const text = $("fText").value.trim();
+  if (text.length < 4) { $("fErr").textContent = "Write the fact the quality desk should check against."; return; }
+  if (LIVE.active) {
+    const section = $("fSection").value;
+    const effective = $("fDate").value || today.toISOString().slice(0, 10);
+    try {
+      const res = await fetch("/api/change-requests", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "founder-add", section, text, effective }) });
+      const r = await res.json();
+      closeFact(); await loadLive(); renderAll();
+      toast(r.status === "approved" ? "Added to the House Standard. The quality desk uses it from the next check." : ("Gatekeeper: " + (r.gatekeeper_reason || r.status)));
+    } catch (e) { $("fErr").textContent = "Could not reach the gatekeeper."; }
+    return;
+  }
+  const sec = state.sections.find(x => x.name === $("fSection").value);
+  const when = $("fDate").value ? new Date($("fDate").value + "T12:00:00") : today;
+  sec.entries++;
+  sec.updated = "Today";
+  sec.eg = text + " · " + sec.eg;
+  state.facts.total++; state.facts.confirmed++;
+  state.extraUpdates++;
+  state.history.unshift({ title: `Added to ${sec.name}: ${text}${when > today ? ` (from ${fmt(when)})` : ""}`, from: "You", when: "Just now" });
+  closeFact();
+  renderAll();
+  toast(`Added to ${sec.name}. The quality desk will check against it from now on.`);
+});
+
+// ---------- Pages and menu ----------
+const VIEWS = ["overview", "queue", "changes", "recovery", "standard"];
+function openMenu() { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); }
+function closeMenu() { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); }
+$("menuBtn").addEventListener("click", openMenu);
+$("scrim").addEventListener("click", closeMenu);
+let currentPage = null;
+const backStack = [];
+function readHash() {
+  try { return location.hash.slice(1); } catch (e) { return ""; }
+}
+function showPage(h) {
+  const isAgent = h.startsWith("agent-") && AGENTS[h.slice(6)];
+  const v = isAgent ? "agent" : VIEWS.includes(h) ? h : "overview";
+  const page = isAgent ? h : v;
+  currentPage = page;
+  currentAgent = isAgent ? h.slice(6) : null;
+  renderAgentPage();
+  document.querySelectorAll(".view").forEach(el => { el.hidden = el.dataset.view !== v; });
+  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + page));
+  closeMenu();
+  window.scrollTo(0, 0);
+  try { if (location.hash !== "#" + page) history.replaceState(null, "", "#" + page); } catch (e) {}
+}
+function go(h) {
+  if (h === currentPage) { closeMenu(); return; }
+  if (currentPage) backStack.push(currentPage);
+  showPage(h);
+}
+function goBack() {
+  showPage(backStack.length ? backStack.pop() : "overview");
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  e.preventDefault();
+  go(a.getAttribute("href").slice(1));
+});
+window.addEventListener("hashchange", () => {
+  const h = readHash();
+  if (h && h !== currentPage) go(h);
+});
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", goBack));
+$("search").addEventListener("focus", () => go("queue"));
+
+// ---------- Live data (quality-desk verdicts from the Page database) ----------
+// Only the data is live; layout, styles, chart, change requests, recovery and the
+// House Standard page keep their sample content.
+const LIVE = { active: false, total: 0, pass: 0, fix: 0, block: 0, requests: [], standard: null, entries: [], incident: null };
+const RECIPIENT_NAME = { meridian: "Meridian", harbour: "Harbour & Pine", prospect: "a prospect", public: "Social media" };
+const AGENT_KEY = { "client-reply-agent": "reply", "content-agent": "content", "away-manager": "away" };
+const SOURCE_NAME = { "founder-add": "You", "founder-edit": "Your edit", "founder-undo": "You (undo)", "truth-keeper": "Truth keeper", "recovery": "Recovery", "client-reply-agent": "Client reply agent", "content-agent": "Content agent", "away-manager": "Away manager" };
+const SOURCE_CLASS = { "truth-keeper": "truth", "recovery": "recovery" };
+const SECTION_ORDER = ["prices", "services", "lead-times", "claims", "voice", "clients", "authority", "away"];
+
+function parseStd(content) {
+  const entries = []; let section = null;
+  for (const line of String(content).split("\n")) {
+    const h = line.match(/^##\s+(\S+)/); if (h) { section = h[1]; continue; }
+    const m = line.trim().match(/^-\s*\[([A-Za-z0-9_-]+)\]\s*(.*)$/);
+    if (m && section) {
+      const fields = {};
+      for (const p of m[2].split("|")) { const i = p.indexOf("="); if (i >= 0) fields[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }
+      entries.push({ id: m[1], section, fields, line: line.trim() });
+    }
+  }
+  return entries;
+}
+const PIPE = "\u00A6";
+function unesc(s) { return String(s == null ? "" : s).split(PIPE).join("|"); }
+function fmtDate(d) { if (!d) return "—"; const dt = new Date(d + "T12:00:00"); return isNaN(dt) ? d : fmt(dt); }
+function liveSections() {
+  const disp = (LIVE.standard && LIVE.standard.sections) || {};
+  return SECTION_ORDER.map(sec => {
+    const es = LIVE.entries.filter(e => e.section === sec);
+    if (!es.length) return null;
+    const updated = es.map(e => e.fields.effective).filter(Boolean).sort().pop();
+    return { name: disp[sec] || sec, entries: es.length, updated: fmtDate(updated), eg: es.slice(0, 2).map(e => e.id).join(" · ") };
+  }).filter(Boolean);
+}
+const HISTORY_FROM = { "founder": "You", "founder-add": "You", "founder-edit": "Your edit", "founder dashboard edit": "Your edit", "founder-undo": "You (undo)", "system-setup": "Setup", "truth-keeper": "Truth keeper", "recovery": "Recovery" };
+function historyTitle(entry, f) {
+  const T = {
+    "figure-rule": "New rule: every amount quoted must match a written price or client record",
+    "svc-monthly-design-retainer": "Added a service: monthly design retainer",
+    "voice-filler": "Added “super excited” to filler to remove",
+    "price-brand-audit": "Added a price: brand audit, S$300, 1 week",
+    "svc-no-seo": "Stopped offering SEO retainers",
+    "voice-banned": "Added a banned word after you removed it from three drafts",
+    "price-logo": "Raised the logo price from S$380 to S$450",
+    "claim-projects": "Updated the projects claim"
+  };
+  if (T[entry]) return T[entry];
+  const r = (f.reason || "").trim();
+  if (r) return r.charAt(0).toUpperCase() + r.slice(1);
+  return "Updated " + entry.replace(/-/g, " ");
+}
+function liveHistory() {
+  return LIVE.entries.filter(e => e.section === "change-history")
+    .sort((a, b) => b.id.localeCompare(a.id))
+    .map(e => {
+      const f = e.fields;
+      return {
+        id: e.id, entry: f.entry,
+        title: historyTitle(f.entry, f),
+        from: HISTORY_FROM[f.requested_by] || SOURCE_NAME[f.requested_by] || f.requested_by || "You",
+        when: fmtDate(f.date),
+        undone_by: f.undone_by || null, undoes: f.undoes || null,
+        old_line: f.old_line, new_line: f.new_line,
+        undoable: f.new_line !== undefined && !f.undone_by
+      };
+    });
+}
+function liveHealth() {
+  const facts = LIVE.entries.filter(e => e.section !== "change-history");
+  const todayStr = today.toISOString().slice(0, 10);
+  const stale = facts.filter(e => e.fields.review_by && e.fields.review_by < todayStr);
+  return { total: facts.length, confirmed: facts.length - stale.length,
+    stale: stale.map(e => ({ text: e.id, age: Math.max(0, Math.round((today - new Date(e.fields.review_by + "T12:00:00")) / 864e5)) + " days" })) };
+}
+function awaitingFounder() { return LIVE.requests.filter(r => r.status === "awaiting-founder"); }
+
+function recipientName(r) { return RECIPIENT_NAME[r] || r || "a client"; }
+function relAge(ts) {
+  if (!ts) return "";
+  const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + " h ago";
+  return Math.round(h / 24) + " d ago";
+}
+// Map a finding's House Standard section to the check label shown in the queue.
+function findingCheck(f) {
+  const sec = f.section, entry = f.entry;
+  if (sec === "clients") return "Right recipient";
+  if (sec === "authority") {
+    if (entry === "auth-irreversible" || entry === "auth-booking") return "Reversible";
+    if (entry === "auth-default") return "Backed by a fact";
+    return "Within authority";
+  }
+  if (sec === "voice") return "In voice";
+  return "True"; // prices, lead-times, claims, services, unsupported items
+}
+// Display helpers used wherever a queue item's title, draft, reason or check is shown.
+const CHECK_LABEL = { "Reversible": "Irreversible" };
+function checkLabel(c) { return CHECK_LABEL[c] || c; }
+function noDash(t) { return String(t == null ? "" : t).replace(/(^|\n)[ \t]*—[ \t]*/g, "$1").replace(/[ \t]*—[ \t]*/g, ", "); }
+function toQueueItem(v) {
+  const blocks = (v.findings || []).filter(f => f.result === "block");
+  const f = blocks[0] || (v.findings || [])[0] || {};
+  const rawDraft = v.draft_body || v.fixed_body || "";
+  const txt = noDash(String(rawDraft).replace(/\s+/g, " ")).trim();
+  const title = txt.length > 64 ? txt.slice(0, 61) + "…" : (txt || (v.draft_id + " " + v.type));
+  return {
+    id: v.id, kind: v.type === "decision" ? "decision" : "message",
+    agent: AGENT_KEY[v.agent] || "reply", to: recipientName(v.recipient),
+    title, check: findingCheck(f), age: relAge(v.created_at),
+    reason: noDash(f.reason || ""), draft: noDash(rawDraft),
+    status: v.status || "open"
+  };
+}
+let sampleBadge = null;
+function showSampleBadge() {
+  if (sampleBadge) return;
+  sampleBadge = document.createElement("span");
+  sampleBadge.textContent = "Sample data";
+  sampleBadge.style.cssText = "font-size:11px;font-weight:600;color:#8a6d1f;background:#f3ead3;border:1px solid #e5d9b8;border-radius:99px;padding:2px 9px;margin-right:8px;";
+  const asOf = $("asOf");
+  if (asOf && asOf.parentNode) asOf.parentNode.insertBefore(sampleBadge, asOf);
+}
+function hideSampleBadge() { if (sampleBadge) { sampleBadge.remove(); sampleBadge = null; } }
+
+async function setStatus(id, status) {
+  if (!LIVE.active) return;
+  try {
+    await fetch("/api/verdicts/" + id + "/status", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+  } catch (e) { /* keep the local action even if the write fails */ }
+}
+async function resetAllVerdicts() {
+  try { await fetch("/api/reset", { method: "POST" }); } catch (e) {}
+}
+// Hidden demo reset: open the page with ?reset=1 (or call window.__mintmarkReset()).
+window.__mintmarkReset = async () => { await resetAllVerdicts(); location.reload(); };
+
+async function loadLive() {
+  try {
+    const [vres, cres, sres, rres] = await Promise.all([
+      fetch("/api/verdicts"), fetch("/api/change-requests"), fetch("/api/house-standard"),
+      fetch("/api/recovery").catch(() => null)
+    ]);
+    if (!vres.ok || !cres.ok || !sres.ok) throw new Error("bad response");
+    const verdicts = await vres.json();
+    const requests = await cres.json();
+    const standard = await sres.json();
+    if (!Array.isArray(verdicts) || !Array.isArray(requests)) throw new Error("bad shape");
+    LIVE.active = true;
+    LIVE.total = verdicts.length;
+    LIVE.pass = verdicts.filter(v => v.verdict === "pass").length;
+    LIVE.fix = verdicts.filter(v => v.verdict === "fix").length;
+    LIVE.block = verdicts.filter(v => v.verdict === "block").length;
+    LIVE.requests = requests;
+    LIVE.standard = standard;
+    LIVE.entries = parseStd(standard.content || "");
+    LIVE.incident = (rres && rres.ok) ? await rres.json() : null;
+    state.queue = verdicts
+      .filter(v => v.verdict === "block" && (v.status || "open") === "open")
+      .map(toQueueItem);
+    hideSampleBadge();
+  } catch (e) {
+    LIVE.active = false;   // fall back to the sample data already in state
+    showSampleBadge();
+  }
+}
+
+// Live incident helpers (fall back to the sample incident when not live).
+function inc() { return (LIVE.active && LIVE.incident) ? LIVE.incident : state.incident; }
+function agentPaused() { const i = inc(); return (typeof i.agent_paused === "boolean") ? i.agent_paused : (i.steps[3].s !== "done"); }
+function correcting() { return inc().steps[3].s === "wait"; }
+function incidentOpen() { return inc().steps.some(x => x.s !== "done"); }
+
+function renderAll() {
+  renderStats(); renderChart(); renderRecent(); renderQueue();
+  renderChanges(); renderIncident(); renderGauge(); renderAgents();
+  renderNeeds(); renderStandard(); renderAgentPage();
+}
+renderHeader();
+(async () => {
+  // Hidden demo reset: ?reset=1 returns every verdict to "open", then loads fresh.
+  if (/[?&]reset=1/.test(location.search)) {
+    await resetAllVerdicts();
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  }
+  await loadLive();
+  renderAll();
+  showPage(readHash());
+})();
+</script>
+</body>
+</html>

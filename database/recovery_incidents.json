@@ -1,0 +1,98 @@
+[
+  {
+    "data": {
+      "id": 1,
+      "log": [
+        {
+          "by": "client-reply",
+          "event": "Detected",
+          "detail": "Client reply from Meridian flagged the S$380 quote"
+        },
+        {
+          "by": "recovery",
+          "event": "Assessed",
+          "detail": "Medium severity — wrong price, money, reversible, 1 client"
+        },
+        {
+          "by": "recovery",
+          "event": "Contained",
+          "detail": "Client reply agent paused; 2 price-logo drafts held"
+        }
+      ],
+      "when": "20 Nov, 9:14 am",
+      "agent": "client-reply-agent",
+      "steps": [
+        {
+          "s": "done",
+          "name": "Detect",
+          "note": "Alicia (Meridian) replied questioning the S$380 quote"
+        },
+        {
+          "s": "done",
+          "name": "Assess",
+          "note": "1 client affected · money · reversible → medium severity"
+        },
+        {
+          "s": "done",
+          "name": "Contain",
+          "note": "Client reply agent paused · 2 queued drafts relying on price-logo held"
+        },
+        {
+          "s": "wait",
+          "name": "Correct",
+          "note": "Correction drafted and passed the quality desk · awaiting your approval (medium)"
+        },
+        {
+          "s": "wait",
+          "name": "Fix the cause",
+          "note": "Linked to change request #120 (price-logo, awaiting-founder) — no duplicate created"
+        },
+        {
+          "s": "todo",
+          "name": "Log",
+          "note": "Record what happened, who was told, what changed"
+        }
+      ],
+      "title": "Wrong logo price sent to Meridian",
+      "status": "open",
+      "touches": "money",
+      "trigger": "client-reply",
+      "severity": "medium",
+      "reversible": true,
+      "held_drafts": [
+        "Logo quote for a prospect (relies on price-logo)",
+        "Follow-up quote for Harbour & Pine (relies on price-logo)"
+      ],
+      "agent_paused": true,
+      "trigger_text": "Hi June, your website says S$450 for a logo. Which is right?",
+      "linked_request": {
+        "id": 120,
+        "status": "awaiting-founder",
+        "target_entry": "price-logo"
+      },
+      "original_draft": "Hi Alicia, a logo refresh would be S$380. — June",
+      "affected_clients": [
+        "meridian"
+      ],
+      "correction_draft": "Hi Alicia, you're right — a logo is S$450. Sorry for the confusion in my earlier message; S$450 is the current price. — June",
+      "correction_status": "waiting",
+      "correction_verdict": {
+        "verdict": "pass",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "price 450 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-11-01"
+          }
+        ],
+        "mintmarked": true
+      }
+    },
+    "id": 1,
+    "updated_at": "2026-11-20 13:29:50.066+00"
+  }
+]

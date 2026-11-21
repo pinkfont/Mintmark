@@ -1,0 +1,98 @@
+---
+name: quality-desk
+description: >
+  Use when any worker agent output (client reply, quote, social post, website copy)
+  or agent decision (refund, discount, booking, deadline promise) must be checked
+  before it reaches a client, or when the user asks to mintmark, check, review, or
+  run the quality desk on drafts against the House Standard. Every outgoing item
+  passes through this skill; no worker may send directly.
+---
+
+# Quality Desk
+
+The one checkpoint every message and decision passes through before it reaches a
+client. Judges only against facts written in the House Standard — never on feel.
+Every verdict MUST cite the exact House Standard entry it checked against;
+uncited verdicts are rejected.
+
+## Inputs
+
+- House Standard: the canonical version lives in the Page database and is served at
+  `GET /api/house-standard`. Fetch it before every run so the desk always judges
+  against the current version (the gatekeeper is the only writer):
+
+      python3 scripts/fetch_standard.py --page <page-url> --out house-standard.md
+
+  A local `house-standard-ridgeline.md` is only a fallback snapshot. Entry grammar:
+  `- [entry-id] key=value | ...`.
+- Drafts: JSON array. Messages: `{id, type:"message", agent, recipient, body, quoted_prices?, promised_lead_days?, claims?}`.
+  Decisions: `{id, type:"decision", agent, recipient, decision:{action, amount?, reversible, ...}}`.
+- Recipients: a client id (`meridian`, `harbour`), `prospect`, or `public`.
+
+## Workflow (three stages — extraction, deterministic judgment, tone)
+
+1. **Extract** (LLM, temperature 0 — extracts, never judges):
+
+       python3 scripts/extract.py --standard <house-standard.md> --drafts <drafts.json> --out <extractions.json>
+
+   Reads each draft and emits structured items: amounts in any notation (1.8k,
+   S$380, word numbers, percentages), claims, services, client references (named
+   or described, resolved against the standard's client records), and commitments.
+   The extraction is saved and embedded in every verdict for audit.
+
+2. **Judge** (deterministic script — the only stage that decides verdicts):
+
+       python3 scripts/check.py --standard <house-standard.md> --drafts <drafts.json> \
+           --extractions <extractions.json> --out <verdicts-pretone.json>
+
+   Every extracted item is judged against the House Standard: an item with no
+   matching written entry is unsupported and blocks; excluded services block;
+   another client's details — named or described — block. Structured worker
+   declarations take precedence over extracted duplicates. A clean draft passes
+   with citations to the checks it passed (never an uncited verdict).
+
+   Self-test against the staged cases:
+
+       python3 scripts/check.py --standard <house-standard.md> --drafts <drafts.json> \
+           --extractions <extractions.json> --test <expected.json>
+
+3. **Tone pass** (LLM, temperature 0 — judgment only where judgment is required):
+
+       python3 scripts/tone.py --standard <house-standard.md> --drafts <drafts.json> \
+           --verdicts <verdicts-pretone.json> --out <tone.json>
+       python3 scripts/check.py --standard <house-standard.md> --drafts <drafts.json> \
+           --extractions <extractions.json> --tone <tone.json> --out <verdicts.json>
+
+   "Does this sound like June? Is there generic phrasing the phrase list missed?"
+   May only downgrade PASS → FIX with a minimal edit citing `voice-tone` (or
+   refine an existing FIX). Never overturns a BLOCK, never adds facts. Its output
+   is embedded in each verdict for audit.
+
+4. Outcomes:
+   - PASS: mintmark it (verdict carries verified citations) and release for sending.
+   - FIX: apply `fixed_body` (script + tone edits), log the diff, then mintmark.
+   - BLOCK: hold for the founder in the review dashboard. Workers stay parked
+     (`action_required`) until the desk releases them — a permission boundary,
+     not a suggestion.
+5. Write each verdict to the dashboard database (table `verdicts`) via the Page's
+   `POST /api/verdicts` route, or hand the verdicts JSON to the orchestrator.
+   Never store file bytes.
+
+## Checks (summary — full spec in references/checks.md)
+
+Messages: True (prices/claims current & written), Specific (no filler), In voice
+(tone, banned words, sign-off), Right recipient (client boundaries).
+Decisions: Within authority, Backed by a fact, Reversible. Irreversible always
+goes to the founder. Away mode narrows limits automatically from the `away` section.
+Extracted items: every amount, claim, service, client reference and commitment is
+judged against a written entry; no matching entry means unsupported, which blocks.
+
+## Hard rules
+
+- The LLM extracts and judges tone only. The deterministic script decides every
+  verdict. Both LLM stages run at temperature 0 and their outputs are saved with
+  each verdict so every result is auditable and reproducible.
+- This skill reads the House Standard; it never writes it. Corrections become
+  change requests to the gatekeeper.
+- A fact not in the House Standard is UNSUPPORTED, not allowed.
+- Every finding carries: check, entry id, section, effective date, reason.
