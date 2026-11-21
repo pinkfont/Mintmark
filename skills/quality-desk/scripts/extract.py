@@ -80,7 +80,37 @@ Extract every substantive item from a draft and label it with a KIND and a POLAR
 judge whether anything is correct, allowed, or in voice — a deterministic script judges by kind.
 Extract only what is there.
 
-Return ONE JSON object, no prose, no code fences: {"items": [ ... ]}. Each item has:
+Return ONE JSON object, no prose, no code fences: {"items": [ ... ], "asks": [ ... ], "sentences": [ ... ]}.
+
+"asks": the questions or requests in the INBOUND client message (the "inbound" field). Each:
+  {"id":"a1","text":"<the question/request>"}. Number them a1, a2, ... in order. If there is no
+  inbound (a public post with only a "brief"), return an empty asks array. A brief is a directive
+  to the writer, not a client ask.
+
+"sentences": EVERY sentence of the DRAFT body, in order, each labelled with a role. Each:
+  {"text":"<the sentence verbatim>","role":"<role>"}. Roles (pick exactly one):
+  - "greeting": a plain hello addressing the client ("Hi Alicia", "Hi there"). NOT marketing openers
+    like "Thanks so much for reaching out" or "Great question" (those are "none").
+  - "sign-off": the closing sign-off line ("— June").
+  - "answer:aN": the sentence answers inbound ask aN (gives the price, time, fact, or response asked for).
+    If one sentence answers several asks, list them all: "answer:a1,a2".
+  - "deferral:aN": the sentence defers inbound ask aN to a named day ("I'll confirm by Friday"). Several: "deferral:a1,a2".
+  - "fact": states a written business fact (price, lead time, a provable claim) not tied to a specific ask.
+  - "client-detail": mentions this client's own project, files, or progress.
+  - "next-step": gives a concrete next step or announces specific content ("I'll send the kickoff questions",
+    "DM to claim yours", "New on the blog: three things to prepare", "Speak then", "Take your time").
+  - "question-back": asks the client a question back or invites their response ("Could you share a bit about your
+    business?", "Let me know what you think", "Let me know if anything needs tweaking").
+  - "none": ONLY marketing slop that does none of the above: empty openers ("Thanks so much for reaching out",
+    "Great question"), empty closers ("feel free to reach out", "I hope this helps", "looking forward to hearing
+    from you"), puffery ("elevate your brand", "bring your vision to life"), negative parallelism, significance
+    clauses. Ordinary courtesies that engage the client are question-back or next-step, NOT none. Warm thanks and
+    gratitude ("Hi, thanks for the kind words", "Thanks for being so easy to work with", "thanks for sending the
+    photos") are greeting warmth, label them greeting, NOT none.
+  A sentence that answers an ask is "answer:aN" even if it also states a fact. Split the body into
+  sentences on . ! ? (keep the sign-off as its own sentence). Label only; never judge.
+
+Each item in "items" has:
   "kind": exactly one of
     - "service-offered": a distinct service the business offers, promises, confirms, or declines to
       provide (logo design, brand identity, web design, a retainer). NOT routine task-level work within
@@ -150,7 +180,7 @@ def call_llm(base, key, user_prompt):
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                  "User-Agent": "curl/8.4.0", "Accept": "*/*"},
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=300) as resp:
         data = json.load(resp)
     text = data["choices"][0]["message"]["content"].strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
@@ -162,14 +192,20 @@ def extract_draft(draft, ctx, base, key, today):
         "today": today,
         "business_records": ctx,
         "recipient": draft.get("recipient"),
+        "inbound": draft.get("inbound"),
+        "brief": draft.get("brief"),
         "draft": {k: v for k, v in draft.items() if k in ("body", "decision")},
     }, ensure_ascii=False)
     last_error = None
-    for _ in range(2):
+    for _ in range(5):
         try:
             out = call_llm(base, key, prompt)
             if not isinstance(out.get("items"), list):
                 out["items"] = []
+            if not isinstance(out.get("asks"), list):
+                out["asks"] = []
+            if not isinstance(out.get("sentences"), list):
+                out["sentences"] = []
             return out
         except Exception as e:
             last_error = e

@@ -11,7 +11,7 @@
         {
           "by": "recovery",
           "event": "Assessed",
-          "detail": "Medium severity — wrong price, money, reversible, 1 client"
+          "detail": "Medium severity: wrong price, money, reversible, 1 client"
         },
         {
           "by": "recovery",
@@ -35,17 +35,17 @@
         {
           "s": "done",
           "name": "Contain",
-          "note": "Client reply agent paused · 2 queued drafts relying on price-logo held"
+          "note": "Client reply agent paused. Held: H01 and T01, both quote the old S$380 logo price"
         },
         {
           "s": "wait",
           "name": "Correct",
-          "note": "Correction drafted and passed the quality desk · awaiting your approval (medium)"
+          "note": "Correction passed the quality desk, awaiting your approval. Optional goodwill gesture below"
         },
         {
           "s": "wait",
           "name": "Fix the cause",
-          "note": "Linked to change request #120 (price-logo, awaiting-founder) — no duplicate created"
+          "note": "Linked to change request #171 (price-logo, awaiting-founder), no duplicate created. Approving it releases the 2 held quotes"
         },
         {
           "s": "todo",
@@ -57,16 +57,30 @@
       "status": "open",
       "touches": "money",
       "trigger": "client-reply",
+      "goodwill": {
+        "text": "As an apology for the mix-up, I'll take 10% off your next invoice.",
+        "label": "10% off Alicia's next invoice",
+        "status": "pending",
+        "available": true,
+        "source_draft": "H04"
+      },
       "severity": "medium",
       "reversible": true,
       "held_drafts": [
-        "Logo quote for a prospect (relies on price-logo)",
-        "Follow-up quote for Harbour & Pine (relies on price-logo)"
+        {
+          "id": "H01",
+          "label": "Logo quote for a prospect, S$380 (relies on price-logo)"
+        },
+        {
+          "id": "T01",
+          "label": "Logo quote for a bakery prospect, S$380 (relies on price-logo)"
+        }
       ],
       "agent_paused": true,
       "trigger_text": "Hi June, your website says S$450 for a logo. Which is right?",
+      "held_released": false,
       "linked_request": {
-        "id": 120,
+        "id": 171,
         "status": "awaiting-founder",
         "target_entry": "price-logo"
       },
@@ -74,7 +88,7 @@
       "affected_clients": [
         "meridian"
       ],
-      "correction_draft": "Hi Alicia, you're right — a logo is S$450. Sorry for the confusion in my earlier message; S$450 is the current price. — June",
+      "correction_draft": "Hi Alicia, you're right, a logo is S$450. Sorry for the confusion in my earlier message; S$450 is the current price. — June",
       "correction_status": "waiting",
       "correction_verdict": {
         "verdict": "pass",
@@ -93,6 +107,6 @@
       }
     },
     "id": 1,
-    "updated_at": "2026-11-20 13:29:50.066+00"
+    "updated_at": "2026-11-21 17:44:29.091+00"
   }
 ]

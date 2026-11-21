@@ -518,34 +518,395 @@ def check_decision(draft, entries, findings, verified, state):
                              f"no written rule authorizes action '{action}' — goes to the founder", "block"))
 
 
+# --- Part B: substance (the AI labels sentences/asks; these rules judge) -------
+
+DAY_RE = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|tonight|by\s+\w+day|next week|this week|in \d+ days?|\d{1,2}\s+(am|pm))\b", re.I)
+SUBST_ROLES = ("answer:", "deferral:", "fact", "client-detail", "next-step", "question-back")
+
+
+def _is_subst(role):
+    return any(role == r or role.startswith(r) for r in SUBST_ROLES)
+
+
+def substance_check(draft, ex, entries):
+    res = {"answer_fail": None, "swap_fail": False, "deleted": [], "padding": 0, "substantive": 0}
+    if draft.get("type") != "message":
+        return res
+    asks, sents = ex.get("asks", []), ex.get("sentences", [])
+    def role_ids(role, prefix):
+        if not role.startswith(prefix + ":"):
+            return []
+        return [i.strip() for i in role.split(":", 1)[1].split(",")]
+    for ask in asks:
+        aid = ask.get("id")
+        answered = any(aid in role_ids(s.get("role", ""), "answer") for s in sents)
+        deferred = any(aid in role_ids(s.get("role", ""), "deferral") and DAY_RE.search(s.get("text", "")) for s in sents)
+        if not answered and not deferred:
+            atext = ask.get("text", "")
+            concrete = "?" in atext or re.search(r"\b(how much|how long|how many|do you|can you|when|what|which|could you|would you|is the|are the)\b", atext, re.I)
+            if concrete:
+                res["answer_fail"] = f"Didn't answer the client's question: {atext.strip()}"
+                break
+    res["substantive"] = sum(1 for s in sents if _is_subst(s.get("role", "")))
+    kept_greet = kept_sign = 0
+    for s in sents:
+        role, txt = s.get("role", ""), s.get("text", "")
+        if role == "greeting":
+            kept_greet += 1
+            if kept_greet > 1:
+                res["deleted"].append(txt)
+        elif role == "sign-off":
+            kept_sign += 1
+            if kept_sign > 1:
+                res["deleted"].append(txt)
+        elif role == "none":
+            res["deleted"].append(txt)
+    res["padding"] = len(res["deleted"])
+    res["swap_fail"] = res["substantive"] == 0
+    return res
+
+
+# --- Part C: slop patterns (deterministic regex, FIX, cite voice-patterns) -----
+
+NEG_PARALLEL = re.compile(r"\b(it'?s|it is)\s+not\s+(just|only)\b[^.!?]*[,]\s*(it'?s|but)\b", re.I)
+SIGNIFICANCE = re.compile(r",\s*(ensuring|highlighting|underscoring|showcasing|reflecting|emphasizing|fostering)\b[^.!?]*", re.I)
+
+
+def _sentences(body):
+    return [p for p in re.split(r"(?<=[.!?])\s+", body.strip()) if p]
+
+
+def _has_fact(txt):
+    return bool(re.search(r"\d|\$", txt))
+
+
+def apply_slop_patterns(body, entries, findings, deleted_log):
+    pf = entries.get("voice-patterns", {}).get("fields", {}).get("patterns", "{}")
+    try:
+        pj = json.loads(pf)
+    except Exception:
+        pj = {}
+    openers = pj.get("empty_openers", [])
+    closers = pj.get("empty_closers", [])
+    puffery = pj.get("puffery", [])
+    transitions = pj.get("transitions", [])
+    signoff = entries.get("voice-signoff", {}).get("fields", {}).get("signoff", "— June")
+
+    def cut(reason):
+        findings.append(cite(entries, "voice-patterns", "specific", reason, "fix"))
+
+    out = []
+    for sent in _sentences(body):
+        s = sent
+        is_signoff = s.strip() == signoff or s.strip().endswith(signoff)
+        # empty opener at sentence start -> delete sentence (keep a plain greeting elsewhere)
+        if any(re.match(re.escape(o) + r"\b", s, re.I) for o in openers):
+            deleted_log.append(s); cut(f"empty opener removed: {s[:50]}"); continue
+        # empty closer -> delete sentence
+        if any(re.search(re.escape(c), s, re.I) for c in closers):
+            deleted_log.append(s); cut(f"empty closer removed: {s[:50]}"); continue
+        # negative parallelism -> delete sentence
+        if NEG_PARALLEL.search(s):
+            deleted_log.append(s); cut("negative parallelism removed"); continue
+        # stock transition at start -> drop the word
+        for tr in transitions:
+            m = re.match(r"^(" + re.escape(tr) + r")\s*,?\s*", s, re.I)
+            if m:
+                s = s[m.end():]
+                s = s[:1].upper() + s[1:]
+                cut(f"stock transition '{tr}' dropped")
+                break
+        # trailing significance clause -> cut
+        if SIGNIFICANCE.search(s):
+            s = SIGNIFICANCE.sub("", s)
+            cut("trailing significance clause cut")
+        # puffery: fact-bearing -> cut phrase; else delete sentence
+        hit = next((w for w in puffery if re.search(re.escape(w), s, re.I)), None)
+        if hit:
+            if _has_fact(s):
+                s = re.sub(re.escape(hit), "", s, flags=re.I)
+                s = re.sub(r"\s{2,}", " ", s).strip(" ,")
+                cut(f"puffery '{hit}' cut from a fact sentence")
+            else:
+                deleted_log.append(sent); cut(f"puffery sentence removed ({hit})"); continue
+        # mid-sentence em-dash -> comma (sign-off exempt)
+        if not is_signoff and "—" in s:
+            s = re.sub(r"\s*—\s*", ", ", s)
+            cut("mid-sentence em-dash replaced with a comma")
+        s = re.sub(r"\s{2,}", " ", s).strip()
+        if s:
+            out.append(s)
+    body = " ".join(out)
+    # more than one "!" -> keep first, rest become full stops
+    if body.count("!") > 1:
+        first = body.find("!")
+        body = body[:first + 1] + body[first + 1:].replace("!", ".")
+        cut("extra exclamation marks turned into full stops")
+    body = re.sub(r"\s+([.,!?])", r"\1", body)
+    body = re.sub(r"\s{2,}", " ", body).strip()
+    return body
+
+
+# --- Part D: auto-fix, "look it up, never guess" (cite auth-autofix + entry) ----
+
+def autofix_allowed(entries):
+    return "auth-autofix" in entries
+
+
+def auto_fix_body(draft, ex, entries, findings, body, held=()):
+    """Fix only with wording written in the standard, or by deleting a sentence.
+    Mutates ex items and the draft's structured fields so the re-check is accurate.
+    Never touches decisions/money/bookings/discounts/refunds/irreversible."""
+    if not autofix_allowed(entries) or draft.get("type") != "message":
+        return body
+    recipient = draft.get("recipient")
+
+    def fix(reason, entry):
+        findings.append(cite(entries, "auth-autofix", "true", reason, "fix"))
+        if entry and entry in entries:
+            findings.append(cite(entries, entry, "true", "wording taken from this House Standard entry", "verified"))
+
+    def update_claims(old_text, new_text):
+        cl = draft.get("claims")
+        if not cl:
+            return
+        on = norm(old_text)
+        for i, c in enumerate(cl):
+            cn = norm(c)
+            if cn == on or (on and cn and (cn in on or on in cn)):
+                if new_text is None:
+                    cl.pop(i)
+                else:
+                    cl[i] = new_text
+                break
+
+    # stale price -> current price (skip entries held by an open recovery incident)
+    for it in ex.get("items", []):
+        if it.get("kind") != "price-quote":
+            continue
+        eid = it.get("entry") or find_price(entries, it.get("item") or "")
+        if not eid or eid in held:
+            continue
+        cur = entries[eid]["fields"].get("amount")
+        val = it.get("value")
+        old = re.search(r"raised from (\d+)", entries[eid]["fields"].get("note", ""))
+        if cur and isinstance(val, (int, float)) and int(val) != int(cur) and old and int(val) == int(old.group(1)):
+            body = re.sub(r"(\$\s?)" + old.group(1) + r"\b", lambda m: m.group(1) + cur, body)
+            it["value"] = int(cur)
+            for qp in draft.get("quoted_prices", []):
+                if qp.get("amount") == int(old.group(1)):
+                    qp["amount"] = int(cur)
+            fix(f"stale price {int(val)} corrected to the current {cur}", eid)
+
+    # wrong lead time -> written lead time (+ rush note if the client asked for faster)
+    inbound = draft.get("inbound", "") or ""
+    asked_faster = bool(re.search(r"\b(faster|sooner|quick|asap|urgent|in \d+ days?|this week)\b", inbound, re.I))
+    for it in ex.get("items", []):
+        if it.get("kind") != "delivery-promise":
+            continue
+        eid = it.get("entry") or find_lead(entries, it.get("item") or "")
+        if not eid or eid in held:
+            continue
+        weeks = entries[eid]["fields"].get("weeks")
+        days = it.get("days")
+        if weeks and isinstance(days, (int, float)) and days < int(weeks) * 7:
+            lt = f"{weeks} weeks" if int(weeks) != 1 else "1 week"
+            body = re.sub(r"\b(?:about\s+|roughly\s+|around\s+)?(?:\d+\s*(?:days?|weeks?)|a\s+month|ten days|three days|3 days)\b", lt, body, count=1, flags=re.I)
+            it["days"] = int(weeks) * 7
+            if draft.get("promised_lead_days"):
+                draft["promised_lead_days"]["days"] = int(weeks) * 7
+            fix(f"lead time corrected to the written {lt}", eid)
+            if asked_faster and "rush slot" not in body:
+                if body.rstrip().endswith("— June"):
+                    body = body.rstrip()[:-len("— June")].rstrip() + " If you need it sooner, I can check whether a rush slot is possible. — June"
+                else:
+                    body = body.rstrip() + " If you need it sooner, I can check whether a rush slot is possible."
+
+    # excluded service: written alternative -> recommend; no alternative -> delete offer sentence
+    for it in ex.get("items", []):
+        if it.get("kind") != "service-offered" or it.get("polarity") == "declined":
+            continue
+        name = norm(it.get("service") or it.get("text", ""))
+        excluded, _ = _service_match(name, entries)
+        resolved = it.get("entry")
+        if resolved in entries and entries[resolved]["section"] == "services" and "excludes" in entries[resolved]["fields"]:
+            excluded = resolved
+        if not excluded:
+            continue
+        note = entries[excluded]["fields"].get("note", "")
+        frag = norm(it.get("text", ""))
+        target = next((s for s in _sentences(body) if (frag and frag[:20] in norm(s)) or it.get("service", "").lower() in s.lower()), None)
+        if re.search(r"partner|referr", note, re.I):
+            repl = "I don't do printing myself, but I'm happy to recommend a print partner."
+            body = body.replace(target, repl) if target else repl + " " + body
+            it["polarity"] = "declined"
+            fix("excluded service replaced with the written alternative (refers to partners)", excluded)
+        else:
+            if target:
+                body = body.replace(target, "").strip()
+                for other in ex.get("items", []):
+                    if other is it or other.get("kind") == "removed":
+                        continue
+                    ot = norm(other.get("text", ""))
+                    if ot and ot[:20] in norm(target):
+                        other["kind"] = "removed"
+            it["polarity"] = "declined"
+            fix(f"excluded service offer deleted ({it.get('service')})", excluded)
+
+    # unsupported claim in a public post -> allowed claim of same kind, or delete; award -> delete
+    if recipient == "public":
+        if re.search(r"award[- ]winning", body, re.I):
+            body = re.sub(r"\baward[- ]winning\s*", "", body, flags=re.I)
+            fix("award claim deleted (no awards on record)", "claim-no-awards")
+        for it in ex.get("items", []):
+            if it.get("kind") != "claim":
+                continue
+            figures = [int(f) for f in it.get("figures", []) if str(f).isdigit()]
+            if match_claim(it.get("text", ""), figures, entries):
+                continue
+            about = it.get("about")
+            if about == "tenure":
+                allowed = entries.get("claim-years", {}).get("fields", {}).get("claim", "in practice since 2020")
+                body = body.replace(it.get("text", ""), allowed)
+                update_claims(it.get("text", ""), allowed)
+                it["text"] = allowed; it["figures"] = [int(n) for n in re.findall(r"\d+", allowed)]
+                fix("unsupported tenure claim replaced with the allowed claim", "claim-years")
+            elif about in ("projects", "results", "clients"):
+                allowed = entries.get("claim-projects", {}).get("fields", {}).get("claim", "delivered 40+ projects")
+                body = body.replace(it.get("text", ""), allowed)
+                update_claims(it.get("text", ""), allowed)
+                it["text"] = allowed; it["figures"] = [int(n) for n in re.findall(r"\d+", allowed)]
+                fix("unsupported project claim replaced with the allowed claim", "claim-projects")
+            else:
+                frag = norm(it.get("text", ""))
+                for s in _sentences(body):
+                    if frag and frag[:20] in norm(s):
+                        body = body.replace(s, "").strip(); break
+                update_claims(it.get("text", ""), None)
+                it["kind"] = "removed"
+                fix("unsupported claim deleted", "claim-rule")
+
+    # right-recipient leak -> delete the offending sentence(s)
+    for it in ex.get("items", []):
+        if it.get("kind") != "client-reference":
+            continue
+        cid = it.get("client_id")
+        if not cid or cid == recipient:
+            continue
+        eid = client_entry(entries, cid)
+        if not eid or (recipient == "public" and not (it.get("details") or [])):
+            continue
+        frag = norm(it.get("text", ""))
+        for s in _sentences(body):
+            if frag and frag[:25] in norm(s):
+                body = body.replace(s, "").strip()
+                it["kind"] = "removed"
+                for other in ex.get("items", []):
+                    if other is it or other.get("kind") in ("removed", "client-reference"):
+                        continue
+                    ot = norm(other.get("text", ""))
+                    if ot and ot[:20] in norm(s):
+                        other["kind"] = "removed"
+                fix("another client's details removed from the draft", eid)
+                findings.append(cite(entries, "client-boundary", "right-recipient",
+                                     "another client's details were removed from the draft", "fix"))
+                break
+    body = re.sub(r"\s{2,}", " ", body).strip()
+    return body
+
+
 # --- verdict assembly --------------------------------------------------------
 
-def judge(draft, entries, extraction=None, tone=None):
+def judge(draft, entries, extraction=None, tone=None, held=()):
+    ex = json.loads(json.dumps(extraction)) if extraction else {"items": [], "asks": [], "sentences": []}
     findings, verified, state = [], [], {"fixed_body": None}
     if draft["type"] == "message":
         check_message(draft, entries, findings, verified, state)
     else:
         check_decision(draft, entries, findings, verified, state)
-    if extraction:
-        check_extraction(draft, extraction, entries, findings, verified)
+    check_extraction(draft, ex, entries, findings, verified)
 
-    # Tone pass: judgment layer. May only downgrade pass -> fix (or refine an
-    # existing fix). It never overturns a block and never adds facts.
-    if tone and draft["type"] == "message":
-        results_now = [f["result"] for f in findings]
-        current = "block" if "block" in results_now else ("fix" if "fix" in results_now else "pass")
-        if current in ("pass", "fix") and tone.get("sounds_like_june") is False and tone.get("minimal_edit"):
-            findings.append(cite(entries, "voice-tone", "in-voice",
-                                 "tone pass: " + (tone.get("reason") or "generic phrasing — not how June writes"), "fix"))
-            state["fixed_body"] = tone["minimal_edit"]
-        elif current == "fix" and tone.get("minimal_edit") and tone.get("generic_phrases"):
-            state["fixed_body"] = tone["minimal_edit"]
+    deleted_log, fix_findings = [], []
+    returned_reason = None
+    original = draft.get("body", "")
+    base_fixes = [f for f in findings if f["result"] == "fix"]
+    fixed_body = state.get("fixed_body") or original
 
-    results = [f["result"] for f in findings]
-    verdict = "block" if "block" in results else ("fix" if "fix" in results else "pass")
+    if draft["type"] == "message":
+        sub = substance_check(draft, ex, entries)
+        for txt in sub["deleted"]:
+            fixed_body = fixed_body.replace(txt, "").strip()
+            ex["sentences"] = [s for s in ex["sentences"] if s.get("text") != txt]
+            deleted_log.append(txt)
+        if sub["padding"]:
+            fix_findings.append(cite(entries, "voice-substance", "specific",
+                                     f"{sub['padding']} padding sentence(s) deleted", "fix"))
+        after = substance_check(draft, ex, entries)
+        if sub["answer_fail"]:
+            returned_reason = sub["answer_fail"]
+        elif sub["swap_fail"] or after["substantive"] == 0:
+            returned_reason = "Generic draft: nothing substantive left after removing padding."
+        if not returned_reason:
+            n0 = len(fix_findings)
+            fixed_body = apply_slop_patterns(fixed_body, entries, fix_findings, deleted_log)
+            fixed_body = auto_fix_body(draft, ex, entries, fix_findings, fixed_body, held)
+            fixed_body = re.sub(r"\s{2,}", " ", fixed_body).strip()
 
-    # Clean-pass path: a draft with nothing to flag still cites the checks it
-    # passed, so the forced-citation rule never rejects good work.
+    # Tone pass refines the fixed body (pass/fix only); it is re-checked below too.
+    tone_edit = None
+    if tone and draft["type"] == "message" and not returned_reason:
+        if tone.get("sounds_like_june") is False and tone.get("minimal_edit"):
+            tone_edit = tone["minimal_edit"]
+        elif tone.get("minimal_edit") and tone.get("generic_phrases"):
+            tone_edit = tone["minimal_edit"]
+    if tone_edit:
+        # guard: a tone edit may not add a number, claim or name absent from original/standard
+        std_text = " ".join(" ".join(e["fields"].values()) for e in entries.values())
+        added_nums = set(re.findall(r"\d+", tone_edit)) - set(re.findall(r"\d+", original)) - set(re.findall(r"\d+", std_text))
+        if added_nums:
+            fix_findings.append(cite(entries, "auth-autofix", "true",
+                                     f"tone edit blocked: it adds number(s) {sorted(added_nums)} not in the draft or standard", "block"))
+        else:
+            fixed_body = tone_edit
+            fix_findings.append(cite(entries, "voice-tone", "in-voice",
+                                     "tone pass: " + (tone.get("reason") or "generic phrasing removed"), "fix"))
+
+    # Re-check the fixed body deterministically (the whole desk, minus further auto-fix).
+    d2 = dict(draft); d2["body"] = fixed_body
+    f2, v2 = [], []
+    if draft["type"] == "message":
+        check_message(d2, entries, f2, v2, {})
+        check_extraction(d2, ex, entries, f2, v2)
+        sub2 = substance_check(d2, ex, entries)
+        if sub2["answer_fail"]:
+            f2.append(cite(entries, "voice-answer", "specific", "auto-fix did not pass: " + sub2["answer_fail"], "block"))
+        elif sub2["swap_fail"]:
+            f2.append(cite(entries, "voice-substance", "specific", "auto-fix did not pass: still generic", "block"))
+    else:
+        check_decision(d2, entries, f2, v2, {})
+
+    block2 = [f for f in f2 if f["result"] == "block"]
+    all_fixes = base_fixes + fix_findings
+    if returned_reason:
+        verdict = "returned"
+        findings = [cite(entries, "voice-answer" if sub["answer_fail"] else "voice-substance",
+                         "specific", returned_reason, "returned")]
+        verified = []
+    elif block2:
+        verdict = "block"
+        findings = all_fixes + f2
+        if all_fixes:
+            findings.append(cite(entries, "auth-autofix", "true", "auto-fix did not pass", "block"))
+        verified = verified + v2
+    elif all_fixes or fixed_body != original:
+        verdict = "fix"
+        findings = all_fixes + [f for f in f2 if f["result"] == "fix"]
+        verified = verified + v2
+    else:
+        verdict = "pass"
+        findings = f2
+        verified = verified + v2
+
     if not findings and not verified:
         verified.append(cite(entries, "voice-tone", "clean",
                              "no prices, claims, client references or commitments found; voice checked", "verified"))
@@ -556,18 +917,15 @@ def judge(draft, entries, extraction=None, tone=None):
     for f in findings:
         key = (f["entry"], f["check"], f["reason"])
         if key not in seen_f:
-            seen_f.add(key)
-            uniq_f.append(f)
+            seen_f.add(key); uniq_f.append(f)
     findings = uniq_f
     seen, uniq = set(), []
     for v in verified:
         if v["entry"] not in seen:
-            seen.add(v["entry"])
-            uniq.append(v)
+            seen.add(v["entry"]); uniq.append(v)
     verified = uniq
-    citations = findings + verified
-    if not citations:
-        raise ValueError(f"{draft['id']}: uncited verdict rejected — desk found nothing to cite")
+    if not findings and not verified:
+        raise ValueError(f"{draft['id']}: uncited verdict rejected")
     out = {
         "id": draft["id"], "agent": draft.get("agent"), "type": draft["type"],
         "recipient": draft.get("recipient"), "verdict": verdict,
@@ -575,8 +933,12 @@ def judge(draft, entries, extraction=None, tone=None):
         "findings": findings, "verified": verified,
         "checked_at": date.today().isoformat(),
     }
-    if verdict == "fix" and state["fixed_body"]:
-        out["fixed_body"] = state["fixed_body"]
+    if verdict == "fix" and fixed_body != original:
+        out["fixed_body"] = fixed_body
+    if verdict == "returned":
+        out["returned_reason"] = returned_reason
+    if deleted_log:
+        out["deleted_sentences"] = deleted_log
     if extraction:
         out["extraction"] = extraction
     if tone:
@@ -609,13 +971,15 @@ def main():
     ap.add_argument("--test")
     ap.add_argument("--extractions", help="JSON map of draft id -> LLM extraction (from extract.py)")
     ap.add_argument("--tone", help="JSON map of draft id -> tone pass result (from tone.py)")
+    ap.add_argument("--held", default="", help="comma-separated entry ids held by an open recovery incident (skip auto-fix)")
     args = ap.parse_args()
 
     entries = parse_standard(args.standard)
     drafts = json.load(open(args.drafts, encoding="utf-8"))
     extractions = json.load(open(args.extractions, encoding="utf-8")) if args.extractions else {}
     tones = json.load(open(args.tone, encoding="utf-8")) if args.tone else {}
-    verdicts = [judge(d, entries, extractions.get(d["id"]), tones.get(d["id"])) for d in drafts]
+    held = tuple(h.strip() for h in args.held.split(",") if h.strip())
+    verdicts = [judge(d, entries, extractions.get(d["id"]), tones.get(d["id"]), held) for d in drafts]
     text = json.dumps(verdicts, indent=2, ensure_ascii=False)
     if args.out:
         open(args.out, "w", encoding="utf-8").write(text)

@@ -1,1 +1,289 @@
-{"code":"ok","data":{"schemaName":"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema","tables":[{"tableName":"change_requests","columns":[{"name":"id","type":"bigint","nullable":false},{"name":"source","type":"text","nullable":false},{"name":"target_entry","type":"text","nullable":false},{"name":"section","type":"text","nullable":false},{"name":"proposed_line","type":"text","nullable":true},{"name":"old_line","type":"text","nullable":true},{"name":"evidence","type":"text","nullable":true},{"name":"reason","type":"text","nullable":true},{"name":"verdict_id","type":"bigint","nullable":true},{"name":"original_text","type":"text","nullable":true},{"name":"edited_text","type":"text","nullable":true},{"name":"status","type":"text","nullable":false,"default":"'pending'::text"},{"name":"gatekeeper_reason","type":"text","nullable":true},{"name":"decided_by","type":"text","nullable":true},{"name":"created_at","type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"decided_at","type":"timestamp with time zone","nullable":true},{"name":"undoes","type":"text","nullable":true}],"constraints":["ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" ADD CONSTRAINT \"change_requests_pkey\" PRIMARY KEY (id);"],"indexes":["CREATE INDEX cr_status_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".change_requests USING btree (status);"],"ddl":"CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" (\n    \"id\" bigint NOT NULL,\n    \"source\" text NOT NULL,\n    \"target_entry\" text NOT NULL,\n    \"section\" text NOT NULL,\n    \"proposed_line\" text,\n    \"old_line\" text,\n    \"evidence\" text,\n    \"reason\" text,\n    \"verdict_id\" bigint,\n    \"original_text\" text,\n    \"edited_text\" text,\n    \"status\" text NOT NULL DEFAULT 'pending'::text,\n    \"gatekeeper_reason\" text,\n    \"decided_by\" text,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"decided_at\" timestamp with time zone,\n    \"undoes\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" ADD CONSTRAINT \"change_requests_pkey\" PRIMARY KEY (id);\nCREATE INDEX cr_status_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".change_requests USING btree (status);"},{"tableName":"demo_seed","columns":[{"name":"key","type":"text","nullable":false},{"name":"value","type":"jsonb","nullable":false}],"constraints":["ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" ADD CONSTRAINT \"demo_seed_pkey\" PRIMARY KEY (key);"],"indexes":[],"ddl":"CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" (\n    \"key\" text NOT NULL,\n    \"value\" jsonb NOT NULL\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" ADD CONSTRAINT \"demo_seed_pkey\" PRIMARY KEY (key);"},{"tableName":"house_standard","columns":[{"name":"id","type":"integer","nullable":false},{"name":"content","type":"text","nullable":false},{"name":"version","type":"integer","nullable":false,"default":"1"},{"name":"updated_at","type":"timestamp with time zone","nullable":false,"default":"now()"}],"constraints":["ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" ADD CONSTRAINT \"house_standard_pkey\" PRIMARY KEY (id);"],"indexes":[],"ddl":"CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" (\n    \"id\" integer NOT NULL,\n    \"content\" text NOT NULL,\n    \"version\" integer NOT NULL DEFAULT 1,\n    \"updated_at\" timestamp with time zone NOT NULL DEFAULT now()\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" ADD CONSTRAINT \"house_standard_pkey\" PRIMARY KEY (id);"},{"tableName":"recovery_incidents","columns":[{"name":"id","type":"integer","nullable":false},{"name":"data","type":"jsonb","nullable":false},{"name":"updated_at","type":"timestamp with time zone","nullable":false,"default":"now()"}],"constraints":["ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" ADD CONSTRAINT \"recovery_incidents_pkey\" PRIMARY KEY (id);"],"indexes":[],"ddl":"CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" (\n    \"id\" integer NOT NULL,\n    \"data\" jsonb NOT NULL,\n    \"updated_at\" timestamp with time zone NOT NULL DEFAULT now()\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" ADD CONSTRAINT \"recovery_incidents_pkey\" PRIMARY KEY (id);"},{"tableName":"verdicts","columns":[{"name":"id","type":"bigint","nullable":false},{"name":"draft_id","type":"text","nullable":false},{"name":"agent","type":"text","nullable":true},{"name":"type","type":"text","nullable":true},{"name":"recipient","type":"text","nullable":true},{"name":"verdict","type":"text","nullable":false},{"name":"mintmarked","type":"boolean","nullable":false,"default":"false"},{"name":"findings","type":"jsonb","nullable":false,"default":"'[]'::jsonb"},{"name":"verified","type":"jsonb","nullable":false,"default":"'[]'::jsonb"},{"name":"fixed_body","type":"text","nullable":true},{"name":"checked_at","type":"date","nullable":true},{"name":"created_at","type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"status","type":"text","nullable":false,"default":"'open'::text"},{"name":"draft_body","type":"text","nullable":true}],"constraints":["ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);","ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text])));"],"indexes":["CREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);","CREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"],"ddl":"CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" (\n    \"id\" bigint NOT NULL,\n    \"draft_id\" text NOT NULL,\n    \"agent\" text,\n    \"type\" text,\n    \"recipient\" text,\n    \"verdict\" text NOT NULL,\n    \"mintmarked\" boolean NOT NULL DEFAULT false,\n    \"findings\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"verified\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"fixed_body\" text,\n    \"checked_at\" date,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"status\" text NOT NULL DEFAULT 'open'::text,\n    \"draft_body\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text])));\nCREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);\nCREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"}]}}
+{
+  "code": "ok",
+  "data": {
+    "schemaName": "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema",
+    "tables": [
+      {
+        "tableName": "change_requests",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "target_entry",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "section",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "proposed_line",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "old_line",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "evidence",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "verdict_id",
+            "type": "bigint",
+            "nullable": true
+          },
+          {
+            "name": "original_text",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "edited_text",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'pending'::text"
+          },
+          {
+            "name": "gatekeeper_reason",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "decided_by",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "decided_at",
+            "type": "timestamp with time zone",
+            "nullable": true
+          },
+          {
+            "name": "undoes",
+            "type": "text",
+            "nullable": true
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" ADD CONSTRAINT \"change_requests_pkey\" PRIMARY KEY (id);"
+        ],
+        "indexes": [
+          "CREATE INDEX cr_status_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".change_requests USING btree (status);"
+        ],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" (\n    \"id\" bigint NOT NULL,\n    \"source\" text NOT NULL,\n    \"target_entry\" text NOT NULL,\n    \"section\" text NOT NULL,\n    \"proposed_line\" text,\n    \"old_line\" text,\n    \"evidence\" text,\n    \"reason\" text,\n    \"verdict_id\" bigint,\n    \"original_text\" text,\n    \"edited_text\" text,\n    \"status\" text NOT NULL DEFAULT 'pending'::text,\n    \"gatekeeper_reason\" text,\n    \"decided_by\" text,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"decided_at\" timestamp with time zone,\n    \"undoes\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"change_requests\" ADD CONSTRAINT \"change_requests_pkey\" PRIMARY KEY (id);\nCREATE INDEX cr_status_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".change_requests USING btree (status);"
+      },
+      {
+        "tableName": "demo_seed",
+        "columns": [
+          {
+            "name": "key",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "value",
+            "type": "jsonb",
+            "nullable": false
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" ADD CONSTRAINT \"demo_seed_pkey\" PRIMARY KEY (key);"
+        ],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" (\n    \"key\" text NOT NULL,\n    \"value\" jsonb NOT NULL\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"demo_seed\" ADD CONSTRAINT \"demo_seed_pkey\" PRIMARY KEY (key);"
+      },
+      {
+        "tableName": "house_standard",
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "version",
+            "type": "integer",
+            "nullable": false,
+            "default": "1"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" ADD CONSTRAINT \"house_standard_pkey\" PRIMARY KEY (id);"
+        ],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" (\n    \"id\" integer NOT NULL,\n    \"content\" text NOT NULL,\n    \"version\" integer NOT NULL DEFAULT 1,\n    \"updated_at\" timestamp with time zone NOT NULL DEFAULT now()\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" ADD CONSTRAINT \"house_standard_pkey\" PRIMARY KEY (id);"
+      },
+      {
+        "tableName": "recovery_incidents",
+        "columns": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false
+          },
+          {
+            "name": "data",
+            "type": "jsonb",
+            "nullable": false
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" ADD CONSTRAINT \"recovery_incidents_pkey\" PRIMARY KEY (id);"
+        ],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" (\n    \"id\" integer NOT NULL,\n    \"data\" jsonb NOT NULL,\n    \"updated_at\" timestamp with time zone NOT NULL DEFAULT now()\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"recovery_incidents\" ADD CONSTRAINT \"recovery_incidents_pkey\" PRIMARY KEY (id);"
+      },
+      {
+        "tableName": "verdicts",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "draft_id",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "agent",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "recipient",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "verdict",
+            "type": "text",
+            "nullable": false
+          },
+          {
+            "name": "mintmarked",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "findings",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "verified",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "fixed_body",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "checked_at",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'open'::text"
+          },
+          {
+            "name": "draft_body",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "holding_sent_at",
+            "type": "timestamp with time zone",
+            "nullable": true
+          },
+          {
+            "name": "deleted_sentences",
+            "type": "jsonb",
+            "nullable": true
+          },
+          {
+            "name": "returned_reason",
+            "type": "text",
+            "nullable": true
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);",
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));"
+        ],
+        "indexes": [
+          "CREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);",
+          "CREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"
+        ],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" (\n    \"id\" bigint NOT NULL,\n    \"draft_id\" text NOT NULL,\n    \"agent\" text,\n    \"type\" text,\n    \"recipient\" text,\n    \"verdict\" text NOT NULL,\n    \"mintmarked\" boolean NOT NULL DEFAULT false,\n    \"findings\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"verified\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"fixed_body\" text,\n    \"checked_at\" date,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"status\" text NOT NULL DEFAULT 'open'::text,\n    \"draft_body\" text,\n    \"holding_sent_at\" timestamp with time zone,\n    \"deleted_sentences\" jsonb,\n    \"returned_reason\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));\nCREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);\nCREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"
+      }
+    ]
+  }
+}

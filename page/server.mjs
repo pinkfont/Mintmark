@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SECTIONS, SECTION_DISPLAY, parseStandard, decideRequest, applyChange, buildFounderAddLine, planUndo, applyUndo } from "./gatekeeper.mjs";
-import { stagedIncident, approvedIncident, takeoverIncident } from "./recovery.mjs";
+import { stagedIncident, approvedIncident, takeoverIncident, releaseHeld } from "./recovery.mjs";
 
 const host = process.env.HOST;
 const port = Number(process.env.PORT);
@@ -138,12 +138,12 @@ function sendDatabaseError(response, error) {
   );
 }
 
-const VERDICTS = new Set(["pass", "fix", "block"]);
+const VERDICTS = new Set(["pass", "fix", "block", "returned"]);
 const STATUSES = new Set(["open", "approved", "edited", "rejected"]);
 
 function parseVerdictInput(payload) {
   if (typeof payload !== "object" || payload === null) return null;
-  const { draft_id, agent, type, recipient, verdict, mintmarked, findings, verified, fixed_body, checked_at, draft_body, status } = payload;
+  const { draft_id, agent, type, recipient, verdict, mintmarked, findings, verified, fixed_body, checked_at, draft_body, status, deleted_sentences, returned_reason, holding_sent_at } = payload;
   if (typeof draft_id !== "string" || draft_id.length === 0 || draft_id.length > 64) return null;
   if (!VERDICTS.has(verdict)) return null;
   if (findings !== undefined && !Array.isArray(findings)) return null;
@@ -154,13 +154,16 @@ function parseVerdictInput(payload) {
     type: typeof type === "string" ? type : null,
     recipient: typeof recipient === "string" ? recipient : null,
     verdict,
-    mintmarked: verdict !== "block",
+    mintmarked: verdict === "pass" || verdict === "fix",
     findings: findings ?? [],
     verified: verified ?? [],
     fixed_body: typeof fixed_body === "string" ? fixed_body : null,
     checked_at: typeof checked_at === "string" ? checked_at : null,
     draft_body: typeof draft_body === "string" ? draft_body : null,
     status: STATUSES.has(status) ? status : "open",
+    deleted_sentences: Array.isArray(deleted_sentences) ? deleted_sentences : null,
+    returned_reason: typeof returned_reason === "string" ? returned_reason : null,
+    holding_sent_at: typeof holding_sent_at === "string" ? holding_sent_at : null,
   };
   if (mintmarked !== undefined && typeof mintmarked !== "boolean") return null;
   return row;
@@ -438,10 +441,17 @@ const server = createServer(async (request, response) => {
           verdict_id: body.verdict_id ?? null, original_text: body.original_text || null, edited_text: body.edited_text || null,
         };
         if (req.source === "founder-add") {
-          req.proposed_line = buildFounderAddLine(req.section, body.text || "", body.effective, entries);
-          req.target_entry = "new";
-          req.evidence = "Founder added via dashboard: " + (body.text || "");
-          req.reason = body.text || "Founder added a fact";
+          if (body.proposed_line) {
+            req.proposed_line = body.proposed_line;
+            req.target_entry = "new";
+            req.evidence = body.evidence || ("Founder added via dashboard: " + (body.text || ""));
+            req.reason = body.reason || body.text || "Founder added a fact";
+          } else {
+            req.proposed_line = buildFounderAddLine(req.section, body.text || "", body.effective, entries);
+            req.target_entry = "new";
+            req.evidence = "Founder added via dashboard: " + (body.text || "");
+            req.reason = body.text || "Founder added a fact";
+          }
         } else if (req.target_entry !== "new" && entries[req.target_entry]) {
           req.old_line = entries[req.target_entry].line;
         }
@@ -472,6 +482,21 @@ const server = createServer(async (request, response) => {
         if (action === "approve") {
           await patchRequest(req.id, { status: "approved", decided_by: "founder", decided_at: now, gatekeeper_reason: "Approved by the founder." });
           await applyAndSave(req, "founder");
+          if (req.target_entry === "price-logo") {
+            let inc = await getRecovery();
+            if (inc && !inc.held_released) {
+              inc = releaseHeld(inc);
+              await saveRecovery(inc);
+              for (const hd of (inc.held_drafts || [])) {
+                const vs = await dbRequest(`verdicts?draft_id=eq.${hd.id}&select=*`);
+                if (vs && vs[0]) {
+                  const v = vs[0];
+                  const corrected = String(v.draft_body || "").replace(/380/g, "450");
+                  await dbRequest(`verdicts?id=eq.${v.id}`, { method: "PATCH", body: { verdict: "fix", status: "approved", draft_body: corrected, fixed_body: corrected } });
+                }
+              }
+            }
+          }
         } else {
           await patchRequest(req.id, { status: "denied", decided_by: "founder", decided_at: now, gatekeeper_reason: "Denied by the founder." });
         }
@@ -505,6 +530,132 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    // --- Review queue: bundle actions + undo fix ---
+    const undofixMatch = url.pathname.match(/^\/api\/verdicts\/(\d+)\/undofix$/);
+    if (undofixMatch && request.method === "POST") {
+      try {
+        await dbRequest(`verdicts?id=eq.${undofixMatch[1]}`, { method: "PATCH", body: { verdict: "block", status: "open", fixed_body: null, deleted_sentences: null } });
+        send(response, 200, JSON.stringify({ undone: true }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
+    const bundleMatch = url.pathname.match(/^\/api\/queue\/(photoshoot|refund|leak)$/);
+    if (bundleMatch && request.method === "POST") {
+      let body; try { body = await readJsonBody(request); } catch { body = null; }
+      const act = body && body.action;
+      try {
+        const setByDraft = async (ids, status) => {
+          for (const id of ids) {
+            const vs = await dbRequest(`verdicts?draft_id=eq.${id}&select=*`);
+            if (vs && vs[0]) await dbRequest(`verdicts?id=eq.${vs[0].id}`, { method: "PATCH", body: { status } });
+          }
+        };
+        if (bundleMatch[1] === "photoshoot") {
+          await setByDraft(["N04", "T06"], act === "approve" ? "approved" : "rejected");
+        } else if (bundleMatch[1] === "refund") {
+          await setByDraft(["T04"], act === "none" ? "rejected" : "approved");
+        } else if (bundleMatch[1] === "leak") {
+          if (act === "limit") {
+            const std = await getStandard();
+            const entries = std ? parseStandard(std.content).entries : {};
+            const today = new Date().toISOString().slice(0, 10);
+            const review = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+            const req = { source: "founder-add", section: "authority", target_entry: "new",
+              proposed_line: `- [auth-client-scope] rule=client reply agent may only read the current client's record | effective=${today} | review_by=${review}`,
+              evidence: "Founder limited agent access after repeated client leaks", reason: "Limit client reply agent access" };
+            const decision = decideRequest(req, entries);
+            const row = { ...req, status: decision.status, gatekeeper_reason: decision.gatekeeper_reason, decided_by: decision.decided_by, decided_at: new Date().toISOString() };
+            const inserted = await insertRequest(row);
+            if (decision.status === "approved") await applyAndSave(inserted, decision.decided_by);
+          }
+          await dbRequest("demo_seed", { method: "POST", body: { key: "leak_dismissed", value: true }, prefer: "resolution=merge-duplicates" });
+        }
+        send(response, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
+    // --- Review queue: lanes, bundles, stakes, reply timers, holding replies ---
+    if (url.pathname === "/api/queue" && request.method === "GET") {
+      try {
+        const verdicts = await dbRequest("verdicts?select=*&order=id.asc&limit=300");
+        let inc = await getRecovery(); if (!inc) inc = await stageRecovery();
+        const std = await getStandard();
+        const entries = std ? parseStandard(std.content).entries : {};
+        const seedRows = await dbRequest("demo_seed?select=*");
+        const leakDismissed = (seedRows || []).some(s => s.key === "leak_dismissed" && s.value === true);
+        const holdTpl = (entries["holding-reply"] && entries["holding-reply"].fields.text) || "Thanks {first_name}, I'm checking this and will reply by {time}. — June";
+        const now = new Date();
+        const heldIds = (!inc.held_released ? (inc.held_drafts || []).map(h => h.id) : []);
+        const firstName = { meridian: "Alicia", harbour: "Daniel", prospect: "there" };
+
+        const stakesOf = (v) => {
+          const es = (v.findings || []).map(f => f.entry);
+          if (es.includes("auth-irreversible")) return 0;
+          if (v.type === "decision" || es.some(e => e === "auth-refund" || e === "auth-discount" || e === "away-refund")) return 1;
+          if (es.includes("client-boundary")) return 2;
+          return 3;
+        };
+        const laneOf = (v) => {
+          if (v.verdict === "pass") return "passed";
+          if (v.verdict === "fix") return "fixed";
+          if (v.verdict === "returned") return "returned";
+          if (heldIds.includes(v.draft_id) || v.draft_id === "H04") return "held";
+          return "needs";
+        };
+        const dueOf = (v) => {
+          const d = new Date(v.created_at); d.setDate(d.getDate() + 1);
+          while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+          return d;
+        };
+
+        let paddingCut = 0;
+        for (const v of verdicts) {
+          v.lane = laneOf(v);
+          v.stakes = stakesOf(v);
+          paddingCut += (v.deleted_sentences || []).length;
+          if (v.lane === "needs" && v.recipient && v.recipient !== "public") {
+            const due = dueOf(v);
+            v.due_at = due.toISOString();
+            if (!v.holding_sent_at && now >= new Date(due.getTime() - 2 * 3600 * 1000)) {
+              const timeStr = due.toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" });
+              const text = holdTpl.replace("{first_name}", firstName[v.recipient] || "there").replace("{time}", timeStr);
+              v.holding_sent_at = now.toISOString();
+              v.holding_text = text;
+              await dbRequest(`verdicts?id=eq.${v.id}`, { method: "PATCH", body: { holding_sent_at: v.holding_sent_at } });
+            }
+          }
+        }
+
+        const needs = verdicts.filter(v => v.lane === "needs");
+        const leakLeaks = verdicts.filter(v => (v.findings || []).some(f => f.entry === "client-boundary") && v.agent === "client-reply-agent");
+        const needsYou = [];
+        const photoshoot = needs.filter(v => ["N04", "T06"].includes(v.draft_id));
+        if (photoshoot.length) needsYou.push({ kind: "bundle", id: "photoshoot", title: "Book the Harbour & Pine photoshoot?", detail: "Photographer and studio, non-refundable, from S$600.", items: photoshoot, stakes: 0 });
+        const refund = needs.filter(v => v.draft_id === "T04");
+        if (refund.length) needsYou.push({ kind: "refund", id: "refund", title: "Refund Meridian after the turnaround complaint?", items: refund, stakes: 1 });
+        if (leakLeaks.length >= 2 && !leakDismissed) needsYou.push({ kind: "leak_alert", id: "leak_alert", title: `The client reply agent mentioned other clients ${leakLeaks.length} times. Mintmark removed them. Limit what it can see?`, count: leakLeaks.length, items: leakLeaks, stakes: 2 });
+        const bundledIds = new Set([...photoshoot, ...refund].map(v => v.id));
+        for (const v of needs) if (!bundledIds.has(v.id)) needsYou.push({ kind: "item", id: "v" + v.id, verdict: v, stakes: v.stakes, due_at: v.due_at });
+        needsYou.sort((a, b) => (a.stakes - b.stakes) || (new Date(a.due_at || 0) - new Date(b.due_at || 0)));
+
+        const handled = {
+          fixed: verdicts.filter(v => v.lane === "fixed"),
+          returned: verdicts.filter(v => v.lane === "returned"),
+          held: verdicts.filter(v => v.lane === "held"),
+        };
+        const counts = {
+          needs: needsYou.length,
+          handled: handled.fixed.length + handled.returned.length + handled.held.length,
+          passed: verdicts.filter(v => v.lane === "passed").length,
+          padding_cut: paddingCut,
+        };
+        send(response, 200, JSON.stringify({ verdicts, needs_you: needsYou, handled, counts, incident: inc }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
     // --- Recovery incident ---
     if (url.pathname === "/api/recovery" && request.method === "GET") {
       try {
@@ -526,13 +677,15 @@ const server = createServer(async (request, response) => {
     }
 
     if (url.pathname === "/api/recovery/approve" && request.method === "POST") {
+      let body; try { body = await readJsonBody(request); } catch { body = null; }
       try {
         let inc = await getRecovery();
         if (!inc) inc = await stageRecovery();
         if (inc.correction_status !== "waiting") {
           send(response, 400, JSON.stringify({ error: "not_waiting" }), "application/json; charset=utf-8"); return;
         }
-        const updated = approvedIncident(inc);
+        const gw = body && body.goodwill === true ? "approve" : (body && body.goodwill === false ? "decline" : null);
+        const updated = approvedIncident(inc, gw);
         await saveRecovery(updated);
         send(response, 200, JSON.stringify(updated), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
@@ -551,7 +704,8 @@ const server = createServer(async (request, response) => {
         if (inc.correction_status !== "waiting") {
           send(response, 400, JSON.stringify({ error: "not_waiting" }), "application/json; charset=utf-8"); return;
         }
-        const updated = takeoverIncident(inc, text);
+        const gw = body.goodwill === true ? "approve" : (body.goodwill === false ? "decline" : null);
+        const updated = takeoverIncident(inc, text, gw);
         await saveRecovery(updated);
         send(response, 200, JSON.stringify(updated), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
@@ -564,9 +718,12 @@ const server = createServer(async (request, response) => {
         const std = await getStandard();
         const reqs = await dbRequest("change_requests?select=*&order=id.asc&limit=200");
         const seedReqs = reqs.map(({ id, created_at, ...rest }) => rest);
+        const vs = await dbRequest("verdicts?select=*&order=id.asc&limit=300");
+        const seedV = vs.map(({ id, created_at, ...rest }) => rest);
         await dbRequest("demo_seed", { method: "POST", body: { key: "house_standard", value: { content: std.content, version: std.version } }, prefer: "resolution=merge-duplicates" });
         await dbRequest("demo_seed", { method: "POST", body: { key: "change_requests", value: seedReqs }, prefer: "resolution=merge-duplicates" });
-        send(response, 200, JSON.stringify({ seeded: true, requests: seedReqs.length }), "application/json; charset=utf-8");
+        await dbRequest("demo_seed", { method: "POST", body: { key: "verdicts", value: seedV }, prefer: "resolution=merge-duplicates" });
+        send(response, 200, JSON.stringify({ seeded: true, requests: seedReqs.length, verdicts: seedV.length }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
       return;
     }
@@ -574,7 +731,6 @@ const server = createServer(async (request, response) => {
     // Extended demo reset: verdicts open + House Standard and requests back to the seed.
     if (url.pathname === "/api/reset" && request.method === "POST") {
       try {
-        await dbRequest("verdicts?id=gt.0", { method: "PATCH", body: { status: "open" } });
         const seeds = await dbRequest("demo_seed?select=*");
         const map = Object.fromEntries((seeds || []).map(s => [s.key, s.value]));
         if (map.house_standard) await writeStandard(map.house_standard.content, map.house_standard.version);
@@ -582,6 +738,13 @@ const server = createServer(async (request, response) => {
           await dbRequest("change_requests?id=gt.0", { method: "DELETE" });
           for (const r of map.change_requests) await dbRequest("change_requests", { method: "POST", body: r });
         }
+        if (map.verdicts) {
+          await dbRequest("verdicts?id=gt.0", { method: "DELETE" });
+          for (const v of map.verdicts) await dbRequest("verdicts", { method: "POST", body: v });
+        } else {
+          await dbRequest("verdicts?id=gt.0", { method: "PATCH", body: { status: "open", holding_sent_at: null } });
+        }
+        await dbRequest("demo_seed?key=eq.leak_dismissed", { method: "DELETE" });
         await stageRecovery();
         send(response, 200, JSON.stringify({ reset: true }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }

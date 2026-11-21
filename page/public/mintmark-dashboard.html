@@ -504,6 +504,38 @@
   }
   @media (max-width: 1180px) { #recent > :nth-child(n+4) { display: none; } }
 
+  /* Review queue: tabs, bundles, diff, timers */
+  .q-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .q-tab { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 99px; padding: 7px 14px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+  .q-tab.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .q-tab .c { font-size: 11.5px; background: rgba(0,0,0,.08); border-radius: 99px; padding: 0 7px; }
+  .q-tab.on .c { background: rgba(255,255,255,.25); }
+  .ncard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; }
+  .ncard .nhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .ncard .ntitle { font-weight: 600; font-size: 15px; }
+  .ncard .nwait { font-size: 12px; color: var(--muted); }
+  .ncard .nwait .due { color: var(--sand-deep); font-weight: 600; }
+  .ncard .ndetail { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .ncard .noriginal { font-size: 12.5px; color: var(--muted); background: #f5f2ea; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .ncard .noriginal b { color: var(--ink); }
+  .ncard .actions { justify-content: flex-start; margin-top: 12px; }
+  .holding { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 8px; }
+  .hgroup { margin-bottom: 18px; }
+  .hgroup .group-head { padding: 0 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .hgroup .group-head b { font-family: "Fraunces", serif; font-size: 17px; font-weight: 500; }
+  .hrow { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
+  .hrow .htitle { font-weight: 600; font-size: 13.5px; }
+  .hrow .hreason { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .diff { margin-top: 8px; font-size: 13px; line-height: 1.6; }
+  .diff .before { color: var(--muted); }
+  .diff del.cut { color: var(--red); text-decoration: line-through; background: #fbe7ec; border-radius: 3px; padding: 0 2px; }
+  .diff .after { color: var(--green); margin-top: 4px; }
+  .diff .after ins { text-decoration: none; background: var(--green-soft); border-radius: 3px; padding: 0 2px; }
+  .hrow .actions { justify-content: flex-start; margin-top: 10px; }
+  .goodwill { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; }
+  .goodwill input { margin-top: 3px; }
+  .held-list { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+
   /* Pages */
   .view[hidden] { display: none !important; }
   .page-head { margin-bottom: 18px; }
@@ -709,10 +741,14 @@
           Back
         </button>
         <h1>Review queue</h1>
-        <p>Everything the quality desk blocked waits here. Approve it as it is, edit it, or send it back. Every edit can teach the House Standard.</p>
+        <p>Needs you holds what only June can decide. Handled by Mintmark shows what the desk fixed, sent back, or held for recovery.</p>
       </div>
       <section class="queue-wrap">
-        <div class="card-head"><h2 id="queueCount">Waiting</h2><span class="hint">Each item shows the check it failed and the House Standard entry behind it</span></div>
+        <div class="q-tabs">
+          <button class="q-tab on" data-qtab="needs">Needs you <span class="c" id="tabNeedsCount">0</span></button>
+          <button class="q-tab" data-qtab="handled">Handled by Mintmark <span class="c" id="tabHandledCount">0</span></button>
+        </div>
+        <div class="card-head"><h2 id="queueCount">Waiting</h2><span class="hint" id="queueHint"></span></div>
         <div id="queueList"></div>
       </section>
     </div>
@@ -1180,46 +1216,80 @@ $("recent").addEventListener("click", e => {
 $("recentAll").addEventListener("click", () => go("queue"));
 
 // ---------- Review queue ----------
-function renderQueue() {
-  $("queueCount").textContent = state.queue.length
-    ? `${state.queue.length} waiting for you` : "All clear";
-  const q = state.queue.filter(it => {
-    if (!state.search) return true;
-    const s = state.search.toLowerCase();
-    return [it.title, it.to, it.reason, AG[it.agent][1], checkLabel(it.check)].some(f => f.toLowerCase().includes(s));
-  });
-  if (!state.queue.length) {
-    $("queueList").innerHTML = `<div class="empty">Nothing waiting. Every item has been mintmarked.</div>`;
-    return;
-  }
-  if (!q.length) {
-    $("queueList").innerHTML = `<div class="empty">No items match "${esc(state.search)}".</div>`;
-    return;
-  }
-  const GROUPS = [
-    ["decision", "Decisions", "Refunds, discounts and bookings the agents wanted to make"],
-    ["message", "Messages", "Replies and posts that failed a check"]
-  ];
-  const row = it => `
-    <div class="qrow" data-row="${it.id}">
-      <div class="ag ${it.agent}">${AG[it.agent][0]}</div>
-      <div>
-        <div class="qtitle">${esc(it.title)}</div>
-        <div class="qmeta">${esc(AG[it.agent][1])} → ${esc(it.to)} · ${esc(it.age)}</div>
-        <div class="qreason"><span class="fail">${esc(checkLabel(it.check))}</span>${esc(it.reason)}</div>
-      </div>
-      <div class="actions">
-        <button class="btn" data-act="approve" data-id="${it.id}">Approve</button>
-        <button class="btn primary" data-act="edit" data-id="${it.id}">Edit</button>
-        <button class="btn danger" data-act="reject" data-id="${it.id}">Reject</button>
-      </div>
-    </div>`;
-  $("queueList").innerHTML = GROUPS.map(([k, name, desc]) => {
-    const items = q.filter(it => it.kind === k);
-    if (!items.length) return "";
-    return `<div class="qgroup ${k}"><div class="group-head"><b>${name}</b><span class="c">${items.length}</span><span class="d">${desc}</span></div>` + items.map(row).join("") + `</div>`;
-  }).join("");
+let queueTab = "needs";
+const FIRST_NAME = { meridian: "Alicia", harbour: "Daniel", prospect: "Priya", public: "" };
+function timeStr(ts) { return new Date(ts).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" }); }
+function waitLabel(v) {
+  const hrs = Math.max(0, Math.round((Date.now() - new Date(v.created_at)) / 3600000));
+  const who = FIRST_NAME[v.recipient] || "Client";
+  return `${who} waiting ${hrs} h`;
 }
+function dueLabel(v) { return v.due_at ? timeStr(v.due_at) : ""; }
+function itemOf(v) { return state.queue.find(q => q.id === v.id) || toQueueItem(v); }
+function highlightDeleted(body, deleted) {
+  let h = esc(body || "");
+  for (const d of (deleted || [])) { const e = esc(d); if (e) h = h.replace(e, `<del class="cut">${e}</del>`); }
+  return h;
+}
+function hgroup(name, items, fn) {
+  if (!items.length) return "";
+  return `<div class="hgroup"><div class="group-head"><b>${name}</b><span class="c">${items.length}</span></div>${items.map(fn).join("")}</div>`;
+}
+function needsCard(c) {
+  if (c.kind === "bundle") {
+    const orig = c.items.map(v => `<div class="noriginal"><b>${esc(v.draft_id)}:</b> ${esc(noDash(v.draft_body || ""))}</div>`).join("");
+    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="ndetail">${esc(c.detail)}</div>${orig}<div class="actions"><button class="btn primary" data-bundle="photoshoot" data-bact="approve">Approve both</button><button class="btn danger" data-bundle="photoshoot" data-bact="reject">Reject both</button></div></div>`;
+  }
+  if (c.kind === "refund") {
+    const v = c.items[0];
+    const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
+    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span><span class="nwait">${esc(waitLabel(v))}${v.due_at ? ` · <span class="due">reply due ${esc(dueLabel(v))}</span>` : ""}</span></div><div class="noriginal">${esc(noDash(v.draft_body || ""))}</div>${holding}<div class="actions"><button class="btn primary" data-bundle="refund" data-bact="full">Refund S$200</button><button class="btn" data-bundle="refund" data-bact="limit">Refund S$50 (agent limit)</button><button class="btn danger" data-bundle="refund" data-bact="none">Don't refund</button></div></div>`;
+  }
+  if (c.kind === "leak_alert") {
+    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="actions"><button class="btn primary" data-bundle="leak" data-bact="limit">Limit its access</button><button class="btn" data-bundle="leak" data-bact="dismiss">Dismiss</button></div></div>`;
+  }
+  const v = c.verdict, it = itemOf(v);
+  const due = dueLabel(v);
+  const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
+  return `<div class="ncard qrow" data-row="${v.id}"><div class="nhead"><span class="ntitle">${esc(it.title)}</span><span class="nwait">${esc(waitLabel(v))}${due ? ` · <span class="due">reply due ${esc(due)}</span>` : ""}</span></div><div class="ndetail"><span class="fail">${esc(checkLabel(it.check))}</span> ${esc(it.reason)}</div>${holding}<div class="actions"><button class="btn" data-act="approve" data-id="${v.id}">Approve</button><button class="btn primary" data-act="edit" data-id="${v.id}">Edit</button><button class="btn danger" data-act="reject" data-id="${v.id}">Reject</button></div></div>`;
+}
+function fixedRow(v) {
+  const it = itemOf(v);
+  return `<div class="hrow qrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="diff"><div class="before">${highlightDeleted(v.draft_body, v.deleted_sentences)}</div><div class="after"><ins>${esc(v.fixed_body || v.draft_body || "")}</ins></div></div><div class="actions"><button class="btn" data-act="undofix" data-id="${v.id}">Undo fix</button></div></div>`;
+}
+function returnedRow(v) {
+  const it = itemOf(v);
+  return `<div class="hrow qrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="hreason">Sent back to the agent: ${esc(v.returned_reason || "")}</div></div>`;
+}
+function heldRow(v) {
+  const it = itemOf(v);
+  return `<div class="hrow"><div class="htitle">${esc(it.title)}</div><div class="hreason">Held by recovery (wrong logo price). <button class="btn" data-go-recovery>Open recovery</button></div></div>`;
+}
+function renderQueue() {
+  const Q = LIVE.queue;
+  if (!LIVE.active || !Q) {
+    $("queueCount").textContent = state.queue.length ? state.queue.length + " waiting" : "All clear";
+    $("queueHint").textContent = "";
+    $("queueList").innerHTML = state.queue.length ? state.queue.map(it => `
+      <div class="qrow" data-row="${it.id}"><div class="ag ${it.agent}">${AG[it.agent][0]}</div><div><div class="qtitle">${esc(it.title)}</div><div class="qreason"><span class="fail">${esc(checkLabel(it.check))}</span>${esc(it.reason)}</div></div></div>`).join("") : '<div class="empty">Nothing waiting.</div>';
+    return;
+  }
+  $("tabNeedsCount").textContent = Q.counts.needs;
+  $("tabHandledCount").textContent = Q.counts.handled;
+  document.querySelectorAll(".q-tab").forEach(t => t.classList.toggle("on", t.dataset.qtab === queueTab));
+  if (queueTab === "needs") {
+    $("queueCount").textContent = Q.counts.needs ? Q.counts.needs + " need you" : "All clear";
+    $("queueHint").textContent = "Sorted by stakes, then reply due time";
+    $("queueList").innerHTML = Q.needs_you.length ? Q.needs_you.map(needsCard).join("") : '<div class="empty">Nothing needs you. Mintmark handled the rest.</div>';
+  } else {
+    $("queueCount").textContent = Q.counts.handled + " handled, " + Q.counts.padding_cut + " padding sentences cut";
+    $("queueHint").textContent = "";
+    const h = Q.handled;
+    const html = hgroup("Fixed for you", h.fixed, fixedRow) + hgroup("Sent back to the agent", h.returned, returnedRow) + hgroup("Held by recovery", h.held, heldRow);
+    $("queueList").innerHTML = html || '<div class="empty">Nothing handled yet.</div>';
+  }
+}
+document.querySelectorAll(".q-tab").forEach(t => t.addEventListener("click", () => { queueTab = t.dataset.qtab; renderQueue(); }));
 
 async function approveItem(it) {
   await setStatus(it.id, "approved");
@@ -1231,12 +1301,29 @@ async function rejectItem(it) {
   removeQueue(it.id);
   toast(`Rejected. ${AG[it.agent][1]} will redraft.`);
 }
+async function bundleAction(bundle, act) {
+  try {
+    await fetch("/api/queue/" + bundle, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: act }) });
+    await loadLive(); renderAll();
+    toast(bundle === "leak" ? (act === "limit" ? "Access limited via a new House Standard rule." : "Alert dismissed.") : "Decision recorded.");
+  } catch (e) { toast("Could not reach the server."); }
+}
+async function undoFix(it) {
+  try {
+    await fetch("/api/verdicts/" + it.id + "/undofix", { method: "POST" });
+    await loadLive(); renderAll();
+    toast("Fix undone. The item is back in Needs you.");
+  } catch (e) { toast("Could not reach the server."); }
+}
 $("queueList").addEventListener("click", async e => {
   const b = e.target.closest("button");
   if (b) {
+    if (b.dataset.bundle) { await bundleAction(b.dataset.bundle, b.dataset.bact); return; }
+    if (b.hasAttribute("data-go-recovery")) { go("recovery"); return; }
     const it = state.queue.find(q => q.id === Number(b.dataset.id)); if (!it) return;
     if (b.dataset.act === "approve") await approveItem(it);
     else if (b.dataset.act === "reject") await rejectItem(it);
+    else if (b.dataset.act === "undofix") await undoFix(it);
     else openEdit(it);
     return;
   }
@@ -1450,6 +1537,7 @@ function renderIncident() {
     <div class="fix-box" id="fixBox">
       <div class="lead">Step 4 needs you. Mintmark suggests sending this to Alicia:</div>
       <div class="bubble-text" id="fixSuggest">${esc(corr)}</div>
+      ${i.goodwill && i.goodwill.available && i.goodwill.status === "pending" ? `<label class="goodwill"><input type="checkbox" id="goodwillCheck"> Add a goodwill gesture: ${esc(i.goodwill.label)} (needs your OK)</label>` : ""}
       <div class="actions" id="fixActions">
         <button class="btn" id="takeOver">Take over</button>
         <button class="btn primary" id="approveCorrection">Approve and send</button>
@@ -1477,7 +1565,8 @@ function renderIncident() {
     if (LIVE.active) {
       approveBtn.disabled = true;
       try {
-        await fetch("/api/recovery/approve", { method: "POST" });
+        const gw = $("goodwillCheck") ? $("goodwillCheck").checked : undefined;
+        await fetch("/api/recovery/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gw === undefined ? {} : { goodwill: gw }) });
         await loadLive(); renderAll();
         toast("Correction mintmarked and sent. Client reply agent resumed.");
       } catch (e) { toast("Could not reach recovery."); approveBtn.disabled = false; }
@@ -1499,7 +1588,8 @@ function renderIncident() {
       if (LIVE.active) {
         $("fixSend").disabled = true;
         try {
-          await fetch("/api/recovery/takeover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+          const gw = $("goodwillCheck") ? $("goodwillCheck").checked : undefined;
+          await fetch("/api/recovery/takeover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gw === undefined ? { text } : { text, goodwill: gw }) });
           await loadLive(); renderAll();
           toast("Your correction was sent. Client reply agent resumed.");
         } catch (e) { toast("Could not reach recovery."); $("fixSend").disabled = false; }
@@ -1539,10 +1629,13 @@ function renderGauge() {
 function renderNeeds() {
   const correctingNow = correcting();
   const open = incidentOpen();
-  const q = state.queue.length, c = LIVE.active ? awaitingFounder().length : state.changes.length, r = open ? 1 : 0;
+  const Q = LIVE.queue;
+  const q = (LIVE.active && Q) ? Q.counts.needs : state.queue.length;
+  const handledN = (LIVE.active && Q) ? Q.counts.handled : 0;
+  const c = LIVE.active ? awaitingFounder().length : state.changes.length, r = open ? 1 : 0;
   const tiles = [
     { go: "queue", cls: "s-pink", n: q, t: q === 1 ? "Item to review" : "Items to review",
-      d: q ? `Oldest waiting ${state.queue[q - 1].age}` : "Nothing blocked right now", go2: "Review now" },
+      d: handledN ? `${handledN} more handled by Mintmark` : (q ? "Needs your decision" : "Nothing needs you"), go2: "Review now" },
     { go: "recovery", cls: "s-lime", n: r, t: r === 1 ? "Open incident" : "Open incidents",
       d: correctingNow ? "A correction needs your approval" : open ? "Waiting on a House Standard fix" : "All resolved", go2: "Open recovery" },
     { go: "changes", cls: "s-sand", n: c, t: c === 1 ? "Change request" : "Change requests",
@@ -1633,6 +1726,10 @@ function renderKnows() {
   const claimYears = ent("claim-years").claim || "";
   const banned = (ent("voice-banned").banned_words || "").split(",").map(w => w.trim()).filter(Boolean);
   const bannedChips = banned.map(w => `<span class="chip no">${esc(w)}</span>`).join("");
+  let patterns = {}; try { patterns = JSON.parse(ent("voice-patterns").patterns || "{}"); } catch (e) {}
+  const patternWords = [...(patterns.puffery || []), ...(patterns.empty_openers || []), ...(patterns.empty_closers || [])];
+  const patternChips = patternWords.map(w => `<span class="chip no">${esc(w)}</span>`).join("");
+  const replyWithin = ent("reply-promise").reply_within || "1 working day";
   const filler = (ent("voice-filler").filler_phrases || "").split(",").map(w => w.trim()).filter(Boolean);
   const fillerText = filler.map(w => `“${esc(w)}”`).join(", ");
   const fillerNote = noteWhen("voice-filler");
@@ -1673,10 +1770,16 @@ function renderKnows() {
         <h3>Voice</h3>
         <dl class="k-list">
           <dt>Style</dt><dd>Warm, direct, plain English, and always “I”, never “we”.</dd>
+          <dt>Substance</dt><dd>Every sentence must earn its place: answer the client, state a written fact, mention this client’s project, give a next step, or ask a question back.</dd>
           <dt>Banned words</dt><dd class="chips">${bannedChips}</dd>
+          <dt>Patterns to cut</dt><dd class="chips">${patternChips}</dd>
           <dt>Filler to remove</dt><dd>${fillerText}${fillerNote ? ` <span class="k-note">(learned ${fillerNote} from your edit)</span>` : ""}.</dd>
           <dt>Sign-off</dt><dd>“${esc(signoff)}”</dd>
         </dl>
+      </div>
+      <div class="k-block">
+        <h3>Replies</h3>
+        <p>June replies within ${esc(replyWithin)}. If a reply is nearly due, Mintmark sends a short holding reply.</p>
       </div>
       <div class="k-block">
         <h3>Clients <span class="hint">kept private from each other</span></h3>
@@ -2149,9 +2252,9 @@ window.__mintmarkReset = async () => { await resetAllVerdicts(); location.reload
 
 async function loadLive() {
   try {
-    const [vres, cres, sres, rres] = await Promise.all([
+    const [vres, cres, sres, rres, qres] = await Promise.all([
       fetch("/api/verdicts"), fetch("/api/change-requests"), fetch("/api/house-standard"),
-      fetch("/api/recovery").catch(() => null)
+      fetch("/api/recovery").catch(() => null), fetch("/api/queue").catch(() => null)
     ]);
     if (!vres.ok || !cres.ok || !sres.ok) throw new Error("bad response");
     const verdicts = await vres.json();
@@ -2167,9 +2270,8 @@ async function loadLive() {
     LIVE.standard = standard;
     LIVE.entries = parseStd(standard.content || "");
     LIVE.incident = (rres && rres.ok) ? await rres.json() : null;
-    state.queue = verdicts
-      .filter(v => v.verdict === "block" && (v.status || "open") === "open")
-      .map(toQueueItem);
+    LIVE.queue = (qres && qres.ok) ? await qres.json() : null;
+    state.queue = verdicts.map(toQueueItem);
     hideSampleBadge();
   } catch (e) {
     LIVE.active = false;   // fall back to the sample data already in state

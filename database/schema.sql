@@ -55,10 +55,13 @@ CREATE TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" (
     "checked_at" date,
     "created_at" timestamp with time zone NOT NULL DEFAULT now(),
     "status" text NOT NULL DEFAULT 'open'::text,
-    "draft_body" text
+    "draft_body" text,
+    "holding_sent_at" timestamp with time zone,
+    "deleted_sentences" jsonb,
+    "returned_reason" text
 );
 ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" ADD CONSTRAINT "verdicts_pkey" PRIMARY KEY (id);
-ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" ADD CONSTRAINT "verdicts_verdict_check" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text])));
+ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" ADD CONSTRAINT "verdicts_verdict_check" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));
 CREATE INDEX verdicts_draft_id_idx ON "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema".verdicts USING btree (draft_id);
 CREATE INDEX verdicts_verdict_idx ON "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema".verdicts USING btree (verdict);
 

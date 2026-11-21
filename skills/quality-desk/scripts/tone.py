@@ -65,7 +65,7 @@ def call_llm(base, key, user_prompt):
         f"{base}/chat/completions", data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                  "User-Agent": "curl/8.4.0", "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=300) as resp:
         data = json.load(resp)
     text = data["choices"][0]["message"]["content"].strip()
     return json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text))

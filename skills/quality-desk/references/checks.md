@@ -110,3 +110,58 @@ phrasing the fixed filler list missed. May downgrade PASS → FIX with a minimal
 edit citing `voice-tone`, or refine an existing FIX's `fixed_body`. Never
 overturns a BLOCK, never touches decisions, never adds or changes facts,
 figures, names, or commitments. Runs at temperature 0; output saved per verdict.
+
+## Substance check (Part B)
+
+Inputs: every message draft to a client/prospect carries `inbound` (the client's
+message); public posts carry `brief`. extract.py (temp 0) returns, alongside `items`:
+- `asks`: the inbound's questions/requests, each `{id:"a1", text}`.
+- `sentences`: every draft sentence `{text, role}` where role is greeting, sign-off,
+  `answer:aN` (or `answer:a1,a2` when one sentence answers several), `deferral:aN`,
+  fact, client-detail, next-step, question-back, or none. The AI labels only.
+
+check.py runs three deterministic tests (message drafts only):
+1. Answer test (`voice-answer`): each ask must have an `answer:aN` sentence or a
+   `deferral:aN` sentence containing a day (DAY_RE). A concrete unanswered ask fails.
+2. Delete test (`voice-substance`): `none` sentences beyond one greeting and one
+   sign-off are padding; FIX by deleting them, logging each in `deleted_sentences`.
+3. Swap test (`voice-substance`, check "specific"): if no sentence is answer, fact or
+   client-detail, the draft is generic and fails.
+
+Outcome: answer failure, or nothing substantive left after deleting padding, or swap
+failure → verdict `returned` with a plain `returned_reason` (sent back to the agent,
+not to June). Warm gratitude counts as greeting; ordinary courtesies that engage the
+client are question-back/next-step, not none.
+
+## Slop patterns (Part C)
+
+Deterministic regex, result FIX, cite `voice-patterns`; client messages and posts.
+The pattern list is read from the `voice-patterns` entry (JSON: empty_openers,
+empty_closers, puffery, transitions) so the founder can extend it. Rules: empty
+openers/closers → delete sentence; negative parallelism ("it's not just X, it's Y") →
+delete sentence; trailing significance clause (", ensuring/highlighting/... ") → cut;
+puffery word → sentence becomes padding unless it carries a fact, then cut the phrase;
+stock transition at sentence start (Furthermore/Moreover/Additionally) → drop the word;
+mid-sentence em-dash → comma (sign-off line exempt); more than one "!" → keep the first,
+rest become full stops.
+
+## Auto-fix (Part D): look it up, never guess
+
+Cite `auth-autofix` plus the entry used. Fix only with wording written in the House
+Standard, or by deleting a sentence. The whole desk is re-run on the fixed body
+(extraction items and structured fields are updated to match); if it does not pass,
+the item goes to June with "auto-fix did not pass". Tone edits are re-checked the same
+way and blocked if they add a number, claim or name absent from the draft or standard.
+Never auto-fix decisions, money, bookings, discounts, refunds, or anything irreversible.
+
+| Fault | Fix |
+|---|---|
+| Stale price (amount = a superseded value of the same item) | current price from the prices entry |
+| Wrong lead time for an item with a written lead time | the written lead time; if the client asked faster, add "If you need it sooner, I can check whether a rush slot is possible." |
+| Excluded service with a written alternative (print → partners) | "I don't do printing myself, but I'm happy to recommend a print partner." |
+| Excluded service with no alternative (SEO retainer) | delete the offer sentence |
+| Unsupported claim in a public post | allowed claim of the same kind (tenure → claim-years, projects → claim-projects), or delete; award claims deleted |
+| Another client mentioned (right-recipient leak) | delete the sentence(s); log a client-boundary fix |
+
+`--held <entry ids>` skips auto-fix for entries an open recovery incident is fixing;
+those drafts stay BLOCK and the dashboard lanes them "held by recovery".

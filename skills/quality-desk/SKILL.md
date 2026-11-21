@@ -71,6 +71,9 @@ uncited verdicts are rejected.
 4. Outcomes:
    - PASS: mintmark it (verdict carries verified citations) and release for sending.
    - FIX: apply `fixed_body` (script + tone edits), log the diff, then mintmark.
+   - RETURNED: a substance failure (an inbound ask unanswered, or nothing substantive
+     left after cutting padding) is sent back to the agent with a plain reason
+     (`returned_reason`), not to June. Show a staged redraft only if one exists.
    - BLOCK: hold for the founder in the review dashboard. Workers stay parked
      (`action_required`) until the desk releases them — a permission boundary,
      not a suggestion.
@@ -86,6 +89,32 @@ Decisions: Within authority, Backed by a fact, Reversible. Irreversible always
 goes to the founder. Away mode narrows limits automatically from the `away` section.
 Extracted items: every amount, claim, service, client reference and commitment is
 judged against a written entry; no matching entry means unsupported, which blocks.
+
+Substance (Part B): every client/prospect draft carries an `inbound` (public posts a
+`brief`). extract.py labels the inbound `asks` and each draft `sentence` with a role
+(greeting, sign-off, answer:aN, deferral:aN, fact, client-detail, next-step,
+question-back, none). check.py runs three deterministic tests: answer (voice-answer:
+every ask answered or deferred with a day), delete (voice-substance: cut `none`
+padding beyond one greeting + one sign-off), swap (voice-substance: a draft with no
+answer/fact/client-detail is generic). Answer failure or nothing substantive left →
+RETURNED. The AI labels; the rules judge.
+
+Slop patterns (Part C): deterministic regex fixes citing `voice-patterns` — empty
+openers/closers, negative parallelism, trailing significance clauses, puffery words,
+stock transitions, mid-sentence em-dash → comma (sign-off exempt), extra `!` → full
+stop. The pattern list lives in the `voice-patterns` entry so the founder can extend it.
+
+Auto-fix (Part D, "look it up, never guess"): fix only with wording written in the
+House Standard or by deleting a sentence, citing `auth-autofix` plus the entry used.
+Stale price → current price; wrong lead time → written lead time (+ rush note if the
+client asked faster); excluded service with a written alternative → recommend it,
+without → delete the offer; unsupported public claim → allowed claim of the same kind
+or delete (awards deleted); right-recipient leak → delete the sentence. Never auto-fix
+decisions, money, bookings, discounts, refunds, or anything irreversible. The whole desk
+is re-run on the fixed body; if it does not pass, the item goes to June with "auto-fix
+did not pass". Tone edits are re-checked the same way and may not add a number, claim
+or name absent from the draft or standard. Pass `--held <entry ids>` to skip auto-fix
+for entries an open recovery incident is fixing (those drafts are held, not fixed).
 
 ## Hard rules
 
