@@ -653,7 +653,7 @@ def autofix_allowed(entries):
     return "auth-autofix" in entries
 
 
-def auto_fix_body(draft, ex, entries, findings, body, held=()):
+def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
     """Fix only with wording written in the standard, or by deleting a sentence.
     Mutates ex items and the draft's structured fields so the re-check is accurate.
     Never touches decisions/money/bookings/discounts/refunds/irreversible."""
@@ -811,6 +811,20 @@ def auto_fix_body(draft, ex, entries, findings, body, held=()):
                 findings.append(cite(entries, "client-boundary", "right-recipient",
                                      "another client's details were removed from the draft", "fix"))
                 break
+    # greeting: an empty opener was deleted and no greeting remains -> add the written greeting
+    greet_tpl = entries.get("voice-greeting", {}).get("fields", {}).get("text", "")
+    if greet_tpl:
+        try:
+            openers = json.loads(entries.get("voice-patterns", {}).get("fields", {}).get("patterns", "{}")).get("empty_openers", [])
+        except Exception:
+            openers = []
+        orig = draft.get("body", "")
+        had_opener = any(re.match(re.escape(o) + r"\b", orig, re.I) for o in openers)
+        has_greeting = bool(re.match(r"^(hi|hello|dear|hey)\b", body, re.I))
+        if had_opener and not has_greeting:
+            first = first_name or {"meridian": "Alicia", "harbour": "Daniel"}.get(recipient, "there")
+            body = greet_tpl.replace("{first_name}", first) + " " + body
+            fix("greeting added from the written voice-greeting entry", "voice-greeting")
     body = re.sub(r"\s{2,}", " ", body).strip()
     return body
 

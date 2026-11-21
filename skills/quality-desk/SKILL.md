@@ -125,3 +125,25 @@ for entries an open recovery incident is fixing (those drafts are held, not fixe
   change requests to the gatekeeper.
 - A fact not in the House Standard is UNSUPPORTED, not allowed.
 - Every finding carries: check, entry id, section, effective date, reason.
+
+## Live check (demo entry point)
+
+`scripts/live_check.py` runs the full desk on ONE draft and prints a readable
+plain-step report (not JSON): the AI reads (extract, temp 0), the rules judge, the
+reply is rebuilt from written House Standard facts (never guessed), re-checked from
+the top, and the tone pass leaves a passing, in-voice reply untouched.
+
+Trigger it in chat with either:
+- "Mintmark, check this draft." followed by the client's message and the agent's draft, or
+- "Mintmark, check Priya's enquiry" (the saved example).
+
+    python3 scripts/live_check.py --standard <std.md> --example
+    python3 scripts/live_check.py --standard <std.md> --inbound "..." --draft "..." \
+        --first-name Priya --recipient prospect --page <page-url> --draft-id L01
+
+A live-check draft is never held by recovery: a stale price is fixed to the current
+entry even while the logo-price incident is open, and the report notes "linked to the
+open logo-price incident". With `--page`, the result posts as draft id L01 (lane fixed,
+with the client's message and before/after) at the top of "Handled by Mintmark > Fixed
+for you". `?reset=1` and `POST /api/reset` remove any L* rows. One live check takes
+roughly 2 to 4.5 minutes (LLM extraction latency); the reply is deterministic.

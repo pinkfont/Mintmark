@@ -58,7 +58,9 @@ CREATE TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" (
     "draft_body" text,
     "holding_sent_at" timestamp with time zone,
     "deleted_sentences" jsonb,
-    "returned_reason" text
+    "returned_reason" text,
+    "inbound" text,
+    "first_name" text
 );
 ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" ADD CONSTRAINT "verdicts_pkey" PRIMARY KEY (id);
 ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."verdicts" ADD CONSTRAINT "verdicts_verdict_check" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));

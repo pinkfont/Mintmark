@@ -259,7 +259,7 @@
   /* Recovery */
   .incident-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
   .sev { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 9px; background: #f7e6cf; color: #7a5420; }
-  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
   .step { border-radius: 14px; padding: 12px; background: #f5f2ea; }
   .step .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: #e3dfd3; color: var(--muted); margin-bottom: 8px; }
   .step.done { background: var(--green-soft); }
@@ -524,7 +524,9 @@
   .hgroup .group-head { padding: 0 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
   .hgroup .group-head b { font-family: "Fraunces", serif; font-size: 17px; font-weight: 500; }
   .hrow { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
-  .hrow .htitle { font-weight: 600; font-size: 13.5px; }
+  .hrow .htitle { font-weight: 600; font-size: 13.5px; display: block; width: 100%; }
+  .hrow .hinbound { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .diff small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
   .hrow .hreason { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
   .diff { margin-top: 8px; font-size: 13px; line-height: 1.6; }
   .diff .before { color: var(--muted); }
@@ -726,7 +728,7 @@
         </section>
 
         <section class="card recent-card">
-          <div class="card-head"><h2>Recently blocked</h2><span class="hint" id="recentHint"></span></div>
+          <div class="card-head"><h2>Recently caught</h2><span class="hint" id="recentHint"></span></div>
           <div id="recent"></div>
           <button class="link-btn" id="recentAll">View all in the review queue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </section>
@@ -1085,7 +1087,7 @@ function renderStats() {
     : d.updates + state.extraUpdates;
   $("asOf").textContent = `As of ${fmt(today)}`;
 
-  $("navQueue").textContent = state.queue.length;
+  $("navQueue").textContent = (LIVE.active && LIVE.queue) ? LIVE.queue.counts.needs : state.queue.length;
   $("navChanges").textContent = LIVE.active ? awaitingFounder().length : state.changes.length;
 
   if (LIVE.active) {
@@ -1189,16 +1191,26 @@ if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(windo
 
 // ---------- Recently blocked (overview preview) ----------
 function renderRecent() {
-  const items = state.queue.slice(0, 6);
-  $("recentHint").textContent = state.queue.length ? `${state.queue.length} waiting` : "";
-  $("recentAll").style.display = state.queue.length ? "" : "none";
+  let items;
+  if (LIVE.active && LIVE.queue) {
+    const vs = LIVE.queue.verdicts;
+    const needs = vs.filter(v => v.lane === "needs");
+    const handled = vs.filter(v => v.lane === "fixed" || v.lane === "returned")
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    items = [...needs, ...handled].slice(0, 6).map(v => { const it = itemOf(v); return { id: v.id, check: it.check, title: it.title, reason: it.reason, age: it.age }; });
+    $("recentHint").textContent = LIVE.queue.counts.needs + " need you";
+  } else {
+    items = state.queue.slice(0, 6);
+    $("recentHint").textContent = state.queue.length ? `${state.queue.length} waiting` : "";
+  }
+  $("recentAll").style.display = items.length ? "" : "none";
   $("recent").innerHTML = items.length ? items.map(it => `
     <button class="recent" data-id="${it.id}">
       <div class="top"><span class="fail">${esc(checkLabel(it.check))}</span><span class="age">${esc(it.age)}</span></div>
       <div class="rt">${esc(it.title)}</div>
       <div class="rr">${esc(it.reason)}</div>
     </button>`).join("")
-    : `<div class="empty">Nothing blocked. Every item went out mintmarked.</div>`;
+    : `<div class="empty">Nothing caught. Every item went out mintmarked.</div>`;
   fitRecent();
 }
 function openInQueue(id) {
@@ -1211,7 +1223,9 @@ function openInQueue(id) {
   }, 60);
 }
 $("recent").addEventListener("click", e => {
-  const b = e.target.closest(".recent"); if (b) openInQueue(b.dataset.id);
+  const b = e.target.closest(".recent"); if (!b) return;
+  const v = (LIVE.queue ? LIVE.queue.verdicts : []).find(x => x.id === Number(b.dataset.id));
+  if (v) { go("queue"); openView(itemOf(v), null); } else openInQueue(b.dataset.id);
 });
 $("recentAll").addEventListener("click", () => go("queue"));
 
@@ -1230,6 +1244,15 @@ function highlightDeleted(body, deleted) {
   let h = esc(body || "");
   for (const d of (deleted || [])) { const e = esc(d); if (e) h = h.replace(e, `<del class="cut">${e}</del>`); }
   return h;
+}
+function wordDiff(before, after) {
+  const norm = w => w.toLowerCase().replace(/[^a-z0-9$]/g, "");
+  const bw = (before || "").split(/\s+/).filter(Boolean);
+  const aw = (after || "").split(/\s+/).filter(Boolean);
+  const aset = new Set(aw.map(norm)), bset = new Set(bw.map(norm));
+  const bh = bw.map(w => aset.has(norm(w)) ? esc(w) : `<del class="cut">${esc(w)}</del>`).join(" ");
+  const ah = aw.map(w => bset.has(norm(w)) ? esc(w) : `<ins>${esc(w)}</ins>`).join(" ");
+  return { beforeHtml: bh, afterHtml: ah };
 }
 function hgroup(name, items, fn) {
   if (!items.length) return "";
@@ -1255,15 +1278,18 @@ function needsCard(c) {
 }
 function fixedRow(v) {
   const it = itemOf(v);
-  return `<div class="hrow qrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="diff"><div class="before">${highlightDeleted(v.draft_body, v.deleted_sentences)}</div><div class="after"><ins>${esc(v.fixed_body || v.draft_body || "")}</ins></div></div><div class="actions"><button class="btn" data-act="undofix" data-id="${v.id}">Undo fix</button></div></div>`;
+  const d = wordDiff(v.draft_body, v.fixed_body || v.draft_body);
+  const inbound = v.inbound ? `<div class="hinbound">Client asked: ${esc(noDash(v.inbound))}</div>` : "";
+  return `<div class="hrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div>${inbound}<div class="diff"><div class="before"><small>Before</small><div>${d.beforeHtml}</div></div><div class="after"><small>After</small><div>${d.afterHtml}</div></div></div><div class="actions"><button class="btn" data-act="undofix" data-id="${v.id}">Undo fix</button></div></div>`;
 }
 function returnedRow(v) {
   const it = itemOf(v);
-  return `<div class="hrow qrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="hreason">Sent back to the agent: ${esc(v.returned_reason || "")}</div></div>`;
+  return `<div class="hrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="hreason">Sent back to the agent: ${esc(v.returned_reason || "")}</div></div>`;
 }
 function heldRow(v) {
   const it = itemOf(v);
-  return `<div class="hrow"><div class="htitle">${esc(it.title)}</div><div class="hreason">Held by recovery (wrong logo price). <button class="btn" data-go-recovery>Open recovery</button></div></div>`;
+  const note = v.draft_id === "H04" ? "Goodwill offer: decide in Recovery step 4" : "Held by recovery (wrong logo price)";
+  return `<div class="hrow"><div class="htitle">${esc(it.title)}</div><div class="hreason">${note}. <button class="btn" data-go-recovery>Open recovery</button></div></div>`;
 }
 function renderQueue() {
   const Q = LIVE.queue;
@@ -1327,7 +1353,7 @@ $("queueList").addEventListener("click", async e => {
     else openEdit(it);
     return;
   }
-  const row = e.target.closest(".qrow");
+  const row = e.target.closest(".qrow, .hrow[data-row]");
   if (row) {
     const it = state.queue.find(q => q.id === Number(row.dataset.row));
     if (it) openView(it, row);

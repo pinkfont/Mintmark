@@ -143,7 +143,7 @@ const STATUSES = new Set(["open", "approved", "edited", "rejected"]);
 
 function parseVerdictInput(payload) {
   if (typeof payload !== "object" || payload === null) return null;
-  const { draft_id, agent, type, recipient, verdict, mintmarked, findings, verified, fixed_body, checked_at, draft_body, status, deleted_sentences, returned_reason, holding_sent_at } = payload;
+  const { draft_id, agent, type, recipient, verdict, mintmarked, findings, verified, fixed_body, checked_at, draft_body, status, deleted_sentences, returned_reason, holding_sent_at, inbound, first_name } = payload;
   if (typeof draft_id !== "string" || draft_id.length === 0 || draft_id.length > 64) return null;
   if (!VERDICTS.has(verdict)) return null;
   if (findings !== undefined && !Array.isArray(findings)) return null;
@@ -164,6 +164,8 @@ function parseVerdictInput(payload) {
     deleted_sentences: Array.isArray(deleted_sentences) ? deleted_sentences : null,
     returned_reason: typeof returned_reason === "string" ? returned_reason : null,
     holding_sent_at: typeof holding_sent_at === "string" ? holding_sent_at : null,
+    inbound: typeof inbound === "string" ? inbound : null,
+    first_name: typeof first_name === "string" ? first_name : null,
   };
   if (mintmarked !== undefined && typeof mintmarked !== "boolean") return null;
   return row;
@@ -641,7 +643,10 @@ const server = createServer(async (request, response) => {
         needsYou.sort((a, b) => (a.stakes - b.stakes) || (new Date(a.due_at || 0) - new Date(b.due_at || 0)));
 
         const handled = {
-          fixed: verdicts.filter(v => v.lane === "fixed"),
+          fixed: verdicts.filter(v => v.lane === "fixed").sort((a, b) => {
+            const al = /^L/.test(a.draft_id) ? 0 : 1, bl = /^L/.test(b.draft_id) ? 0 : 1;
+            return al - bl || new Date(b.created_at) - new Date(a.created_at);
+          }),
           returned: verdicts.filter(v => v.lane === "returned"),
           held: verdicts.filter(v => v.lane === "held"),
         };

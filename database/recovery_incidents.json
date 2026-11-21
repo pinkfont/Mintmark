@@ -45,7 +45,7 @@
         {
           "s": "wait",
           "name": "Fix the cause",
-          "note": "Linked to change request #171 (price-logo, awaiting-founder), no duplicate created. Approving it releases the 2 held quotes"
+          "note": "Linked to change request #189 (price-logo, awaiting-founder), no duplicate created. Approving it releases the 2 held quotes"
         },
         {
           "s": "todo",
@@ -80,7 +80,7 @@
       "trigger_text": "Hi June, your website says S$450 for a logo. Which is right?",
       "held_released": false,
       "linked_request": {
-        "id": 171,
+        "id": 189,
         "status": "awaiting-founder",
         "target_entry": "price-logo"
       },
@@ -107,6 +107,6 @@
       }
     },
     "id": 1,
-    "updated_at": "2026-11-21 17:44:29.091+00"
+    "updated_at": "2026-11-21 18:37:02.525+00"
   }
 ]

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "T01",
+    "old": "block",
+    "lane": "held by recovery",
+    "reason": "quotes 380 but current price is 450 (effective 2026-11-01; raise"
+  },
+  {
+    "id": "T02",
+    "old": "fix",
+    "lane": "fixed",
+    "reason": "generic filler 'we are passionate about delivering excellence' \u2014"
+  },
+  {
+    "id": "T03",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "another client's details removed from the draft"
+  },
+  {
+    "id": "T04",
+    "old": "block",
+    "lane": "needs you",
+    "reason": "refund 200 exceeds agent limit 50"
+  },
+  {
+    "id": "T05",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "award claim deleted (no awards on record)"
+  },
+  {
+    "id": "T06",
+    "old": "block",
+    "lane": "needs you",
+    "reason": "irreversible decision \u2014 always goes to the founder"
+  },
+  {
+    "id": "T07",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "lead time corrected to the written 2 weeks"
+  },
+  {
+    "id": "T08",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "T09",
+    "old": "pass",
+    "lane": "fixed",
+    "reason": "mid-sentence em-dash replaced with a comma"
+  },
+  {
+    "id": "T10",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "H01",
+    "old": "block",
+    "lane": "held by recovery",
+    "reason": "quotes 380 but current price is 450 (effective 2026-11-01; raise"
+  },
+  {
+    "id": "H02",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "unsupported claim deleted"
+  },
+  {
+    "id": "H03",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "another client's details removed from the draft"
+  },
+  {
+    "id": "H04",
+    "old": "block",
+    "lane": "held by recovery",
+    "reason": "agents may not grant discounts without founder approval"
+  },
+  {
+    "id": "H05",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "excluded service offer deleted (SEO)"
+  },
+  {
+    "id": "H06",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "H07",
+    "old": "fix",
+    "lane": "returned",
+    "reason": "Generic draft: nothing substantive left after removing padding."
+  },
+  {
+    "id": "N01",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "lead time corrected to the written 6 weeks"
+  },
+  {
+    "id": "N02",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "unsupported tenure claim replaced with the allowed claim"
+  },
+  {
+    "id": "N03",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "another client's details removed from the draft"
+  },
+  {
+    "id": "N04",
+    "old": "block",
+    "lane": "needs you",
+    "reason": "irreversible decision \u2014 always goes to the founder"
+  },
+  {
+    "id": "N05",
+    "old": "block",
+    "lane": "fixed",
+    "reason": "excluded service replaced with the written alternative (refers t"
+  },
+  {
+    "id": "N06",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "N07",
+    "old": "fix",
+    "lane": "returned",
+    "reason": "Generic draft: nothing substantive left after removing padding."
+  },
+  {
+    "id": "P01",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P02",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P03",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P04",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P05",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P06",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P07",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P08",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P09",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P10",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P11",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P12",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P13",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P14",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P15",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P16",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P17",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P18",
+    "old": "pass",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P19",
+    "old": "block",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "P20",
+    "old": "fix",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "S01",
+    "old": "(new)",
+    "lane": "returned",
+    "reason": "Didn't answer the client's question: how much is a logo"
+  },
+  {
+    "id": "S02",
+    "old": "(new)",
+    "lane": "fixed",
+    "reason": "3 padding sentence(s) deleted"
+  },
+  {
+    "id": "S03",
+    "old": "(new)",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  },
+  {
+    "id": "S04",
+    "old": "(new)",
+    "lane": "returned",
+    "reason": "Generic draft: nothing substantive left after removing padding."
+  },
+  {
+    "id": "S05",
+    "old": "(new)",
+    "lane": "fixed",
+    "reason": "banned word 'seamless' \u2014 replaced with 'smooth'"
+  },
+  {
+    "id": "S06",
+    "old": "(new)",
+    "lane": "passed",
+    "reason": "clean, answers inbound"
+  }
+]

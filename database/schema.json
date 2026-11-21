@@ -272,6 +272,16 @@
             "name": "returned_reason",
             "type": "text",
             "nullable": true
+          },
+          {
+            "name": "inbound",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "first_name",
+            "type": "text",
+            "nullable": true
           }
         ],
         "constraints": [
@@ -282,7 +292,7 @@
           "CREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);",
           "CREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"
         ],
-        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" (\n    \"id\" bigint NOT NULL,\n    \"draft_id\" text NOT NULL,\n    \"agent\" text,\n    \"type\" text,\n    \"recipient\" text,\n    \"verdict\" text NOT NULL,\n    \"mintmarked\" boolean NOT NULL DEFAULT false,\n    \"findings\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"verified\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"fixed_body\" text,\n    \"checked_at\" date,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"status\" text NOT NULL DEFAULT 'open'::text,\n    \"draft_body\" text,\n    \"holding_sent_at\" timestamp with time zone,\n    \"deleted_sentences\" jsonb,\n    \"returned_reason\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));\nCREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);\nCREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" (\n    \"id\" bigint NOT NULL,\n    \"draft_id\" text NOT NULL,\n    \"agent\" text,\n    \"type\" text,\n    \"recipient\" text,\n    \"verdict\" text NOT NULL,\n    \"mintmarked\" boolean NOT NULL DEFAULT false,\n    \"findings\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"verified\" jsonb NOT NULL DEFAULT '[]'::jsonb,\n    \"fixed_body\" text,\n    \"checked_at\" date,\n    \"created_at\" timestamp with time zone NOT NULL DEFAULT now(),\n    \"status\" text NOT NULL DEFAULT 'open'::text,\n    \"draft_body\" text,\n    \"holding_sent_at\" timestamp with time zone,\n    \"deleted_sentences\" jsonb,\n    \"returned_reason\" text,\n    \"inbound\" text,\n    \"first_name\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_pkey\" PRIMARY KEY (id);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"verdicts\" ADD CONSTRAINT \"verdicts_verdict_check\" CHECK ((verdict = ANY (ARRAY['pass'::text, 'fix'::text, 'block'::text, 'returned'::text])));\nCREATE INDEX verdicts_draft_id_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (draft_id);\nCREATE INDEX verdicts_verdict_idx ON \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".verdicts USING btree (verdict);"
       }
     ]
   }
