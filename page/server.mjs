@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SECTIONS, SECTION_DISPLAY, parseStandard, decideRequest, applyChange, buildFounderAddLine, planUndo, applyUndo } from "./gatekeeper.mjs";
-import { stagedIncident, approvedIncident, takeoverIncident, releaseHeld } from "./recovery.mjs";
+import { stagedIncident, approvedIncident, takeoverIncident, releaseHeld, reportedIncident } from "./recovery.mjs";
 
 const host = process.env.HOST;
 const port = Number(process.env.PORT);
@@ -247,6 +247,23 @@ async function stageRecovery() {
   const inc = stagedIncident(await findPriceLogoRecoveryRequest());
   await saveRecovery(inc);
   return inc;
+}
+// Learning from misses: every founder report or edit becomes a test case the desk
+// should have caught. Stored with the client message, the draft, what Mintmark sent,
+// what June changed, and the expected outcome + finding type.
+async function recordLearnedCase(source, v, founderText) {
+  if (!v) return;
+  const findings = v.findings || [];
+  const main = findings.find(f => f.result === "block") || findings.find(f => f.result === "fix") || findings[0] || {};
+  await dbRequest("learned_cases", { method: "POST", body: {
+    source, draft_id: v.draft_id, inbound: v.inbound || null, draft_body: v.draft_body || null,
+    mintmark_sent: v.fixed_body || v.draft_body || null, founder_text: founderText || null,
+    expected_outcome: "The desk should have caught this before sending", finding_type: main.entry || "voice-tone",
+  } });
+}
+async function verdictByDraft(draftId) {
+  const rows = await dbRequest(`verdicts?draft_id=eq.${draftId}&select=*&order=id.desc&limit=1`);
+  return rows && rows[0] ? rows[0] : null;
 }
 const REQUEST_SOURCES = new Set(["founder-add", "founder-edit", "founder-undo", "system-setup", "truth-keeper", "recovery", "client-reply-agent", "content-agent", "away-manager"]);
 
@@ -556,7 +573,17 @@ const server = createServer(async (request, response) => {
         if (bundleMatch[1] === "photoshoot") {
           await setByDraft(["N04", "T06"], act === "approve" ? "approved" : "rejected");
         } else if (bundleMatch[1] === "refund") {
-          await setByDraft(["T04"], act === "none" ? "rejected" : "approved");
+          if (act === "other") {
+            const amt = Math.round(Number(body && body.amount));
+            if (!amt || amt < 1 || amt > 1800) {
+              send(response, 400, JSON.stringify({ error: "bad_amount" }), "application/json; charset=utf-8"); return;
+            }
+            const msg = `Hi Alicia, I've refunded S$${amt} to your account. Sorry again for the turnaround on your project. — June`;
+            const vs = await dbRequest("verdicts?draft_id=eq.T04&select=*");
+            if (vs && vs[0]) await dbRequest(`verdicts?id=eq.${vs[0].id}`, { method: "PATCH", body: { status: "approved", fixed_body: msg } });
+          } else {
+            await setByDraft(["T04"], act === "none" ? "rejected" : "approved");
+          }
         } else if (bundleMatch[1] === "leak") {
           if (act === "limit") {
             const std = await getStandard();
@@ -581,7 +608,8 @@ const server = createServer(async (request, response) => {
     // --- Review queue: lanes, bundles, stakes, reply timers, holding replies ---
     if (url.pathname === "/api/queue" && request.method === "GET") {
       try {
-        const verdicts = await dbRequest("verdicts?select=*&order=id.asc&limit=300");
+        const allVerdicts = await dbRequest("verdicts?select=*&order=id.asc&limit=300");
+        const verdicts = (allVerdicts || []).filter(v => !v.status || v.status === "open");
         let inc = await getRecovery(); if (!inc) inc = await stageRecovery();
         const std = await getStandard();
         const entries = std ? parseStandard(std.content).entries : {};
@@ -637,7 +665,7 @@ const server = createServer(async (request, response) => {
         if (photoshoot.length) needsYou.push({ kind: "bundle", id: "photoshoot", title: "Book the Harbour & Pine photoshoot?", detail: "Photographer and studio, non-refundable, from S$600.", items: photoshoot, stakes: 0 });
         const refund = needs.filter(v => v.draft_id === "T04");
         if (refund.length) needsYou.push({ kind: "refund", id: "refund", title: "Refund Meridian after the turnaround complaint?", items: refund, stakes: 1 });
-        if (leakLeaks.length >= 2 && !leakDismissed) needsYou.push({ kind: "leak_alert", id: "leak_alert", title: `The client reply agent mentioned other clients ${leakLeaks.length} times. Mintmark removed them. Limit what it can see?`, count: leakLeaks.length, items: leakLeaks, stakes: 2 });
+        if (leakLeaks.length >= 2 && !leakDismissed) needsYou.push({ kind: "leak_alert", id: "leak_alert", title: `The client reply agent mentioned other clients ${leakLeaks.length} times. Mintmark stopped them. Limit what it can see?`, count: leakLeaks.length, items: leakLeaks, stakes: 2 });
         const bundledIds = new Set([...photoshoot, ...refund].map(v => v.id));
         for (const v of needs) if (!bundledIds.has(v.id)) needsYou.push({ kind: "item", id: "v" + v.id, verdict: v, stakes: v.stakes, due_at: v.due_at });
         needsYou.sort((a, b) => (a.stakes - b.stakes) || (new Date(a.due_at || 0) - new Date(b.due_at || 0)));
@@ -671,8 +699,51 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (url.pathname === "/api/recovery/reports" && request.method === "GET") {
+      try {
+        const rows = await dbRequest("recovery_incidents?id=gt.1&select=*&order=id.asc");
+        send(response, 200, JSON.stringify((rows || []).map(r => r.data)), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
+    if (url.pathname === "/api/learned-cases" && request.method === "GET") {
+      try {
+        const rows = await dbRequest("learned_cases?select=*&order=id.asc&limit=500");
+        send(response, 200, JSON.stringify(rows || []), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
+    if (url.pathname === "/api/learned-cases" && request.method === "POST") {
+      let body; try { body = await readJsonBody(request); } catch { body = null; }
+      const founderText = body && typeof body.founder_text === "string" ? body.founder_text.trim() : "";
+      if (!body || !founderText) { send(response, 400, JSON.stringify({ error: "empty_case" }), "application/json; charset=utf-8"); return; }
+      try {
+        let v = null;
+        if (body.verdict_id) { const rows = await dbRequest(`verdicts?id=eq.${Number(body.verdict_id)}&select=*`); v = rows && rows[0]; }
+        if (!v && body.draft_id) v = await verdictByDraft(body.draft_id);
+        await recordLearnedCase(body.source === "report" ? "report" : "edit", v, founderText);
+        send(response, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
     if (url.pathname === "/api/recovery" && request.method === "POST") {
       let body; try { body = await readJsonBody(request); } catch { body = null; }
+      if (body && body.action === "report") {
+        const text = typeof body.text === "string" ? body.text.trim() : "";
+        if (!text) { send(response, 400, JSON.stringify({ error: "empty_report" }), "application/json; charset=utf-8"); return; }
+        try {
+          const rows = await dbRequest("recovery_incidents?id=gt.1&select=id&order=id.desc&limit=1");
+          const nextId = (rows && rows[0]) ? rows[0].id + 1 : 2;
+          const inc = { ...reportedIncident(text, body.draft_id, body.who), id: nextId };
+          await dbRequest("recovery_incidents", { method: "POST", body: { id: nextId, data: inc, updated_at: new Date().toISOString() } });
+          if (body.draft_id) await recordLearnedCase("report", await verdictByDraft(body.draft_id), text);
+          send(response, 200, JSON.stringify(inc), "application/json; charset=utf-8");
+        } catch (error) { sendDatabaseError(response, error); }
+        return;
+      }
       if (!body || !Array.isArray(body.steps)) {
         send(response, 400, JSON.stringify({ error: "invalid_incident" }), "application/json; charset=utf-8"); return;
       }
@@ -724,10 +795,12 @@ const server = createServer(async (request, response) => {
         const reqs = await dbRequest("change_requests?select=*&order=id.asc&limit=200");
         const seedReqs = reqs.map(({ id, created_at, ...rest }) => rest);
         const vs = await dbRequest("verdicts?select=*&order=id.asc&limit=300");
-        const seedV = vs.map(({ id, created_at, ...rest }) => rest);
+        const seedV = vs.map(({ id, ...rest }) => rest);
+        const seededAt = new Date().toISOString();
         await dbRequest("demo_seed", { method: "POST", body: { key: "house_standard", value: { content: std.content, version: std.version } }, prefer: "resolution=merge-duplicates" });
         await dbRequest("demo_seed", { method: "POST", body: { key: "change_requests", value: seedReqs }, prefer: "resolution=merge-duplicates" });
         await dbRequest("demo_seed", { method: "POST", body: { key: "verdicts", value: seedV }, prefer: "resolution=merge-duplicates" });
+        await dbRequest("demo_seed", { method: "POST", body: { key: "seeded_at", value: seededAt }, prefer: "resolution=merge-duplicates" });
         send(response, 200, JSON.stringify({ seeded: true, requests: seedReqs.length, verdicts: seedV.length }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
       return;
@@ -745,11 +818,20 @@ const server = createServer(async (request, response) => {
         }
         if (map.verdicts) {
           await dbRequest("verdicts?id=gt.0", { method: "DELETE" });
-          for (const v of map.verdicts) await dbRequest("verdicts", { method: "POST", body: v });
+          // Rebase each verdict's age to the reset time so the demo timing holds:
+          // Alicia's refund arrives 23 h before the reset, reply due ~1 h after it.
+          const seededAt = map.seeded_at ? new Date(map.seeded_at).getTime() : null;
+          const nowMs = Date.now();
+          const rebase = (ts) => (seededAt && ts) ? new Date(nowMs - (seededAt - new Date(ts).getTime())).toISOString() : ts;
+          for (const v of map.verdicts) {
+            await dbRequest("verdicts", { method: "POST", body: { ...v, created_at: rebase(v.created_at), holding_sent_at: rebase(v.holding_sent_at) } });
+          }
         } else {
           await dbRequest("verdicts?id=gt.0", { method: "PATCH", body: { status: "open", holding_sent_at: null } });
         }
         await dbRequest("demo_seed?key=eq.leak_dismissed", { method: "DELETE" });
+        await dbRequest("recovery_incidents?id=gt.1", { method: "DELETE" });
+        await dbRequest("learned_cases?id=gt.0", { method: "DELETE" });
         await stageRecovery();
         send(response, 200, JSON.stringify({ reset: true }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }

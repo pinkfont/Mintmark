@@ -43,7 +43,13 @@ think", "happy to chat") or routine project updates as generic. Joint "our call"
 folder" / "shall we set up a call" (June and the client together) is natural, not off-voice.
 Only flag genuine marketing filler ("passionate about delivering excellence", "elevate your
 brand to the next level") or "we/our" used to mean the business itself. When in doubt about a
-normal, plain message, pass it.
+normal, plain message, pass it. A plain, impersonal price or lead-time statement such as
+"a logo design is S$450 and takes about 2 weeks" is the founder's canonical wording and IS in
+voice: return sounds_like_june true and minimal_edit null for it; do not force it into first
+person or otherwise rewrite it. A public social post (recipient "public") may use the studio's
+third-person brand voice ("Brand studio Ridgeline is opening two project slots", "Ridgeline has
+been building brands since 2020"); for a public post this IS in voice — return sounds_like_june
+true and minimal_edit null, and do not rewrite it into first person.
 
 Return ONE JSON object, no prose, no code fences:
 {"sounds_like_june": <true|false>,
@@ -77,6 +83,7 @@ def main():
     ap.add_argument("--drafts", required=True)
     ap.add_argument("--verdicts", required=True, help="verdicts from check.py (pre-tone)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
     voice = []
@@ -87,20 +94,36 @@ def main():
     verdicts = json.load(open(args.verdicts, encoding="utf-8"))
     base, key = resolve_endpoint()
 
-    result = {}
-    for v in verdicts:
+    def work(v):
         if v["verdict"] == "block" or v["type"] != "message":
-            continue  # tone pass never touches blocks or decisions
+            return None
         d = drafts[v["id"]]
         body = v.get("fixed_body") or d.get("body", "")
         prompt = json.dumps({"voice_rules": voice, "recipient": d.get("recipient"), "body": body},
                             ensure_ascii=False)
         try:
-            result[v["id"]] = call_llm(base, key, prompt)
+            r = call_llm(base, key, prompt)
+            if not isinstance(r, dict):
+                raise ValueError("non-object tone response")
         except Exception as e:
-            result[v["id"]] = {"sounds_like_june": True, "generic_phrases": [],
-                               "minimal_edit": None, "reason": f"tone pass unavailable ({type(e).__name__}); script verdict stands"}
-        print(f"tone {v['id']}: sounds_like_june={result[v['id']].get('sounds_like_june')}", file=sys.stderr)
+            r = {"sounds_like_june": True, "generic_phrases": [],
+                 "minimal_edit": None, "reason": f"tone pass unavailable ({type(e).__name__}); script verdict stands"}
+        print(f"tone {v['id']}: sounds_like_june={r.get('sounds_like_june')}", file=sys.stderr)
+        return v["id"], r
+
+    result = {}
+    todo = [v for v in verdicts if v["verdict"] != "block" and v["type"] == "message"]
+    if args.workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            for item in pool.map(work, todo):
+                if item:
+                    result[item[0]] = item[1]
+    else:
+        for v in todo:
+            item = work(v)
+            if item:
+                result[item[0]] = item[1]
     json.dump(result, open(args.out, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"wrote {args.out} ({len(result)} tone results, model={MODEL}, temperature=0)")
 

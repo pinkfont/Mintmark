@@ -218,21 +218,34 @@ def main():
     ap.add_argument("--standard", required=True)
     ap.add_argument("--drafts", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
     entries = parse_standard(args.standard)
     ctx = standard_context(entries)
     drafts = json.load(open(args.drafts, encoding="utf-8"))
     base, key = resolve_endpoint()
+    today = date.today().isoformat()
 
-    result = {}
-    for d in drafts:
-        result[d["id"]] = extract_draft(d, ctx, base, key, date.today().isoformat())
+    def work(d):
+        ex = extract_draft(d, ctx, base, key, today)
         kinds = {}
-        for it in result[d["id"]]["items"]:
+        for it in ex["items"]:
             k = it.get("kind", "?")
             kinds[k] = kinds.get(k, 0) + 1
         print(f"extracted {d['id']}: {kinds}", file=sys.stderr)
+        return d["id"], ex
+
+    result = {}
+    if args.workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            for did, ex in pool.map(work, drafts):
+                result[did] = ex
+    else:
+        for d in drafts:
+            did, ex = work(d)
+            result[did] = ex
     json.dump(result, open(args.out, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"wrote {args.out} ({len(result)} extractions, model={MODEL}, temperature=0)")
 

@@ -155,6 +155,68 @@
         "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" (\n    \"id\" integer NOT NULL,\n    \"content\" text NOT NULL,\n    \"version\" integer NOT NULL DEFAULT 1,\n    \"updated_at\" timestamp with time zone NOT NULL DEFAULT now()\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"house_standard\" ADD CONSTRAINT \"house_standard_pkey\" PRIMARY KEY (id);"
       },
       {
+        "tableName": "learned_cases",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "nextval('learned_cases_id_seq'::regclass)"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": "now()"
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "draft_id",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "inbound",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "draft_body",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "mintmark_sent",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "founder_text",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "expected_outcome",
+            "type": "text",
+            "nullable": true
+          },
+          {
+            "name": "finding_type",
+            "type": "text",
+            "nullable": true
+          }
+        ],
+        "constraints": [
+          "ALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"learned_cases\" ADD CONSTRAINT \"learned_cases_pkey\" PRIMARY KEY (id);"
+        ],
+        "indexes": [],
+        "ddl": "CREATE TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"learned_cases\" (\n    \"id\" bigint NOT NULL DEFAULT nextval('learned_cases_id_seq'::regclass),\n    \"created_at\" timestamp with time zone DEFAULT now(),\n    \"source\" text,\n    \"draft_id\" text,\n    \"inbound\" text,\n    \"draft_body\" text,\n    \"mintmark_sent\" text,\n    \"founder_text\" text,\n    \"expected_outcome\" text,\n    \"finding_type\" text\n);\nALTER TABLE \"tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema\".\"learned_cases\" ADD CONSTRAINT \"learned_cases_pkey\" PRIMARY KEY (id);"
+      },
+      {
         "tableName": "recovery_incidents",
         "columns": [
           {

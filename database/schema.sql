@@ -34,6 +34,20 @@ CREATE TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."house_standar
 );
 ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."house_standard" ADD CONSTRAINT "house_standard_pkey" PRIMARY KEY (id);
 
+CREATE TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."learned_cases" (
+    "id" bigint NOT NULL DEFAULT nextval('learned_cases_id_seq'::regclass),
+    "created_at" timestamp with time zone DEFAULT now(),
+    "source" text,
+    "draft_id" text,
+    "inbound" text,
+    "draft_body" text,
+    "mintmark_sent" text,
+    "founder_text" text,
+    "expected_outcome" text,
+    "finding_type" text
+);
+ALTER TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."learned_cases" ADD CONSTRAINT "learned_cases_pkey" PRIMARY KEY (id);
+
 CREATE TABLE "tenant_62e04657-093f-4395-8c28-33ee1ea858fa_schema"."recovery_incidents" (
     "id" integer NOT NULL,
     "data" jsonb NOT NULL,

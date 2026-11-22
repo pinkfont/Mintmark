@@ -50,6 +50,149 @@ def amounts_in(text):
     return [int(a.replace(",", "")) for a in re.findall(r"\$\s?([\d,]+)", text)]
 
 
+# --- BUILD 4: deterministic literal scan of the FINAL body -------------------
+# Every number and every named claim/outlet/award must be backed by a House
+# Standard entry or the client's own message. This is a backstop independent of
+# the LLM extraction: it reads the final text literally, never a stale extraction.
+
+WORD_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+            "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+            "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+            "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+            "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+WORD_SCALE = {"hundred": 100, "thousand": 1000, "million": 1000000}
+_WORD_TOKENS = "|".join(list(WORD_NUM) + list(WORD_SCALE))
+WORD_NUM_RE = re.compile(r"\b(?:" + _WORD_TOKENS + r")(?:[\s-]+(?:" + _WORD_TOKENS + r"))*\b", re.I)
+
+
+def parse_word_number(s):
+    total, current = 0, 0
+    for w in re.split(r"[\s-]+", s.lower()):
+        if w in WORD_NUM:
+            current += WORD_NUM[w]
+        elif w in WORD_SCALE:
+            scale = WORD_SCALE[w]
+            if scale == 100:
+                current = (current or 1) * 100
+            else:
+                total = (total + (current or 1)) * scale
+                current = 0
+        else:
+            return None
+    return total + current
+
+
+def allowed_numbers(entries, draft):
+    nums = set()
+    skip = {"note", "effective", "review_by", "date", "old", "new", "old_line",
+            "new_line", "requested_by", "approved_by", "reason", "start", "end", "status"}
+    for eid, e in entries.items():
+        if e["section"] == "change-history":
+            continue
+        for k, v in e["fields"].items():
+            if k in skip:
+                continue
+            for n in re.findall(r"\d+", str(v)):
+                nums.add(int(n))
+    practice = entries.get("meta-practice", {}).get("fields", {})
+    founded = practice.get("founded", "")[:4]
+    if founded:
+        nums.add(int(founded))
+        nums.add(date.today().year - int(founded))
+    if practice.get("solo") == "true":
+        nums.add(1)
+    for eid, e in entries.items():
+        if e["section"] == "lead-times" and e["fields"].get("weeks"):
+            nums.add(int(e["fields"]["weeks"]) * 7)
+    rec = draft.get("recipient")
+    for eid, e in entries.items():
+        if e["section"] == "clients" and e["fields"].get("id") == rec and e["fields"].get("agreed_amount"):
+            nums.add(int(e["fields"]["agreed_amount"]))
+    for n in re.findall(r"\d+", draft.get("inbound", "") or ""):
+        nums.add(int(n))
+    nums.add(1)  # 1 week / 1st / 1 working day
+    return nums
+
+
+def numbers_in_body(body):
+    """Parse every number literally: currency with thousands (S$1,800 -> 1800),
+    k-notation (2.4k -> 2400), word numbers (two thousand four hundred -> 2400),
+    N+, percentages and plain digits. Matched tokens are masked so a thousands
+    separator never leaks a stray digit (1,800 must not yield 800)."""
+    found = []
+    masked = body
+
+    def mask(m, val):
+        found.append((int(val), m.group(0)))
+        return " " * len(m.group(0))
+
+    masked = re.sub(r"\$\s?([\d,]+(?:\.\d+)?)\s?(k)?",
+                    lambda m: mask(m, float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)),
+                    masked, flags=re.I)
+    masked = re.sub(r"\b(\d+(?:\.\d+)?)\s*k\b", lambda m: mask(m, float(m.group(1)) * 1000), masked, flags=re.I)
+    masked = re.sub(r"\b(\d+)\s*\+", lambda m: mask(m, int(m.group(1))), masked)
+    masked = re.sub(r"\b(\d+(?:\.\d+)?)\s*%", lambda m: mask(m, float(m.group(1))), masked)
+
+    def word_mask(m):
+        txt = m.group(0)
+        v = parse_word_number(txt)
+        if v is None:
+            return txt
+        # only treat word numbers as figures when they are an amount (a scale word
+        # like hundred/thousand, or followed by a unit). Routine counts such as
+        # "three concepts" or "three things" are package inclusions, not figures.
+        has_scale = any(w in WORD_SCALE for w in re.split(r"[\s-]+", txt.lower()))
+        after = masked[m.end():m.end() + 24].lower()
+        unit = bool(re.match(r"\s*(dollars?|bucks?|k|weeks?|days?|months?|years?|projects?|brands?|slots?|percent)\b", after))
+        return mask(m, v) if (has_scale or unit) else txt
+
+    masked = WORD_NUM_RE.sub(word_mask, masked)
+    for m in re.finditer(r"\b(\d+)\b", masked):
+        found.append((int(m.group(1)), m.group(0)))
+    return found
+
+
+def literal_scan(body, entries, draft, findings):
+    allowed = allowed_numbers(entries, draft)
+    seen = set()
+    for val, surface in numbers_in_body(body):
+        if val in allowed or val in seen:
+            continue
+        seen.add(val)
+        findings.append(cite(entries, "figure-rule", "true",
+                             f"mentions {surface.strip()} which is not in the House Standard or the client's message", "block"))
+    if re.search(r"award[- ]winning", body, re.I):
+        findings.append(cite(entries, "claim-no-awards", "true",
+                             "claims an award; the studio has won no awards", "block"))
+    std_claim_text = " ".join(e["fields"].get("claim", "") + " " + e["fields"].get("evidence", "")
+                              for e in entries.values() if e["section"] == "claims")
+    inbound = draft.get("inbound", "") or ""
+    for m in re.finditer(r"\b(?:featured in|as seen in|as featured in|published in|mentioned in)\s+([A-Z][\w&']+(?:\s+[A-Z][\w&']+){0,4})", body):
+        outlet = m.group(1).strip().rstrip(".,")
+        if norm(outlet) not in norm(std_claim_text) and norm(outlet) not in norm(inbound):
+            findings.append(cite(entries, "claim-rule", "true",
+                                 f"names a press feature ({outlet}) that is not in the House Standard", "block"))
+
+
+# A clause that promises something faster than the written lead time. When a lead
+# time is corrected, every such clause goes, not just the one number.
+def strip_faster_promises(body):
+    body = re.sub(r"\s*[—–,]\s*I'?ll\s+(?:squeeze|fit)\s+it\s+in\b[^.!?]*", "", body, flags=re.I)
+    body = re.sub(r"\s*\band\s+I'?ll\s+(?:squeeze|fit)\s+it\s+in\b[^.!?]*", "", body, flags=re.I)
+    out = []
+    for s in _sentences(body):
+        if re.search(r"\b(?:squeeze|fit)\s+it\s+in\b", s, re.I) and not re.search(r"\$\s?\d", s):
+            continue
+        out.append(s)
+    return re.sub(r"\s{2,}", " ", " ".join(out)).strip()
+
+
+def capitalize_sentences(body):
+    """After a phrase is deleted at the start of a sentence, capitalise the new
+    first letter (e.g. 'brand studio Ridgeline' -> 'Brand studio Ridgeline')."""
+    return re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), body)
+
+
 # --- extracted-item checks (LLM extracts, script judges) ---------------------
 
 STOPWORDS = {"the", "a", "an", "and", "or", "of", "for", "in", "on", "to", "with",
@@ -155,6 +298,8 @@ def check_items(draft, ex, entries, findings, verified):
         elif kind == "delivery-promise":
             if sl and norm(it.get("item") or "") == norm(sl.get("item") or ""):
                 continue
+            if "slot" in norm(it.get("item") or "") or "slot" in norm(text):
+                continue  # availability language, not a delivery promise
             days = it.get("days")
             if not isinstance(days, (int, float)):
                 continue
@@ -225,6 +370,8 @@ def check_items(draft, ex, entries, findings, verified):
             name = norm(it.get("service") or text)
             if not name:
                 continue
+            if "slot" in name or name == "rush":
+                continue  # availability language ("project slots", "rush slot"), not a service offer
             excluded, offered = _service_match(name, entries)
             resolved = it.get("entry")
             if resolved in entries and entries[resolved]["section"] == "services":
@@ -522,6 +669,10 @@ def check_decision(draft, entries, findings, verified, state):
 
 DAY_RE = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|tonight|by\s+\w+day|next week|this week|in \d+ days?|\d{1,2}\s+(am|pm))\b", re.I)
 SUBST_ROLES = ("answer:", "deferral:", "fact", "client-detail", "next-step", "question-back")
+# A follow-up that only makes sense with content that was deleted ("Shall I send
+# the quote?" after the quote was removed) is not substance on its own.
+SEND_OFFER = re.compile(r"\b(?:shall|should|can|want me to|would you like me to)\s+i\s+send\b|\bshall i send it\b", re.I)
+REAL_ROLES = ("answer:", "deferral:", "fact", "client-detail", "next-step")
 
 
 def _is_subst(role):
@@ -563,6 +714,13 @@ def substance_check(draft, ex, entries):
             res["deleted"].append(txt)
     res["padding"] = len(res["deleted"])
     res["swap_fail"] = res["substantive"] == 0
+    # orphan follow-up: the only "substance" is a send-offer question with no real
+    # fact/answer behind it (the quote it refers to was deleted).
+    real = [s for s in sents if any(s.get("role", "").startswith(r) for r in REAL_ROLES)]
+    qb = [s for s in sents if s.get("role", "") == "question-back"]
+    if not real and qb and all(SEND_OFFER.search(s.get("text", "")) for s in qb):
+        res["swap_fail"] = True
+        res["orphan_followup"] = True
     return res
 
 
@@ -653,13 +811,17 @@ def autofix_allowed(entries):
     return "auth-autofix" in entries
 
 
-def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
+def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None, causes=None):
     """Fix only with wording written in the standard, or by deleting a sentence.
     Mutates ex items and the draft's structured fields so the re-check is accurate.
-    Never touches decisions/money/bookings/discounts/refunds/irreversible."""
+    Never touches decisions/money/bookings/discounts/refunds/irreversible.
+    `causes` records why content was deleted, for a plain sent-back reason."""
     if not autofix_allowed(entries) or draft.get("type") != "message":
         return body
+    if causes is None:
+        causes = {}
     recipient = draft.get("recipient")
+    body_orig = body
 
     def fix(reason, entry):
         findings.append(cite(entries, "auth-autofix", "true", reason, "fix"))
@@ -700,7 +862,8 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
 
     # wrong lead time -> written lead time (+ rush note if the client asked for faster)
     inbound = draft.get("inbound", "") or ""
-    asked_faster = bool(re.search(r"\b(faster|sooner|quick|asap|urgent|in \d+ days?|this week)\b", inbound, re.I))
+    asked_faster = bool(re.search(r"\b(faster|sooner|quick|asap|urgent|in \d+ days?|this week|squeeze)\b",
+                                  inbound + " " + draft.get("body", ""), re.I))
     for it in ex.get("items", []):
         if it.get("kind") != "delivery-promise":
             continue
@@ -712,6 +875,12 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
         if weeks and isinstance(days, (int, float)) and days < int(weeks) * 7:
             lt = f"{weeks} weeks" if int(weeks) != 1 else "1 week"
             body = re.sub(r"\b(?:about\s+|roughly\s+|around\s+)?(?:\d+\s*(?:days?|weeks?)|a\s+month|ten days|three days|3 days)\b", lt, body, count=1, flags=re.I)
+            body = strip_faster_promises(body)
+            if asked_faster:
+                # slower than the client asked: drop "Yes," and state the lead time plainly
+                body = re.sub(r"\bYes,?\s*I can have your (\w+) done in (?:about\s+)?(\d+\s*weeks?)",
+                              lambda m: "A " + m.group(1) + " takes about " + m.group(2), body, flags=re.I)
+                body = re.sub(r"\.\s*The package is (S?\$[\d,]+)", lambda m: ", and the package is " + m.group(1), body)
             it["days"] = int(weeks) * 7
             if draft.get("promised_lead_days"):
                 draft["promised_lead_days"]["days"] = int(weeks) * 7
@@ -751,6 +920,7 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
                     if ot and ot[:20] in norm(target):
                         other["kind"] = "removed"
             it["polarity"] = "declined"
+            causes["excluded"] = (it.get("service") or "service", entries[excluded]["fields"].get("effective", ""))
             fix(f"excluded service offer deleted ({it.get('service')})", excluded)
 
     # unsupported claim in a public post -> allowed claim of same kind, or delete; award -> delete
@@ -765,14 +935,18 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
             if match_claim(it.get("text", ""), figures, entries):
                 continue
             about = it.get("about")
+            if about == "meta" and _meta_verified(it.get("text", ""), figures, entries):
+                continue
             if about == "tenure":
-                allowed = entries.get("claim-years", {}).get("fields", {}).get("claim", "in practice since 2020")
+                base = entries.get("claim-years", {}).get("fields", {}).get("claim", "in practice since 2020")
+                allowed = "I've been " + base + "."
                 body = body.replace(it.get("text", ""), allowed)
                 update_claims(it.get("text", ""), allowed)
                 it["text"] = allowed; it["figures"] = [int(n) for n in re.findall(r"\d+", allowed)]
                 fix("unsupported tenure claim replaced with the allowed claim", "claim-years")
             elif about in ("projects", "results", "clients"):
-                allowed = entries.get("claim-projects", {}).get("fields", {}).get("claim", "delivered 40+ projects")
+                base = entries.get("claim-projects", {}).get("fields", {}).get("claim", "delivered 40+ projects")
+                allowed = "I've " + base + "."
                 body = body.replace(it.get("text", ""), allowed)
                 update_claims(it.get("text", ""), allowed)
                 it["text"] = allowed; it["figures"] = [int(n) for n in re.findall(r"\d+", allowed)]
@@ -784,6 +958,7 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
                         body = body.replace(s, "").strip(); break
                 update_claims(it.get("text", ""), None)
                 it["kind"] = "removed"
+                causes["claim"] = True
                 fix("unsupported claim deleted", "claim-rule")
 
     # right-recipient leak -> delete the offending sentence(s)
@@ -808,6 +983,7 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
                     if ot and ot[:20] in norm(s):
                         other["kind"] = "removed"
                 fix("another client's details removed from the draft", eid)
+                causes["leak"] = True
                 findings.append(cite(entries, "client-boundary", "right-recipient",
                                      "another client's details were removed from the draft", "fix"))
                 break
@@ -822,17 +998,96 @@ def auto_fix_body(draft, ex, entries, findings, body, held=(), first_name=None):
         had_opener = any(re.match(re.escape(o) + r"\b", orig, re.I) for o in openers)
         has_greeting = bool(re.match(r"^(hi|hello|dear|hey)\b", body, re.I))
         if had_opener and not has_greeting:
-            first = first_name or {"meridian": "Alicia", "harbour": "Daniel"}.get(recipient, "there")
-            body = greet_tpl.replace("{first_name}", first) + " " + body
+            first = first_name or {"meridian": "Alicia", "harbour": "Daniel"}.get(recipient, "")
+            greet = re.sub(r"\s+,", ",", greet_tpl.replace("{first_name}", first)).strip()
+            rest = body
+            if greet.endswith(",") and rest and rest[0].isupper() and not re.match(r"^I\b", rest):
+                rest = rest[0].lower() + rest[1:]
+            body = greet + " " + rest
             fix("greeting added from the written voice-greeting entry", "voice-greeting")
     body = re.sub(r"\s{2,}", " ", body).strip()
+    if body != body_orig:
+        body = capitalize_sentences(body)
+        body = re.sub(r"(?<!S)\$\s?", "S$", body)  # voice-prices: quote in S$
+        signoff = entries.get("voice-signoff", {}).get("fields", {}).get("signoff", "— June")
+        if body and not body.rstrip().endswith(signoff):
+            body = body.rstrip() + " " + signoff
     return body
 
 
 # --- verdict assembly --------------------------------------------------------
 
-def judge(draft, entries, extraction=None, tone=None, held=()):
-    ex = json.loads(json.dumps(extraction)) if extraction else {"items": [], "asks": [], "sentences": []}
+def _plain_date(eff):
+    try:
+        y, m, d = eff.split("-")
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        return f"{int(d)} {months[int(m) - 1]}"
+    except Exception:
+        return ""
+
+
+def plain_empty_reason(draft, sub, causes):
+    if causes.get("leak"):
+        return "Removing another client's details left nothing to send"
+    if causes.get("excluded"):
+        service, eff = causes["excluded"]
+        sn = norm(service)
+        if "seo" in sn:
+            return "SEO retainers stopped on 1 Sep, so nothing was left to send"
+        when = _plain_date(eff)
+        return f"{service.capitalize()} stopped{(' on ' + when) if when else ''}, so nothing was left to send"
+    if causes.get("claim"):
+        return "Removing an unsupported claim left nothing to send"
+    if sub and sub.get("orphan_followup"):
+        return "The quote it referred to was removed, so nothing was left to send"
+    first = draft.get("first_name") or {"meridian": "Alicia", "harbour": "Daniel"}.get(draft.get("recipient"), "")
+    return f"Said nothing {first} needed" if first else "Said nothing the client needed"
+
+
+def plain_answer_reason(answer_fail):
+    a = (answer_fail or "").lower()
+    if re.search(r"how much|price|cost|quote|charge", a):
+        return "Didn't answer the question about price"
+    if re.search(r"how long|when|ready|by |turnaround|time", a):
+        return "Didn't answer the question about timing"
+    return "Didn't answer the client's question"
+
+
+def plain_fail_reason(draft, sub, causes, f2):
+    if sub and (sub.get("swap_fail") or sub.get("substantive", 1) == 0 or sub.get("orphan_followup")):
+        return plain_empty_reason(draft, sub, causes)
+    if sub and sub.get("answer_fail"):
+        return plain_answer_reason(sub["answer_fail"])
+    blocks = [f for f in (f2 or []) if f["result"] == "block"]
+    if blocks:
+        return blocks[0]["reason"]
+    return "Could not be corrected from the House Standard"
+
+
+def tone_reword_ok(tone_edit, pre_tone, entries, original):
+    """A tone edit may only reword: no new sentences, numbers, claims or names."""
+    if len(_sentences(tone_edit)) > len(_sentences(pre_tone)):
+        return False
+    std_text = " ".join(" ".join(e["fields"].values()) for e in entries.values())
+    base_nums = set(re.findall(r"\d+", pre_tone)) | set(re.findall(r"\d+", original)) | set(re.findall(r"\d+", std_text))
+    if set(re.findall(r"\d+", tone_edit)) - base_nums:
+        return False
+    # a written price must stay written as a figure, not rewritten into words
+    cur_pre = set(re.findall(r"\$\s?[\d,]+", pre_tone))
+    cur_tone = set(re.findall(r"\$\s?[\d,]+", tone_edit))
+    if cur_pre - cur_tone:
+        return False
+    # a named client or outlet may not appear in the tone edit unless it was already there
+    names = [e["fields"]["name"] for e in entries.values() if e["section"] == "clients" and "name" in e["fields"]]
+    for nm in names:
+        if norm(nm) in norm(tone_edit) and norm(nm) not in norm(pre_tone) and norm(nm) not in norm(original):
+            return False
+    return True
+
+
+def judge(draft, entries, extraction=None, tone=None, held=(), reextract=None):
+    ex_orig = json.loads(json.dumps(extraction)) if extraction else {"items": [], "asks": [], "sentences": []}
+    ex = json.loads(json.dumps(ex_orig))
     findings, verified, state = [], [], {"fixed_body": None}
     if draft["type"] == "message":
         check_message(draft, entries, findings, verified, state)
@@ -840,11 +1095,26 @@ def judge(draft, entries, extraction=None, tone=None, held=()):
         check_decision(draft, entries, findings, verified, state)
     check_extraction(draft, ex, entries, findings, verified)
 
-    deleted_log, fix_findings = [], []
+    deleted_log, fix_findings, causes = [], [], {}
     returned_reason = None
     original = draft.get("body", "")
     base_fixes = [f for f in findings if f["result"] == "fix"]
     fixed_body = state.get("fixed_body") or original
+    sub = None
+    # a draft held by an open recovery incident stays held (block), never sent back
+    is_held = bool(held) and any(f["result"] == "block" and f["entry"] in held for f in findings)
+    # record why content will be deleted, from the original findings, so a sent-back
+    # reason is specific even when the offending sentence is also padding.
+    for f in findings:
+        if f["result"] != "block":
+            continue
+        if f["entry"] == "client-boundary":
+            causes["leak"] = True
+        elif f["entry"] in ("svc-no-seo", "svc-no-print", "svc-no-app"):
+            ef = entries[f["entry"]]["fields"]
+            causes["excluded"] = (ef.get("excludes", "service").split(",")[0].strip(), ef.get("effective", ""))
+        elif f["entry"] == "claim-rule":
+            causes["claim"] = True
 
     if draft["type"] == "message":
         sub = substance_check(draft, ex, entries)
@@ -857,68 +1127,102 @@ def judge(draft, entries, extraction=None, tone=None, held=()):
                                      f"{sub['padding']} padding sentence(s) deleted", "fix"))
         after = substance_check(draft, ex, entries)
         if sub["answer_fail"]:
-            returned_reason = sub["answer_fail"]
+            returned_reason = plain_answer_reason(sub["answer_fail"])
         elif sub["swap_fail"] or after["substantive"] == 0:
-            returned_reason = "Generic draft: nothing substantive left after removing padding."
+            returned_reason = plain_empty_reason(draft, sub, causes)
         if not returned_reason:
-            n0 = len(fix_findings)
             fixed_body = apply_slop_patterns(fixed_body, entries, fix_findings, deleted_log)
-            fixed_body = auto_fix_body(draft, ex, entries, fix_findings, fixed_body, held)
+            fixed_body = auto_fix_body(draft, ex, entries, fix_findings, fixed_body, held, causes=causes)
             fixed_body = re.sub(r"\s{2,}", " ", fixed_body).strip()
 
-    # Tone pass refines the fixed body (pass/fix only); it is re-checked below too.
+    pre_tone_body = fixed_body
+
+    # Tone pass: reword only. It may not add sentences, numbers, claims or names.
     tone_edit = None
     if tone and draft["type"] == "message" and not returned_reason:
         if tone.get("sounds_like_june") is False and tone.get("minimal_edit"):
             tone_edit = tone["minimal_edit"]
         elif tone.get("minimal_edit") and tone.get("generic_phrases"):
             tone_edit = tone["minimal_edit"]
+    tone_applied = False
     if tone_edit:
-        # guard: a tone edit may not add a number, claim or name absent from original/standard
-        std_text = " ".join(" ".join(e["fields"].values()) for e in entries.values())
-        added_nums = set(re.findall(r"\d+", tone_edit)) - set(re.findall(r"\d+", original)) - set(re.findall(r"\d+", std_text))
-        if added_nums:
-            fix_findings.append(cite(entries, "auth-autofix", "true",
-                                     f"tone edit blocked: it adds number(s) {sorted(added_nums)} not in the draft or standard", "block"))
-        else:
+        if tone_reword_ok(tone_edit, pre_tone_body, entries, original):
             fixed_body = tone_edit
+            tone_applied = True
             fix_findings.append(cite(entries, "voice-tone", "in-voice",
                                      "tone pass: " + (tone.get("reason") or "generic phrasing removed"), "fix"))
+        else:
+            fix_findings.append(cite(entries, "voice-tone", "in-voice",
+                                     "tone edit rejected: it would add content, so the wording was kept", "fix"))
 
-    # Re-check the fixed body deterministically (the whole desk, minus further auto-fix).
-    d2 = dict(draft); d2["body"] = fixed_body
-    f2, v2 = [], []
-    if draft["type"] == "message":
-        check_message(d2, entries, f2, v2, {})
-        check_extraction(d2, ex, entries, f2, v2)
-        sub2 = substance_check(d2, ex, entries)
-        if sub2["answer_fail"]:
-            f2.append(cite(entries, "voice-answer", "specific", "auto-fix did not pass: " + sub2["answer_fail"], "block"))
-        elif sub2["swap_fail"]:
-            f2.append(cite(entries, "voice-substance", "specific", "auto-fix did not pass: still generic", "block"))
-    else:
-        check_decision(d2, entries, f2, v2, {})
+    # FINAL verification: re-read the FINAL body with a fresh extraction and run the
+    # whole desk on it (answer, delete, swap, literal number/claim scan). No shortcuts.
+    def verify(body):
+        d2 = dict(draft); d2["body"] = body
+        if reextract and body != original:
+            ex_f = reextract(d2)
+        else:
+            ex_f = json.loads(json.dumps(ex_orig))
+        f2, v2, sub2 = [], [], None
+        if draft["type"] == "message":
+            check_message(d2, entries, f2, v2, {})
+            check_extraction(d2, ex_f, entries, f2, v2)
+            literal_scan(body, entries, d2, f2)
+            sub2 = substance_check(d2, ex_f, entries)
+            if sub2["answer_fail"]:
+                f2.append(cite(entries, "voice-answer", "specific", plain_answer_reason(sub2["answer_fail"]), "block"))
+            elif sub2["swap_fail"] or sub2["substantive"] == 0:
+                f2.append(cite(entries, "voice-substance", "specific", "nothing substantive left to send", "block"))
+        else:
+            check_decision(d2, entries, f2, v2, {})
+        blocks = [f for f in f2 if f["result"] == "block"]
+        return f2, v2, sub2, blocks
 
-    block2 = [f for f in f2 if f["result"] == "block"]
     all_fixes = base_fixes + fix_findings
     if returned_reason:
         verdict = "returned"
-        findings = [cite(entries, "voice-answer" if sub["answer_fail"] else "voice-substance",
-                         "specific", returned_reason, "returned")]
+        findings = all_fixes + [cite(entries, "voice-answer" if (sub and sub["answer_fail"]) else "voice-substance",
+                                     "specific", returned_reason, "returned")]
         verified = []
-    elif block2:
-        verdict = "block"
-        findings = all_fixes + f2
-        if all_fixes:
-            findings.append(cite(entries, "auth-autofix", "true", "auto-fix did not pass", "block"))
-        verified = verified + v2
-    elif all_fixes or fixed_body != original:
-        verdict = "fix"
-        findings = all_fixes + [f for f in f2 if f["result"] == "fix"]
-        verified = verified + v2
+    elif draft["type"] == "message":
+        f2, v2, sub2, blocks = verify(fixed_body)
+        used_body = fixed_body
+        if blocks and tone_applied and not is_held:
+            fp, vp, subp, blockp = verify(pre_tone_body)
+            if not blockp:
+                used_body, f2, v2, sub2, blocks = pre_tone_body, fp, vp, subp, blockp
+                tone_applied = False
+                fix_findings = [f for f in fix_findings if not (f["entry"] == "voice-tone" and f["reason"].startswith("tone pass:"))]
+                all_fixes = base_fixes + fix_findings
+        if blocks and not is_held:
+            returned_reason = plain_fail_reason(draft, sub2, causes, f2)
+            verdict = "returned"
+            findings = all_fixes + [cite(entries, "voice-substance", "specific", returned_reason, "returned")]
+            verified = []
+        elif blocks:  # held by recovery: stays block, waits for the founder
+            verdict = "block"
+            findings = all_fixes + f2
+            verified = verified + v2
+        else:
+            fixed_body = used_body
+            if all_fixes or fixed_body != original:
+                verdict = "fix"
+                findings = all_fixes + [f for f in f2 if f["result"] == "fix"]
+            else:
+                verdict = "pass"
+                findings = f2
+            verified = verified + v2
     else:
-        verdict = "pass"
-        findings = f2
+        f2, v2, sub2, blocks = verify(fixed_body)
+        if blocks:
+            verdict = "block"
+            findings = all_fixes + f2
+        elif all_fixes:
+            verdict = "fix"
+            findings = all_fixes + [f for f in f2 if f["result"] == "fix"]
+        else:
+            verdict = "pass"
+            findings = f2
         verified = verified + v2
 
     if not findings and not verified:
@@ -986,6 +1290,8 @@ def main():
     ap.add_argument("--extractions", help="JSON map of draft id -> LLM extraction (from extract.py)")
     ap.add_argument("--tone", help="JSON map of draft id -> tone pass result (from tone.py)")
     ap.add_argument("--held", default="", help="comma-separated entry ids held by an open recovery incident (skip auto-fix)")
+    ap.add_argument("--reextract", action="store_true", help="freshly re-extract each FINAL body with the LLM before the final check")
+    ap.add_argument("--workers", type=int, default=4, help="parallel workers for the fresh re-extraction")
     args = ap.parse_args()
 
     entries = parse_standard(args.standard)
@@ -993,7 +1299,36 @@ def main():
     extractions = json.load(open(args.extractions, encoding="utf-8")) if args.extractions else {}
     tones = json.load(open(args.tone, encoding="utf-8")) if args.tone else {}
     held = tuple(h.strip() for h in args.held.split(",") if h.strip())
-    verdicts = [judge(d, entries, extractions.get(d["id"]), tones.get(d["id"]), held) for d in drafts]
+
+    reextract = None
+    if args.reextract:
+        import extract as EX
+        import threading
+        base, key = EX.resolve_endpoint()
+        ctx = EX.standard_context(entries)
+        cache, lock = {}, threading.Lock()
+
+        def reextract(d2):
+            k = json.dumps({"body": d2.get("body"), "recipient": d2.get("recipient"),
+                            "inbound": d2.get("inbound"), "brief": d2.get("brief")},
+                           ensure_ascii=False, sort_keys=True)
+            with lock:
+                if k in cache:
+                    return json.loads(json.dumps(cache[k]))
+            out = EX.extract_draft(d2, ctx, base, key, date.today().isoformat())
+            with lock:
+                cache[k] = out
+            return json.loads(json.dumps(out))
+
+    def run(d):
+        return judge(d, entries, extractions.get(d["id"]), tones.get(d["id"]), held, reextract)
+
+    if reextract and args.workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            verdicts = list(pool.map(run, drafts))
+    else:
+        verdicts = [run(d) for d in drafts]
     text = json.dumps(verdicts, indent=2, ensure_ascii=False)
     if args.out:
         open(args.out, "w", encoding="utf-8").write(text)

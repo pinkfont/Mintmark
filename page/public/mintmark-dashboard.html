@@ -278,6 +278,8 @@
   .stale { list-style: none; padding: 0; margin: 8px 0 0; }
   .stale li { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 8px 0; border-top: 1px solid var(--line); }
   .stale li span:last-child { color: var(--amber); white-space: nowrap; }
+  .learned { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .learned b { color: var(--green); }
 
   /* Modal and toast */
   .backdrop { position: fixed; inset: 0; background: rgba(31,42,32,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
@@ -537,6 +539,28 @@
   .goodwill { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; }
   .goodwill input { margin-top: 3px; }
   .held-list { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .receipt-top { font-size: 14px; color: var(--ink); background: var(--green-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.5; }
+  .receipt-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .receipt-chips .chip { font-size: 12.5px; font-weight: 600; background: #efece3; border-radius: 99px; padding: 4px 12px; }
+  .hrow.receipt { cursor: pointer; }
+  .hrow.receipt:hover { border-color: #cfcabb; }
+  .rline { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .rwho { font-size: 13.5px; font-weight: 600; flex: none; }
+  .rwhat { font-size: 13px; color: var(--muted); }
+  .rstatus { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .rreason { color: var(--sand-deep); }
+  .btn.tiny { font-size: 11.5px; padding: 3px 9px; border-radius: 8px; }
+  .gshow { margin: 2px 0 8px; }
+  .bubble-inbound { margin: 12px 0 0; font-size: 13px; color: var(--muted); background: #f5f2ea; border-radius: 10px; padding: 8px 12px; }
+  .bubble-inbound small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+  #vDiff { margin-top: 12px; }
+  #vDiff .before, #vDiff .after { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .refund-other { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .refund-field { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .refund-field input { width: 120px; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .refund-other .hint { font-size: 11.5px; color: var(--muted); }
+  .report-text { width: 100%; box-sizing: border-box; margin-top: 12px; font-size: 14px; font-family: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+  .report-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-top: 14px; }
 
   /* Pages */
   .view[hidden] { display: none !important; }
@@ -785,6 +809,10 @@
         <div class="card-head"><h2>Open incident</h2><span class="hint">Mistakes that reached a client</span></div>
         <div id="incident"></div>
       </section>
+      <section class="card" id="reportsCard" style="margin-top:14px" hidden>
+        <div class="card-head"><h2>Reported by you</h2><span class="hint">Problems you flagged from the receipt</span></div>
+        <div id="reports"></div>
+      </section>
       <section class="card" style="margin-top:14px">
         <div class="card-head"><h2>How severity is handled</h2></div>
         <table class="simple">
@@ -853,6 +881,7 @@
             <div class="cap" id="gCap"></div>
           </div>
           <ul class="stale" id="staleList"></ul>
+          <div class="learned" id="learnedCount"></div>
         </section>
         <section class="card span2">
           <div class="card-head"><h2>Change history</h2><span class="hint">Every approved change, newest first</span></div>
@@ -879,7 +908,8 @@
     </div>
   </div>
 </div>
-<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-text" id="vText"></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="actions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
+<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-inbound" id="vInbound" hidden></div><div class="bubble-text" id="vText"></div><div class="diff" id="vDiff" hidden></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="actions" id="vActions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
+<div class="backdrop" id="reportBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><button class="x-btn" id="reportClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker">Report a problem</div><h3 id="reportTitle">What went wrong?</h3><div class="meta" id="reportMeta"></div><textarea id="reportText" class="report-text" rows="4" placeholder="Tell Mintmark what was wrong with this reply. It opens a recovery incident for you."></textarea><div class="actions"><button class="btn" id="reportCancel">Cancel</button><button class="btn primary" id="reportSend">Send report</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"></div>
 
@@ -1274,8 +1304,60 @@ function wordDiff(before, after) {
 }
 function hgroup(name, items, fn) {
   if (!items.length) return "";
-  return `<div class="hgroup"><div class="group-head"><b>${name}</b><span class="c">${items.length}</span></div>${items.map(fn).join("")}</div>`;
+  const gid = "g" + name.replace(/\W/g, "");
+  const head = items.slice(0, 4).map(fn).join("");
+  const rest = items.slice(4).map(fn).join("");
+  const more = items.length > 4 ? `<div class="grest" id="${gid}Rest" hidden>${rest}</div><button class="btn tiny gshow" data-gshow="${gid}">Show all ${items.length}</button>` : "";
+  return `<div class="hgroup"><div class="group-head"><b>${name}</b><span class="c">${items.length}</span></div>${head}${more}</div>`;
 }
+function whoLabel(v) {
+  if (v.first_name) return v.first_name;
+  return { meridian: "Alicia", harbour: "Daniel", prospect: "New enquiry", public: "Social post" }[v.recipient] || "Client";
+}
+function whatDid(v) {
+  const fs = v.findings || [];
+  const has = e => fs.some(f => f.entry === e);
+  const reasonOf = e => (fs.find(f => f.entry === e) || {}).reason || "";
+  const p = [];
+  if (has("price-logo")) p.push("Corrected the logo price to S$450");
+  const leadEntry = ["lead-logo", "lead-web", "lead-brand", "lead-brand-audit"].find(has);
+  if (leadEntry) {
+    const m = reasonOf("auth-autofix").match(/lead time corrected to the written (.+)$/);
+    p.push("Corrected the turnaround to " + (m ? m[1] : "the written time"));
+  }
+  if (has("svc-no-print")) p.push("Replaced the print offer with a print-partner referral");
+  if (has("svc-no-seo")) p.push("Removed the SEO offer (discontinued 1 Sep)");
+  if (has("svc-no-app")) p.push("Removed an unsupported service offer");
+  if (has("claim-no-awards")) p.push("Removed an unprovable claim (award-winning)");
+  else if (has("claim-rule") || has("claim-projects") || has("claim-years")) p.push("Corrected an unsupported claim");
+  if (has("client-boundary")) p.push("Removed another client's details");
+  if (has("voice-banned")) p.push("Replaced a banned word");
+  const cut = (v.deleted_sentences || []).length;
+  if (cut) p.push("Cut " + cut + " filler sentence" + (cut > 1 ? "s" : ""));
+  else if (has("voice-filler") || has("voice-patterns")) p.push("Cut filler");
+  if (has("voice-greeting")) p.push("Added a greeting");
+  if (!p.length) p.push("Tidied the wording");
+  return [...new Set(p)].join(" · ");
+}
+function receiptLine(v, lane) {
+  const who = whoLabel(v);
+  const what = lane === "held" ? (v.draft_id === "H04" ? "Goodwill offer for Alicia" : "Held a quote that uses the old logo price") : whatDid(v);
+  let status, extra = "";
+  if (lane === "fixed") {
+    status = "Sent " + timeStr(v.created_at);
+    extra = `<button class="btn tiny" data-report="${v.id}">Report a problem</button>`;
+  } else if (lane === "returned") {
+    status = "Not sent · the agent is redrafting";
+    extra = `<span class="rreason">${esc(v.returned_reason || "")}</span>`;
+  } else {
+    status = v.draft_id === "H04" ? "Goodwill offer: decide in Recovery step 4" : "Not sent yet · goes out when you approve the logo price";
+    extra = `<button class="btn tiny" data-go-recovery>Open recovery</button>`;
+  }
+  return `<div class="hrow receipt" data-row="${v.id}"><div class="rline"><b class="rwho">${esc(who)}</b><span class="rwhat">${esc(what)}</span></div><div class="rstatus"><span>${esc(status)}</span>${extra}</div></div>`;
+}
+function fixedRow(v) { return receiptLine(v, "fixed"); }
+function returnedRow(v) { return receiptLine(v, "returned"); }
+function heldRow(v) { return receiptLine(v, "held"); }
 function needsCard(c) {
   if (c.kind === "bundle") {
     const orig = c.items.map(v => `<div class="noriginal"><b>${esc(bookingLabel(v))}:</b> ${esc(noDash(v.draft_body || ""))}</div>`).join("");
@@ -1284,7 +1366,7 @@ function needsCard(c) {
   if (c.kind === "refund") {
     const v = c.items[0];
     const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
-    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span><span class="nwait">${esc(waitLabel(v))}${v.due_at ? ` · <span class="due">reply due ${esc(dueLabel(v))}</span>` : ""}</span></div><div class="noriginal">${esc(noDash(v.draft_body || ""))}</div>${holding}<div class="actions"><button class="btn primary" data-bundle="refund" data-bact="full">Refund S$200</button><button class="btn" data-bundle="refund" data-bact="limit">Refund S$50 (agent limit)</button><button class="btn danger" data-bundle="refund" data-bact="none">Don't refund</button></div></div>`;
+    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span><span class="nwait">${esc(waitLabel(v))}${v.due_at ? ` · <span class="due">reply due ${esc(dueLabel(v))}</span>` : ""}</span></div><div class="noriginal">${esc(noDash(v.draft_body || ""))}</div>${holding}<div class="actions"><button class="btn primary" data-bundle="refund" data-bact="full">Refund S$200</button><button class="btn" data-bundle="refund" data-bact="limit">Refund S$50 (agent limit)</button><button class="btn" data-refund-other>Other amount</button><button class="btn danger" data-bundle="refund" data-bact="none">Don't refund</button></div><div class="refund-other" id="refundOther" hidden><label class="refund-field">S$ <input type="number" id="refundAmt" min="1" max="1800" step="1" placeholder="1 to 1,800"></label><button class="btn primary" data-refund-confirm disabled>Enter an amount</button><span class="hint">Up to S$1,800, Meridian's project value</span></div></div>`;
   }
   if (c.kind === "leak_alert") {
     return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="actions"><button class="btn primary" data-bundle="leak" data-bact="limit">Limit its access</button><button class="btn" data-bundle="leak" data-bact="dismiss">Dismiss</button></div></div>`;
@@ -1293,21 +1375,6 @@ function needsCard(c) {
   const due = dueLabel(v);
   const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
   return `<div class="ncard qrow" data-row="${v.id}"><div class="nhead"><span class="ntitle">${esc(it.title)}</span><span class="nwait">${esc(waitLabel(v))}${due ? ` · <span class="due">reply due ${esc(due)}</span>` : ""}</span></div><div class="ndetail"><span class="fail">${esc(checkLabel(it.check))}</span> ${esc(it.reason)}</div>${holding}<div class="actions"><button class="btn" data-act="approve" data-id="${v.id}">Approve</button><button class="btn primary" data-act="edit" data-id="${v.id}">Edit</button><button class="btn danger" data-act="reject" data-id="${v.id}">Reject</button></div></div>`;
-}
-function fixedRow(v) {
-  const it = itemOf(v);
-  const d = wordDiff(v.draft_body, v.fixed_body || v.draft_body);
-  const inbound = v.inbound ? `<div class="hinbound">Client asked: ${esc(noDash(v.inbound))}</div>` : "";
-  return `<div class="hrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div>${inbound}<div class="diff"><div class="before"><small>Before</small><div>${d.beforeHtml}</div></div><div class="after"><small>After</small><div>${d.afterHtml}</div></div></div><div class="actions"><button class="btn" data-act="undofix" data-id="${v.id}">Undo fix</button></div></div>`;
-}
-function returnedRow(v) {
-  const it = itemOf(v);
-  return `<div class="hrow" data-row="${v.id}"><div class="htitle">${esc(it.title)}</div><div class="hreason">Sent back to the agent: ${esc(v.returned_reason || "")}</div></div>`;
-}
-function heldRow(v) {
-  const it = itemOf(v);
-  const note = v.draft_id === "H04" ? "Goodwill offer: decide in Recovery step 4" : "Held by recovery (wrong logo price)";
-  return `<div class="hrow"><div class="htitle">${esc(it.title)}</div><div class="hreason">${note}. <button class="btn" data-go-recovery>Open recovery</button></div></div>`;
 }
 function renderQueue() {
   const Q = LIVE.queue;
@@ -1326,10 +1393,12 @@ function renderQueue() {
     $("queueHint").textContent = "Sorted by stakes, then reply due time";
     $("queueList").innerHTML = Q.needs_you.length ? Q.needs_you.map(needsCard).join("") : '<div class="empty">Nothing needs you. Mintmark handled the rest.</div>';
   } else {
-    $("queueCount").textContent = Q.counts.handled + " handled, " + Q.counts.padding_cut + " padding sentences cut";
+    $("queueCount").textContent = Q.counts.handled + " handled";
     $("queueHint").textContent = "";
     const h = Q.handled;
-    const html = hgroup("Fixed for you", h.fixed, fixedRow) + hgroup("Sent back to the agent", h.returned, returnedRow) + hgroup("Held by recovery", h.held, heldRow);
+    const top = `<div class="receipt-top">Nothing here needs you. This is what Mintmark did for you today, so you can check its work.</div>`;
+    const chips = `<div class="receipt-chips"><span class="chip">Sent ${h.fixed.length}</span><span class="chip">Sent back ${h.returned.length}</span><span class="chip">Waiting on recovery ${h.held.length}</span></div>`;
+    const html = top + chips + hgroup("Sent", h.fixed, fixedRow) + hgroup("Sent back to the agent", h.returned, returnedRow) + hgroup("Waiting on recovery", h.held, heldRow);
     $("queueList").innerHTML = html || '<div class="empty">Nothing handled yet.</div>';
   }
 }
@@ -1352,56 +1421,129 @@ async function bundleAction(bundle, act) {
     toast(bundle === "leak" ? (act === "limit" ? "Access limited via a new House Standard rule." : "Alert dismissed.") : "Decision recorded.");
   } catch (e) { toast("Could not reach the server."); }
 }
-async function undoFix(it) {
-  try {
-    await fetch("/api/verdicts/" + it.id + "/undofix", { method: "POST" });
-    await loadLive(); renderAll();
-    toast("Fix undone. The item is back in Needs you.");
-  } catch (e) { toast("Could not reach the server."); }
-}
+function verdictById(id) { return ((LIVE.queue && LIVE.queue.verdicts) || []).find(v => v.id === Number(id)); }
 $("queueList").addEventListener("click", async e => {
   const b = e.target.closest("button");
   if (b) {
+    if (b.dataset.gshow) {
+      const rest = $(b.dataset.gshow + "Rest");
+      const n = rest.querySelectorAll(".hrow").length + 4;
+      rest.hidden = !rest.hidden;
+      b.textContent = rest.hidden ? "Show all " + n : "Show fewer";
+      return;
+    }
+    if (b.dataset.report) { openReport(verdictById(b.dataset.report)); return; }
+    if (b.hasAttribute("data-refund-other")) { const ro = $("refundOther"); ro.hidden = !ro.hidden; if (!ro.hidden) $("refundAmt").focus(); return; }
+    if (b.hasAttribute("data-refund-confirm")) {
+      const amt = Math.round(Number($("refundAmt").value));
+      if (!amt || amt < 1 || amt > 1800) { toast("Enter an amount from S$1 to S$1,800."); $("refundAmt").focus(); return; }
+      try {
+        await fetch("/api/queue/refund", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "other", amount: amt }) });
+        await loadLive(); renderAll();
+        toast(`Refunded S$${amt} to Alicia. Logged as your decision.`);
+      } catch (e) { toast("Could not reach the server."); }
+      return;
+    }
     if (b.dataset.bundle) { await bundleAction(b.dataset.bundle, b.dataset.bact); return; }
     if (b.hasAttribute("data-go-recovery")) { go("recovery"); return; }
     const it = state.queue.find(q => q.id === Number(b.dataset.id)); if (!it) return;
     if (b.dataset.act === "approve") await approveItem(it);
     else if (b.dataset.act === "reject") await rejectItem(it);
-    else if (b.dataset.act === "undofix") await undoFix(it);
     else openEdit(it);
     return;
   }
   const row = e.target.closest(".qrow, .hrow[data-row]");
   if (row) {
+    if (row.classList.contains("receipt")) { const v = verdictById(row.dataset.row); if (v) openReceipt(v); return; }
     const it = state.queue.find(q => q.id === Number(row.dataset.row));
     if (it) openView(it, row);
   }
 });
+$("queueList").addEventListener("input", e => {
+  if (e.target.id === "refundAmt") {
+    const amt = Math.round(Number(e.target.value));
+    const ok = amt >= 1 && amt <= 1800;
+    const btn = document.querySelector("[data-refund-confirm]");
+    btn.disabled = !ok;
+    btn.textContent = ok ? "Refund S$" + amt : "Enter an amount";
+  }
+});
 
 // ---------- Full-text bubble ----------
-let viewTarget = null;
+let viewTarget = null, viewMode = "needs", viewVerdict = null;
+function showBubble() { const bd = $("viewBackdrop"); bd.classList.remove("show"); void bd.offsetWidth; bd.classList.add("show"); }
 function openView(it, row) {
-  viewTarget = it;
+  viewTarget = it; viewMode = "needs"; viewVerdict = null;
   $("vKind").textContent = it.kind === "decision" ? "Decision" : "Message";
   $("vTitle").textContent = it.kind === "decision" ? "What the agent wanted to do" : "What the agent wanted to send";
   $("vMeta").textContent = `${AG[it.agent][1]} → ${it.to} · ${it.age}`;
+  $("vInbound").hidden = true; $("vDiff").hidden = true; $("vText").hidden = false;
   $("vText").textContent = noDash(it.draft);
   $("vCheck").textContent = checkLabel(it.check);
   $("vReason").textContent = noDash(it.reason);
-  const bd = $("viewBackdrop");
-  bd.classList.remove("show"); void bd.offsetWidth; bd.classList.add("show");
+  $("vActions").innerHTML = `<button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button>`;
+  showBubble();
 }
-function closeView() { $("viewBackdrop").classList.remove("show"); viewTarget = null; }
+function openReceipt(v) {
+  viewTarget = null; viewMode = "receipt"; viewVerdict = v;
+  const lane = v.verdict === "fix" ? "fixed" : v.verdict === "returned" ? "returned" : "held";
+  $("vKind").textContent = v.type === "decision" ? "Decision" : "Message";
+  $("vTitle").textContent = "What Mintmark did";
+  $("vMeta").textContent = `${whoLabel(v)} · ${agentName(v.agent)} · ${timeStr(v.created_at)}`;
+  $("vInbound").hidden = !v.inbound;
+  $("vInbound").innerHTML = v.inbound ? `<small>Client asked</small><div>${esc(noDash(v.inbound))}</div>` : "";
+  $("vText").hidden = true; $("vText").textContent = "";
+  const d = wordDiff(v.draft_body, v.fixed_body || v.draft_body);
+  $("vDiff").hidden = false;
+  $("vDiff").innerHTML = `<div class="before"><small>Before</small><div>${d.beforeHtml}</div></div><div class="after"><small>After</small><div>${d.afterHtml}</div></div>`;
+  $("vCheck").textContent = lane === "fixed" ? "Sent" : lane === "returned" ? "Not sent" : "Held";
+  $("vReason").textContent = lane === "returned" ? (v.returned_reason || "") : whatDid(v);
+  $("vActions").innerHTML = lane === "fixed"
+    ? `<button class="btn" data-vreport="${v.id}">Report a problem</button><button class="btn primary" data-vclose>Close</button>`
+    : `<button class="btn primary" data-vclose>Close</button>`;
+  showBubble();
+}
+function closeView() { $("viewBackdrop").classList.remove("show"); viewTarget = null; viewVerdict = null; }
 $("vClose").addEventListener("click", closeView);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeView(); });
 $("viewBackdrop").addEventListener("click", async e => {
   if (e.target.id === "viewBackdrop") { closeView(); return; }
+  if (e.target.closest("[data-vclose]")) { closeView(); return; }
+  const vr = e.target.closest("[data-vreport]"); if (vr) { const v = viewVerdict; closeView(); openReport(v); return; }
   const b = e.target.closest("[data-vact]"); if (!b || !viewTarget) return;
   const it = viewTarget;
   closeView();
   if (b.dataset.vact === "approve") await approveItem(it);
   else if (b.dataset.vact === "reject") await rejectItem(it);
   else openEdit(it);
+});
+
+// ---------- Report a problem (opens a recovery incident) ----------
+let reportVerdict = null;
+function openReport(v) {
+  reportVerdict = v || null;
+  $("reportMeta").textContent = v ? `${whoLabel(v)} · ${whatDid(v)}` : "";
+  $("reportText").value = "";
+  const bd = $("reportBackdrop"); bd.classList.remove("show"); void bd.offsetWidth; bd.classList.add("show");
+  setTimeout(() => $("reportText").focus(), 50);
+}
+function closeReport() { $("reportBackdrop").classList.remove("show"); reportVerdict = null; }
+$("reportClose").addEventListener("click", closeReport);
+$("reportCancel").addEventListener("click", closeReport);
+$("reportBackdrop").addEventListener("click", e => { if (e.target.id === "reportBackdrop") closeReport(); });
+$("reportSend").addEventListener("click", async () => {
+  const text = $("reportText").value.trim();
+  if (!text) { $("reportText").focus(); return; }
+  const v = reportVerdict;
+  $("reportSend").disabled = true;
+  try {
+    await fetch("/api/recovery", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "report", text, draft_id: v ? v.draft_id : null, who: v ? whoLabel(v) : "" }) });
+    closeReport();
+    await loadLive(); renderAll();
+    toast("Thanks. This is now a test case, so Mintmark checks for it next time.");
+  } catch (e) { toast("Could not reach the server."); }
+  $("reportSend").disabled = false;
 });
 
 function removeQueue(id) {
@@ -1430,6 +1572,12 @@ $("mSave").addEventListener("click", async () => {
   const teach = $("mTeach").checked;
   const editedText = $("mText").value;
   await setStatus(it.id, "edited");
+  if (LIVE.active) {
+    try {
+      await fetch("/api/learned-cases", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "edit", verdict_id: it.id, founder_text: editedText }) });
+    } catch (e) { /* the edit still sends */ }
+  }
   state.queue = state.queue.filter(q => q.id !== it.id);
   if (teach) {
     if (LIVE.active) {
@@ -1667,6 +1815,8 @@ function renderGauge() {
   $("staleList").innerHTML = stale.length
     ? stale.map(s => `<li><span>${esc(s.text)}</span><span>${esc(s.age)}${LIVE.active ? " past review" : " old"}</span></li>`).join("")
     : `<li><span>No stale facts</span><span></span></li>`;
+  const learnedN = (LIVE.active && LIVE.learned) ? LIVE.learned.length : 0;
+  $("learnedCount").innerHTML = `Learned from you: <b>${learnedN}</b> case${learnedN === 1 ? "" : "s"}`;
 }
 
 // ---------- Overview: needs you ----------
@@ -1676,7 +1826,8 @@ function renderNeeds() {
   const Q = LIVE.queue;
   const q = (LIVE.active && Q) ? Q.counts.needs : state.queue.length;
   const handledN = (LIVE.active && Q) ? Q.counts.handled : 0;
-  const c = LIVE.active ? awaitingFounder().length : state.changes.length, r = open ? 1 : 0;
+  const c = LIVE.active ? awaitingFounder().length : state.changes.length;
+  const r = (open ? 1 : 0) + ((LIVE.active && LIVE.reports) ? LIVE.reports.length : 0);
   const tiles = [
     { go: "queue", cls: "s-pink", n: q, t: q === 1 ? "Item to review" : "Items to review",
       d: handledN ? `${handledN} more handled by Mintmark` : (q ? "Needs your decision" : "Nothing needs you"), go2: "Review now" },
@@ -2306,9 +2457,10 @@ window.__mintmarkReset = async () => { await resetAllVerdicts(); location.reload
 
 async function loadLive() {
   try {
-    const [vres, cres, sres, rres, qres] = await Promise.all([
+    const [vres, cres, sres, rres, qres, repres, lres] = await Promise.all([
       fetch("/api/verdicts"), fetch("/api/change-requests"), fetch("/api/house-standard"),
-      fetch("/api/recovery").catch(() => null), fetch("/api/queue").catch(() => null)
+      fetch("/api/recovery").catch(() => null), fetch("/api/queue").catch(() => null),
+      fetch("/api/recovery/reports").catch(() => null), fetch("/api/learned-cases").catch(() => null)
     ]);
     if (!vres.ok || !cres.ok || !sres.ok) throw new Error("bad response");
     const verdicts = await vres.json();
@@ -2325,6 +2477,8 @@ async function loadLive() {
     LIVE.entries = parseStd(standard.content || "");
     LIVE.incident = (rres && rres.ok) ? await rres.json() : null;
     LIVE.queue = (qres && qres.ok) ? await qres.json() : null;
+    LIVE.reports = (repres && repres.ok) ? await repres.json() : [];
+    LIVE.learned = (lres && lres.ok) ? await lres.json() : [];
     state.queue = verdicts.map(toQueueItem);
     hideSampleBadge();
   } catch (e) {
@@ -2338,10 +2492,21 @@ function inc() { return (LIVE.active && LIVE.incident) ? LIVE.incident : state.i
 function agentPaused() { const i = inc(); return (typeof i.agent_paused === "boolean") ? i.agent_paused : (i.steps[3].s !== "done"); }
 function correcting() { return inc().steps[3].s === "wait"; }
 function incidentOpen() { return inc().steps.some(x => x.s !== "done"); }
+function renderReports() {
+  const reports = (LIVE.active && LIVE.reports) ? LIVE.reports : [];
+  const card = $("reportsCard");
+  if (!reports.length) { card.hidden = true; $("reports").innerHTML = ""; return; }
+  card.hidden = false;
+  $("reports").innerHTML = reports.map(r => `
+    <div class="report-card">
+      <div class="incident-head"><b>${esc(r.title || "You reported a problem")}</b><span class="sev">${esc(r.severity || "founder report")}</span><span class="hint">${esc(r.when || "")}</span></div>
+      <div class="steps">${(r.steps || []).map((s, idx) => `<div class="step ${s.s === "done" ? "done" : s.s === "wait" ? "wait" : ""}"><div class="num">${s.s === "done" ? "✓" : idx + 1}</div><b>${esc(s.name)}</b><span>${esc(s.note)}</span></div>`).join("")}</div>
+    </div>`).join("");
+}
 
 function renderAll() {
   renderStats(); renderChart(); renderRecent(); renderQueue();
-  renderChanges(); renderIncident(); renderGauge(); renderAgents();
+  renderChanges(); renderIncident(); renderReports(); renderGauge(); renderAgents();
   renderNeeds(); renderStandard(); renderAgentPage();
 }
 renderHeader();

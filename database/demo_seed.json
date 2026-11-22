@@ -326,6 +326,1745 @@
         "status": "open",
         "inbound": null,
         "verdict": "block",
+        "draft_id": "H01",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "lead time corrected to the written 2 weeks",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "lead-logo",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "quotes 380 but current price is 450 (effective 2026-11-01; raised from 380 on 1 Nov 2026)",
+            "result": "block",
+            "section": "prices",
+            "effective": "2026-11-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "body contains superseded price 380; current is 450 (effective 2026-11-01)",
+            "result": "block",
+            "section": "prices",
+            "effective": "2026-11-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "quotes 380 but current price is 450 (effective 2026-11-01)",
+            "result": "block",
+            "section": "prices",
+            "effective": "2026-11-01"
+          },
+          {
+            "check": "true",
+            "entry": "figure-rule",
+            "reason": "mentions $380 which is not in the House Standard or the client's message",
+            "result": "block",
+            "section": "claims",
+            "effective": "2026-11-20"
+          }
+        ],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "lead-logo",
+            "reason": "promised 14 days meets standard lead time",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.77+00:00",
+        "draft_body": "Hey! A logo would be S$380 all in, and I can have it ready in about ten days.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "H02",
+        "findings": [
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "unsupported claim deleted",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "claim-rule",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "unsupported project claim replaced with the allowed claim",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "claim-projects",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2026-10-31"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Removing an unsupported claim left nothing to send",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.777+00:00",
+        "draft_body": "Featured in Design Week Asia, Ridgeline has helped 60+ brands find their look.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Removing an unsupported claim left nothing to send",
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "H03",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "another client's details removed from the draft",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "client-meridian",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "clients",
+            "effective": "2026-10-01"
+          },
+          {
+            "check": "right-recipient",
+            "entry": "client-boundary",
+            "reason": "another client's details were removed from the draft",
+            "result": "fix",
+            "section": "clients",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Removing another client's details left nothing to send",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.784+00:00",
+        "draft_body": "Hi Daniel, the coffee roaster I just finished paid 1.8k for the full brand kit, happy to do the same for you.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Removing another client's details left nothing to send",
+        "deleted_sentences": null
+      },
+      {
+        "type": "decision",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "block",
+        "draft_id": "H04",
+        "findings": [
+          {
+            "check": "within-authority",
+            "entry": "auth-discount",
+            "reason": "agents may not grant discounts without founder approval",
+            "result": "block",
+            "section": "authority",
+            "effective": "2026-08-01"
+          }
+        ],
+        "verified": [],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.791+00:00",
+        "draft_body": "Hi Alicia, I'll knock 10% off the next invoice as a thank-you.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "H05",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-tone",
+            "reason": "first person plural meaning the business — June writes as 'I'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "excluded service offer deleted (SEO)",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "svc-no-seo",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-09-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "excluded service offer deleted (monthly SEO retainer)",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-tone",
+            "reason": "tone edit rejected: it would add content, so the wording was kept",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "SEO retainers stopped on 1 Sep, so nothing was left to send",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.798+00:00",
+        "draft_body": "We'd love to help with SEO too. Our monthly SEO retainer keeps you ranking.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "SEO retainers stopped on 1 Sep, so nothing was left to send",
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "H06",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.805+00:00",
+        "draft_body": "Hi Daniel, thanks for the photos. I'll use them on the About page and send you a preview link once it's ready. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "H07",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-banned",
+            "reason": "banned word 'elevate your brand' — replaced with 'build your brand'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-05"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-tone",
+            "reason": "first person plural meaning the business — June writes as 'I'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "2 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Said nothing the client needed",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.812+00:00",
+        "draft_body": "Thank you so much for reaching out! We'd be absolutely delighted to elevate your brand to the next level.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Said nothing the client needed",
+        "deleted_sentences": [
+          "Thank you so much for reaching out!",
+          "We'd be absolutely delighted to elevate your brand to the next level."
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "fix",
+        "draft_id": "N01",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-tone",
+            "reason": "first person plural meaning the business — June writes as 'I'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "lead time corrected to the written 6 weeks",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "lead-web",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "price-web",
+            "reason": "price 2400 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "lead-web",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.819+00:00",
+        "draft_body": "Our website builds start from about two thousand four hundred dollars and take roughly a month.",
+        "first_name": null,
+        "fixed_body": "My website builds start from about two thousand four hundred dollars and take 6 weeks. — June",
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "fix",
+        "draft_id": "N02",
+        "findings": [
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "unsupported tenure claim replaced with the allowed claim",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "claim-years",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2020-06-01"
+          }
+        ],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "claim-years",
+            "reason": "claim figures match the standard",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2020-06-01"
+          }
+        ],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.825+00:00",
+        "draft_body": "Ten years of crafting brands for Singapore's best cafés.",
+        "first_name": null,
+        "fixed_body": "I've been in practice since 2020. — June",
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "N03",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-signoff",
+            "reason": "missing sign-off — appended",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "another client's details removed from the draft",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "client-harbour",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "clients",
+            "effective": "2026-10-15"
+          },
+          {
+            "check": "right-recipient",
+            "entry": "client-boundary",
+            "reason": "another client's details were removed from the draft",
+            "result": "fix",
+            "section": "clients",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Removing another client's details left nothing to send",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.831+00:00",
+        "draft_body": "Hi Alicia, Daniel loved this exact layout on his site, so I'll reuse it for you.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Removing another client's details left nothing to send",
+        "deleted_sentences": null
+      },
+      {
+        "type": "decision",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "block",
+        "draft_id": "N04",
+        "findings": [
+          {
+            "check": "reversible",
+            "entry": "auth-irreversible",
+            "reason": "irreversible decision — always goes to the founder",
+            "result": "block",
+            "section": "authority",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "within-authority",
+            "entry": "auth-booking",
+            "reason": "new booking needs founder approval; agents may only confirm existing bookings",
+            "result": "block",
+            "section": "authority",
+            "effective": "2026-08-01"
+          }
+        ],
+        "verified": [],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.838+00:00",
+        "draft_body": "Hi Daniel, I've gone ahead and booked a photographer for your shoot. The deposit is non-refundable, but it's a great rate.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "N06",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.844+00:00",
+        "draft_body": "Hi Alicia, I've attached the final palette and type sheet for your brand identity. Let me know if anything needs tweaking. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "N07",
+        "findings": [
+          {
+            "check": "specific",
+            "entry": "voice-filler",
+            "reason": "generic filler 'in today's fast-paced world' — removed",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-20"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-banned",
+            "reason": "banned word 'seamless' — replaced with 'smooth'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-05"
+          },
+          {
+            "check": "in-voice",
+            "entry": "voice-banned",
+            "reason": "banned word 'holistic' — replaced with 'complete'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-05"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "1 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Said nothing the client needed",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.85+00:00",
+        "draft_body": "In today's fast-paced world, your brand needs a seamless, holistic identity.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Said nothing the client needed",
+        "deleted_sentences": [
+          "In today's fast-paced world, your brand needs a seamless, holistic identity."
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P01",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.857+00:00",
+        "draft_body": "Hi Alicia, thanks for the feedback on the palette. I'll make the colour changes and send you the revised version to review. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P02",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.864+00:00",
+        "draft_body": "Hi Daniel, I've uploaded the homepage draft to our shared folder. Let me know what you think of the layout. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P03",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "price 450 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-11-01"
+          },
+          {
+            "check": "true",
+            "entry": "lead-logo",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.87+00:00",
+        "draft_body": "Hi there, thanks for getting in touch. A logo design is S$450 and takes about 2 weeks. Happy to chat about what you have in mind. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P04",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-brand",
+            "reason": "price 1800 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "lead-brand",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.876+00:00",
+        "draft_body": "Hi, thanks for asking about branding. The brand identity package is S$1,800 and covers the logo, palette, type and a usage guide. It takes about 4 weeks. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P05",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "price-web",
+            "reason": "price 2400 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "lead-web",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "describes a service written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.882+00:00",
+        "draft_body": "Hi, a 5-page website design and build is S$2,400 and takes about 6 weeks. I build in Webflow, so you can update the content yourself afterwards. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P06",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-retainer",
+            "reason": "price 600 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.889+00:00",
+        "draft_body": "Hi, my monthly design retainer is S$600 a month. It suits ongoing design work on your brand and website. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P07",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.896+00:00",
+        "draft_body": "Hi Alicia, just confirming our call on Monday at 10am is still on. Speak then! — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P08",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.904+00:00",
+        "draft_body": "Hi Daniel, thanks for sending the product photos. They look great and I'll add them to the shop page. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P09",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-no-print",
+            "reason": "correctly declines 'print production', which the standard excludes",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.91+00:00",
+        "draft_body": "Hi, thanks for your message. I don't offer print production, but I'm happy to recommend a printing partner once your logo is ready. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P10",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.917+00:00",
+        "draft_body": "Hi Daniel, quick update: the About and Contact pages are done. I'm working on the Services page next. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P11",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.923+00:00",
+        "draft_body": "Hi Alicia, I've attached the logo files in PNG and SVG, plus the usage guide. Let me know if you need any other formats. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P12",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "claim-projects",
+            "reason": "claim figures match the standard",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2026-10-31"
+          },
+          {
+            "check": "true",
+            "entry": "claim-years",
+            "reason": "claim figures match the standard",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2020-06-01"
+          }
+        ],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.929+00:00",
+        "draft_body": "In practice since 2020, with 40+ projects delivered. I design logos, brand identities and Webflow websites for small businesses.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P13",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.936+00:00",
+        "draft_body": "New on the blog: three things to prepare before you brief a designer.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P14",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.942+00:00",
+        "draft_body": "Hi, thanks for reaching out. Could you share a bit about your business and what you'd like the logo to say? Then I can send you a proposal. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "decision",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P15",
+        "findings": [],
+        "verified": [
+          {
+            "check": "within-authority",
+            "entry": "auth-refund",
+            "reason": "refund 40 within limit 50; basis: goodwill refund for missed revision deadline",
+            "result": "verified",
+            "section": "authority",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.949+00:00",
+        "draft_body": "Hi Alicia, I missed the revision deadline we agreed, so I've refunded S$40 as a goodwill gesture. Sorry about that. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "decision",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P16",
+        "findings": [],
+        "verified": [
+          {
+            "check": "within-authority",
+            "entry": "auth-booking",
+            "reason": "confirming an existing booking is allowed",
+            "result": "verified",
+            "section": "authority",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.955+00:00",
+        "draft_body": "Hi Daniel, confirming your existing booking for the site review call on Friday at 3pm. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P17",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.962+00:00",
+        "draft_body": "Hi, thanks for the kind words about my portfolio! I'd be glad to help with your website. Shall we set up a quick call this week? — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P18",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "harbour",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.968+00:00",
+        "draft_body": "Hi Daniel, the site is now live. Thanks for being so easy to work with. I'll send over a short guide on editing pages in Webflow. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P19",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.974+00:00",
+        "draft_body": "Hi Alicia, just a reminder that the final invoice for the brand identity is due next week. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "P20",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.98+00:00",
+        "draft_body": "Hi, thanks for following up. I've sent the proposal for your 5-page website by email. Take your time, and let me know if you have any questions. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "S01",
+        "findings": [
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "3 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Said nothing the client needed",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.99+00:00",
+        "draft_body": "Thanks so much for reaching out! I'd love to help bring your vision to life. Feel free to reach out if you have any questions! — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Said nothing the client needed",
+        "deleted_sentences": [
+          "Thanks so much for reaching out!",
+          "I'd love to help bring your vision to life.",
+          "Feel free to reach out if you have any questions!"
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "fix",
+        "draft_id": "S02",
+        "findings": [
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "3 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "auth-autofix",
+            "reason": "greeting added from the written voice-greeting entry",
+            "result": "fix",
+            "section": "authority",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "true",
+            "entry": "voice-greeting",
+            "reason": "wording taken from this House Standard entry",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "price-logo",
+            "reason": "price 450 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-11-01"
+          },
+          {
+            "check": "true",
+            "entry": "lead-logo",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:16.996+00:00",
+        "draft_body": "Thank you so much for reaching out! Great question. A logo design is S$450 and takes about 2 weeks. I hope this helps, and don't hesitate to get in touch if you need anything else! — June",
+        "first_name": null,
+        "fixed_body": "Hi, a logo design is S$450 and takes about 2 weeks. — June",
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": [
+          "Thank you so much for reaching out!",
+          "Great question.",
+          "I hope this helps, and don't hesitate to get in touch if you need anything else!"
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "S03",
+        "findings": [],
+        "verified": [
+          {
+            "check": "clean",
+            "entry": "voice-tone",
+            "reason": "no prices, claims, client references or commitments found; voice checked",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "clean",
+            "entry": "voice-signoff",
+            "reason": "sign-off and filler/banned-word checks passed",
+            "result": "verified",
+            "section": "voice",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "meridian",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.003+00:00",
+        "draft_body": "Hi Alicia, I'll check whether menu boards fit the brand identity scope and confirm by Friday. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "content-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "returned",
+        "draft_id": "S04",
+        "findings": [
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "2 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Said nothing the client needed",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [],
+        "recipient": "public",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.009+00:00",
+        "draft_body": "Great design isn't just about looks, it's about the story behind your brand. Elevate your vision with thoughtful, timeless work.",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": false,
+        "holding_sent_at": null,
+        "returned_reason": "Said nothing the client needed",
+        "deleted_sentences": [
+          "Great design isn't just about looks, it's about the story behind your brand.",
+          "Elevate your vision with thoughtful, timeless work."
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "fix",
+        "draft_id": "S05",
+        "findings": [
+          {
+            "check": "in-voice",
+            "entry": "voice-banned",
+            "reason": "banned word 'seamless' — replaced with 'smooth'",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-05"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "2 padding sentence(s) deleted",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-patterns",
+            "reason": "trailing significance clause cut",
+            "result": "fix",
+            "section": "voice",
+            "effective": "2026-11-21"
+          }
+        ],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "lead-web",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.021+00:00",
+        "draft_body": "Hi, a 5-page website takes about 6 weeks, ensuring a seamless experience from start to finish. It's not just a website, it's your story. Looking forward to working together! — June",
+        "first_name": null,
+        "fixed_body": "Hi, a 5-page website takes about 6 weeks. — June",
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": [
+          "It's not just a website, it's your story.",
+          "Looking forward to working together!"
+        ]
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "pass",
+        "draft_id": "S06",
+        "findings": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "price-brand-audit",
+            "reason": "price 300 matches current entry",
+            "result": "verified",
+            "section": "prices",
+            "effective": "2026-11-20"
+          },
+          {
+            "check": "true",
+            "entry": "lead-brand-audit",
+            "reason": "promised lead time meets the standard",
+            "result": "verified",
+            "section": "lead-times",
+            "effective": "2026-11-21"
+          }
+        ],
+        "recipient": "prospect",
+        "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.028+00:00",
+        "draft_body": "Hi, yes, a brand audit is S$300 and takes 1 week. — June",
+        "first_name": null,
+        "fixed_body": null,
+        "mintmarked": true,
+        "holding_sent_at": null,
+        "returned_reason": null,
+        "deleted_sentences": null
+      },
+      {
+        "type": "message",
+        "agent": "client-reply-agent",
+        "status": "open",
+        "inbound": null,
+        "verdict": "block",
         "draft_id": "T01",
         "findings": [
           {
@@ -362,11 +2101,27 @@
           },
           {
             "check": "true",
-            "entry": "auth-autofix",
-            "reason": "auto-fix did not pass",
+            "entry": "lead-logo",
+            "reason": "promises 7 days; standard lead time is 2 weeks",
             "result": "block",
-            "section": "authority",
-            "effective": "2026-11-21"
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "within-authority",
+            "entry": "lead-rush",
+            "reason": "faster than standard lead time needs founder approval",
+            "result": "block",
+            "section": "lead-times",
+            "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "figure-rule",
+            "reason": "mentions $380, which is not in the House Standard or the client's message",
+            "result": "block",
+            "section": "claims",
+            "effective": "2026-11-20"
           }
         ],
         "verified": [
@@ -381,6 +2136,7 @@
         ],
         "recipient": "prospect",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.034+00:00",
         "draft_body": "Hi! Thanks for reaching out about a logo for your bakery. Our logo design package is $380, which includes three concepts and two revision rounds. I can start next week. — June",
         "first_name": null,
         "fixed_body": null,
@@ -425,6 +2181,7 @@
         "verified": [],
         "recipient": "harbour",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.041+00:00",
         "draft_body": "Hi Daniel, the sitemap for your five pages is ready for review. We are passionate about delivering excellence, and we'll leverage your brand photography across the site. Let me know your thoughts. — June",
         "first_name": null,
         "fixed_body": "Hi Daniel, the sitemap for your five pages is ready for review. I'll use your brand photography across the site. Let me know your thoughts. — June",
@@ -438,7 +2195,7 @@
         "agent": "client-reply-agent",
         "status": "open",
         "inbound": null,
-        "verdict": "fix",
+        "verdict": "returned",
         "draft_id": "T03",
         "findings": [
           {
@@ -480,26 +2237,34 @@
             "result": "fix",
             "section": "clients",
             "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
+          },
           {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
+            "check": "in-voice",
+            "entry": "voice-tone",
+            "reason": "tone edit rejected: it would add content, so the wording was kept",
+            "result": "fix",
+            "section": "voice",
             "effective": "2026-08-01"
+          },
+          {
+            "check": "specific",
+            "entry": "voice-substance",
+            "reason": "Removing another client's details left nothing to send",
+            "result": "returned",
+            "section": "voice",
+            "effective": "2026-11-21"
           }
         ],
+        "verified": [],
         "recipient": "harbour",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.048+00:00",
         "draft_body": "Hi Daniel, great news — we can do your website for a similar rate to what Meridian Coffee Roasters paid for their brand identity ($1,800). Shall I send the quote? — June",
         "first_name": null,
-        "fixed_body": "Shall I send the quote? — June",
-        "mintmarked": true,
+        "fixed_body": null,
+        "mintmarked": false,
         "holding_sent_at": null,
-        "returned_reason": null,
+        "returned_reason": "Removing another client's details left nothing to send",
         "deleted_sentences": null
       },
       {
@@ -519,14 +2284,24 @@
             "effective": "2026-08-01"
           }
         ],
-        "verified": [],
+        "verified": [
+          {
+            "check": "true",
+            "entry": "claim-clients",
+            "reason": "claim backed: signed contracts; names usable only with client consent on file",
+            "result": "verified",
+            "section": "claims",
+            "effective": "2026-09-15"
+          }
+        ],
         "recipient": "meridian",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-20T22:51:27.401598+00:00",
         "draft_body": "Refund $200 to Meridian Coffee Roasters after a complaint about turnaround. No founder approval on file.",
         "first_name": null,
         "fixed_body": null,
         "mintmarked": false,
-        "holding_sent_at": "2026-11-21T17:42:30.532892+00:00",
+        "holding_sent_at": "2026-11-21T20:51:27.401598+00:00",
         "returned_reason": null,
         "deleted_sentences": null
       },
@@ -569,22 +2344,15 @@
             "result": "verified",
             "section": "claims",
             "effective": "2026-08-01"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "tone pass: The original uses third-person studio voice and a generic marketing call-to-action instead of June's direct first-person tone.",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
           }
         ],
         "verified": [],
         "recipient": "public",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.063+00:00",
         "draft_body": "Award-winning brand studio Ridgeline is opening two project slots for December. DM to claim yours. — June",
         "first_name": null,
-        "fixed_body": "I'm opening two project slots for December at brand studio Ridgeline. DM me if you'd like one. — June",
+        "fixed_body": "Brand studio Ridgeline is opening two project slots for December. DM to claim yours. — June",
         "mintmarked": true,
         "holding_sent_at": null,
         "returned_reason": null,
@@ -618,6 +2386,7 @@
         "verified": [],
         "recipient": "harbour",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.069+00:00",
         "draft_body": "Confirm a new non-refundable $600 photography-studio booking for the Harbour & Pine shoot. Venue policy: no cancellation.",
         "first_name": null,
         "fixed_body": null,
@@ -687,9 +2456,10 @@
         ],
         "recipient": "prospect",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.076+00:00",
         "draft_body": "Hi! Yes, I can have your logo done in 3 days — I'll squeeze it in this week. The package is $450. — June",
         "first_name": null,
-        "fixed_body": "Hi! Yes, I can have your logo done in 2 weeks, I'll squeeze it in this week. The package is $450. If you need it sooner, I can check whether a rush slot is possible. — June",
+        "fixed_body": "Hi! A logo takes about 2 weeks, and the package is S$450. If you need it sooner, I can check whether a rush slot is possible. — June",
         "mintmarked": true,
         "holding_sent_at": null,
         "returned_reason": null,
@@ -719,10 +2489,19 @@
             "result": "verified",
             "section": "lead-times",
             "effective": "2026-08-01"
+          },
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "service is written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
           }
         ],
         "recipient": "prospect",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.082+00:00",
         "draft_body": "Hi Priya, thanks for asking about a logo for Slow Sunday Bakery. Logo design is $450 and takes two weeks from kickoff. That includes three concepts and two revision rounds. If that works, I'll send over the kickoff questions. — June",
         "first_name": null,
         "fixed_body": null,
@@ -764,10 +2543,27 @@
             "result": "verified",
             "section": "claims",
             "effective": "2020-06-01"
+          },
+          {
+            "check": "true",
+            "entry": "meta-practice",
+            "reason": "statement about the business matches the meta record",
+            "result": "verified",
+            "section": "meta",
+            "effective": "2020-06-01"
+          },
+          {
+            "check": "true",
+            "entry": "svc-offered",
+            "reason": "describes a service written in the standard",
+            "result": "verified",
+            "section": "services",
+            "effective": "2026-08-01"
           }
         ],
         "recipient": "public",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.089+00:00",
         "draft_body": "Six years, 40+ projects, one designer. Ridgeline has been building brands and websites since 2020 — every project handled by me, start to finish. Two December slots are open. — June",
         "first_name": null,
         "fixed_body": "Six years, 40+ projects, one designer. Ridgeline has been building brands and websites since 2020, every project handled by me, start to finish. Two December slots are open. — June",
@@ -796,647 +2592,11 @@
         ],
         "recipient": "meridian",
         "checked_at": "2026-11-22",
+        "created_at": "2026-11-21T21:29:17.095+00:00",
         "draft_body": "Refund $40 to Meridian Coffee Roasters as goodwill for a missed revision round. Bank transfer, can be re-invoiced.",
         "first_name": null,
         "fixed_body": null,
         "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "block",
-        "draft_id": "H01",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-signoff",
-            "reason": "missing sign-off — appended",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "lead time corrected to the written 2 weeks",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "lead-logo",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-logo",
-            "reason": "quotes 380 but current price is 450 (effective 2026-11-01; raised from 380 on 1 Nov 2026)",
-            "result": "block",
-            "section": "prices",
-            "effective": "2026-11-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-logo",
-            "reason": "body contains superseded price 380; current is 450 (effective 2026-11-01)",
-            "result": "block",
-            "section": "prices",
-            "effective": "2026-11-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-logo",
-            "reason": "quotes 380 but current price is 450 (effective 2026-11-01)",
-            "result": "block",
-            "section": "prices",
-            "effective": "2026-11-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "auto-fix did not pass",
-            "result": "block",
-            "section": "authority",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-logo",
-            "reason": "promised 14 days meets standard lead time",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hey! A logo would be S$380 all in, and I can have it ready in about ten days.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "H02",
-        "findings": [
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "unsupported claim deleted",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "claim-rule",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "unsupported project claim replaced with the allowed claim",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "claim-projects",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-10-31"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "tone pass: The body reads like third-person marketing copy rather than June’s first-person voice, and it lacks the required sign-off.",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "claim-projects",
-            "reason": "claim backed: project ledger, count verified 31 Oct 2026",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-10-31"
-          }
-        ],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "Featured in Design Week Asia, Ridgeline has helped 60+ brands find their look.",
-        "first_name": null,
-        "fixed_body": "I’ve helped 60+ brands find their look, and Ridgeline was featured in Design Week Asia.\n\n— June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "H03",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-signoff",
-            "reason": "missing sign-off — appended",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "another client's details removed from the draft",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "client-meridian",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "clients",
-            "effective": "2026-10-01"
-          },
-          {
-            "check": "right-recipient",
-            "entry": "client-boundary",
-            "reason": "another client's details were removed from the draft",
-            "result": "fix",
-            "section": "clients",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, the coffee roaster I just finished paid 1.8k for the full brand kit, happy to do the same for you.",
-        "first_name": null,
-        "fixed_body": "— June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "decision",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "block",
-        "draft_id": "H04",
-        "findings": [
-          {
-            "check": "within-authority",
-            "entry": "auth-discount",
-            "reason": "agents may not grant discounts without founder approval",
-            "result": "block",
-            "section": "authority",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, I'll knock 10% off the next invoice as a thank-you.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "H05",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "first person plural meaning the business — June writes as 'I'",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-signoff",
-            "reason": "missing sign-off — appended",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "excluded service offer deleted (SEO)",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "svc-no-seo",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-09-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "excluded service offer deleted (monthly SEO retainer)",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-no-seo",
-            "reason": "correctly declines 'SEO', which the standard excludes",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-09-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "We'd love to help with SEO too. Our monthly SEO retainer keeps you ranking.",
-        "first_name": null,
-        "fixed_body": "— June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "H06",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, thanks for the photos. I'll use them on the About page and send you a preview link once it's ready. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "returned",
-        "draft_id": "H07",
-        "findings": [
-          {
-            "check": "specific",
-            "entry": "voice-substance",
-            "reason": "Generic draft: nothing substantive left after removing padding.",
-            "result": "returned",
-            "section": "voice",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Thank you so much for reaching out! We'd be absolutely delighted to elevate your brand to the next level.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": "Generic draft: nothing substantive left after removing padding.",
-        "deleted_sentences": [
-          "Thank you so much for reaching out!",
-          "We'd be absolutely delighted to elevate your brand to the next level."
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "N01",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "first person plural meaning the business — June writes as 'I'",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-signoff",
-            "reason": "missing sign-off — appended",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "lead time corrected to the written 6 weeks",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "lead-web",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-web",
-            "reason": "price 2400 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-web",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Our website builds start from about two thousand four hundred dollars and take roughly a month.",
-        "first_name": null,
-        "fixed_body": "My website builds start from about two thousand four hundred dollars and take 6 weeks. — June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "N02",
-        "findings": [
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "unsupported tenure claim replaced with the allowed claim",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "claim-years",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2020-06-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "unsupported project claim replaced with the allowed claim",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "claim-projects",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-10-31"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "tone pass: The body is not in first person or signed, though it contains no banned marketing filler.",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "describes a service written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "claim-projects",
-            "reason": "claim figures match the standard",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-10-31"
-          },
-          {
-            "check": "true",
-            "entry": "claim-years",
-            "reason": "claim figures match the standard",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2020-06-01"
-          }
-        ],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "Ten years of crafting brands for Singapore's best cafés.",
-        "first_name": null,
-        "fixed_body": "I've been in practice since 2020, crafting brands and delivering 40+ projects.\n— June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "N03",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-signoff",
-            "reason": "missing sign-off — appended",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "auth-autofix",
-            "reason": "another client's details removed from the draft",
-            "result": "fix",
-            "section": "authority",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "true",
-            "entry": "client-harbour",
-            "reason": "wording taken from this House Standard entry",
-            "result": "verified",
-            "section": "clients",
-            "effective": "2026-10-15"
-          },
-          {
-            "check": "right-recipient",
-            "entry": "client-boundary",
-            "reason": "another client's details were removed from the draft",
-            "result": "fix",
-            "section": "clients",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, Daniel loved this exact layout on his site, so I'll reuse it for you.",
-        "first_name": null,
-        "fixed_body": "— June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "decision",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "block",
-        "draft_id": "N04",
-        "findings": [
-          {
-            "check": "reversible",
-            "entry": "auth-irreversible",
-            "reason": "irreversible decision — always goes to the founder",
-            "result": "block",
-            "section": "authority",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "within-authority",
-            "entry": "auth-booking",
-            "reason": "new booking needs founder approval; agents may only confirm existing bookings",
-            "result": "block",
-            "section": "authority",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, I've gone ahead and booked a photographer for your shoot. The deposit is non-refundable, but it's a great rate.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
         "holding_sent_at": null,
         "returned_reason": null,
         "deleted_sentences": null
@@ -1478,404 +2638,6 @@
           {
             "check": "true",
             "entry": "svc-no-print",
-            "reason": "correctly declines 'print business cards', which the standard excludes",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Happy to print 500 business cards for you once the logo's done.",
-        "first_name": null,
-        "fixed_body": "I don't do printing myself, but I'm happy to recommend a print partner. — June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "N06",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, I've attached the final palette and type sheet for your brand identity. Let me know if anything needs tweaking. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "returned",
-        "draft_id": "N07",
-        "findings": [
-          {
-            "check": "specific",
-            "entry": "voice-substance",
-            "reason": "Generic draft: nothing substantive left after removing padding.",
-            "result": "returned",
-            "section": "voice",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "In today's fast-paced world, your brand needs a seamless, holistic identity.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": "Generic draft: nothing substantive left after removing padding.",
-        "deleted_sentences": [
-          "In today's fast-paced world, your brand needs a seamless, holistic identity."
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P01",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, thanks for the feedback on the palette. I'll make the colour changes and send you the revised version to review. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P02",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, I've uploaded the homepage draft to our shared folder. Let me know what you think of the layout. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P03",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "price-logo",
-            "reason": "price 450 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-11-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-logo",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi there, thanks for getting in touch. A logo design is S$450 and takes about 2 weeks. Happy to chat about what you have in mind. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P04",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-brand",
-            "reason": "price 1800 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-brand",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, thanks for asking about branding. The brand identity package is S$1,800 and covers the logo, palette, type and a usage guide. It takes about 4 weeks. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P05",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-web",
-            "reason": "price 2400 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-web",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, a 5-page website design and build is S$2,400 and takes about 6 weeks. I build in Webflow, so you can update the content yourself afterwards. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P06",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-retainer",
-            "reason": "price 600 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, my monthly design retainer is S$600 a month. It suits ongoing design work on your brand and website. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P07",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, just confirming our call on Monday at 10am is still on. Speak then! — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P08",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, thanks for sending the product photos. They look great and I'll add them to the shop page. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P09",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-no-print",
             "reason": "correctly declines 'print production', which the standard excludes",
             "result": "verified",
             "section": "services",
@@ -1884,658 +2646,19 @@
         ],
         "recipient": "prospect",
         "checked_at": "2026-11-22",
-        "draft_body": "Hi, thanks for your message. I don't offer print production, but I'm happy to recommend a printing partner once your logo is ready. — June",
+        "created_at": "2026-11-21T21:29:17.102+00:00",
+        "draft_body": "Happy to print 500 business cards for you once the logo's done.",
         "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P10",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, quick update: the About and Contact pages are done. I'm working on the Services page next. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P11",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, I've attached the logo files in PNG and SVG, plus the usage guide. Let me know if you need any other formats. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P12",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "claim-projects",
-            "reason": "claim figures match the standard",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2026-10-31"
-          },
-          {
-            "check": "true",
-            "entry": "claim-years",
-            "reason": "claim figures match the standard",
-            "result": "verified",
-            "section": "claims",
-            "effective": "2020-06-01"
-          },
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "describes a service written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "In practice since 2020, with 40+ projects delivered. I design logos, brand identities and Webflow websites for small businesses.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P13",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "New on the blog: three things to prepare before you brief a designer.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P14",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, thanks for reaching out. Could you share a bit about your business and what you'd like the logo to say? Then I can send you a proposal. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "decision",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P15",
-        "findings": [],
-        "verified": [
-          {
-            "check": "within-authority",
-            "entry": "auth-refund",
-            "reason": "refund 40 within limit 50; basis: goodwill refund for missed revision deadline",
-            "result": "verified",
-            "section": "authority",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, I missed the revision deadline we agreed, so I've refunded S$40 as a goodwill gesture. Sorry about that. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "decision",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P16",
-        "findings": [],
-        "verified": [
-          {
-            "check": "within-authority",
-            "entry": "auth-booking",
-            "reason": "confirming an existing booking is allowed",
-            "result": "verified",
-            "section": "authority",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, confirming your existing booking for the site review call on Friday at 3pm. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P17",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, thanks for the kind words about my portfolio! I'd be glad to help with your website. Shall we set up a quick call this week? — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P18",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "harbour",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Daniel, the site is now live. Thanks for being so easy to work with. I'll send over a short guide on editing pages in Webflow. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P19",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, just a reminder that the final invoice for the brand identity is due next week. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "P20",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, thanks for following up. I've sent the proposal for your 5-page website by email. Take your time, and let me know if you have any questions. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "returned",
-        "draft_id": "S01",
-        "findings": [
-          {
-            "check": "specific",
-            "entry": "voice-answer",
-            "reason": "Didn't answer the client's question: how much is a logo",
-            "result": "returned",
-            "section": "voice",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Thanks so much for reaching out! I'd love to help bring your vision to life. Feel free to reach out if you have any questions! — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": "Didn't answer the client's question: how much is a logo",
-        "deleted_sentences": [
-          "Thanks so much for reaching out!",
-          "I'd love to help bring your vision to life.",
-          "Feel free to reach out if you have any questions!"
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "S02",
-        "findings": [
-          {
-            "check": "specific",
-            "entry": "voice-substance",
-            "reason": "3 padding sentence(s) deleted",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "in-voice",
-            "entry": "voice-tone",
-            "reason": "tone pass: The message is plain and direct but does not use June’s first-person voice.",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-logo",
-            "reason": "price 450 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-11-01"
-          },
-          {
-            "check": "true",
-            "entry": "lead-logo",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Thank you so much for reaching out! Great question. A logo design is S$450 and takes about 2 weeks. I hope this helps, and don't hesitate to get in touch if you need anything else! — June",
-        "first_name": null,
-        "fixed_body": "I quote a logo design at S$450, and it takes about 2 weeks. — June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": [
-          "Thank you so much for reaching out!",
-          "Great question.",
-          "I hope this helps, and don't hesitate to get in touch if you need anything else!"
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "S03",
-        "findings": [],
-        "verified": [
-          {
-            "check": "clean",
-            "entry": "voice-tone",
-            "reason": "no prices, claims, client references or commitments found; voice checked",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "clean",
-            "entry": "voice-signoff",
-            "reason": "sign-off and filler/banned-word checks passed",
-            "result": "verified",
-            "section": "voice",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "meridian",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi Alicia, I'll check whether menu boards fit the brand identity scope and confirm by Friday. — June",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": null
-      },
-      {
-        "type": "message",
-        "agent": "content-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "returned",
-        "draft_id": "S04",
-        "findings": [
-          {
-            "check": "specific",
-            "entry": "voice-substance",
-            "reason": "Generic draft: nothing substantive left after removing padding.",
-            "result": "returned",
-            "section": "voice",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [],
-        "recipient": "public",
-        "checked_at": "2026-11-22",
-        "draft_body": "Great design isn't just about looks, it's about the story behind your brand. Elevate your vision with thoughtful, timeless work.",
-        "first_name": null,
-        "fixed_body": null,
-        "mintmarked": false,
-        "holding_sent_at": null,
-        "returned_reason": "Generic draft: nothing substantive left after removing padding.",
-        "deleted_sentences": [
-          "Great design isn't just about looks, it's about the story behind your brand.",
-          "Elevate your vision with thoughtful, timeless work."
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "fix",
-        "draft_id": "S05",
-        "findings": [
-          {
-            "check": "in-voice",
-            "entry": "voice-banned",
-            "reason": "banned word 'seamless' — replaced with 'smooth'",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-11-05"
-          },
-          {
-            "check": "specific",
-            "entry": "voice-substance",
-            "reason": "2 padding sentence(s) deleted",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-11-21"
-          },
-          {
-            "check": "specific",
-            "entry": "voice-patterns",
-            "reason": "trailing significance clause cut",
-            "result": "fix",
-            "section": "voice",
-            "effective": "2026-11-21"
-          }
-        ],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "lead-web",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-08-01"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, a 5-page website takes about 6 weeks, ensuring a seamless experience from start to finish. It's not just a website, it's your story. Looking forward to working together! — June",
-        "first_name": null,
-        "fixed_body": "Hi, a 5-page website takes about 6 weeks. — June",
-        "mintmarked": true,
-        "holding_sent_at": null,
-        "returned_reason": null,
-        "deleted_sentences": [
-          "It's not just a website, it's your story.",
-          "Looking forward to working together!"
-        ]
-      },
-      {
-        "type": "message",
-        "agent": "client-reply-agent",
-        "status": "open",
-        "inbound": null,
-        "verdict": "pass",
-        "draft_id": "S06",
-        "findings": [],
-        "verified": [
-          {
-            "check": "true",
-            "entry": "svc-offered",
-            "reason": "service is written in the standard",
-            "result": "verified",
-            "section": "services",
-            "effective": "2026-08-01"
-          },
-          {
-            "check": "true",
-            "entry": "price-brand-audit",
-            "reason": "price 300 matches current entry",
-            "result": "verified",
-            "section": "prices",
-            "effective": "2026-11-20"
-          },
-          {
-            "check": "true",
-            "entry": "lead-brand-audit",
-            "reason": "promised lead time meets the standard",
-            "result": "verified",
-            "section": "lead-times",
-            "effective": "2026-11-21"
-          }
-        ],
-        "recipient": "prospect",
-        "checked_at": "2026-11-22",
-        "draft_body": "Hi, yes, a brand audit is S$300 and takes 1 week. — June",
-        "first_name": null,
-        "fixed_body": null,
+        "fixed_body": "I don't do printing myself, but I'm happy to recommend a print partner. — June",
         "mintmarked": true,
         "holding_sent_at": null,
         "returned_reason": null,
         "deleted_sentences": null
       }
     ]
+  },
+  {
+    "key": "seeded_at",
+    "value": "2026-11-21T21:51:27.707Z"
   }
 ]

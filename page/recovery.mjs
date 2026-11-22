@@ -123,3 +123,24 @@ export function releaseHeld(inc) {
       { event: "Released", detail: "Held quotes H01 and T01 corrected to S$450, re-checked and sent", by: "recovery" },
       { event: "Logged", detail: "Wrong S$380 quote corrected to S$450; cause tracked in the price-logo change request", by: "recovery" }] };
 }
+
+// A founder report from the receipt opens a second incident: Detect done ("Reported
+// by you"), the other steps waiting. Reset removes it.
+export function reportedIncident(text, draftId, who) {
+  const when = new Date().toLocaleString("en-SG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const detail = "Reported by you" + (who ? " about " + who : "") + (text ? ": " + text : "");
+  return {
+    id: 2, kind: "report", title: "You reported a problem", severity: "founder report",
+    status: "open", agent: "client-reply-agent", when,
+    report_text: text || "", draft_id: draftId || null, agent_paused: false,
+    steps: [
+      { name: "Detect", s: "done", note: detail },
+      { name: "Assess", s: "wait", note: "Waiting to assess what you reported" },
+      { name: "Contain", s: "wait", note: "Waiting" },
+      { name: "Correct", s: "wait", note: "Waiting" },
+      { name: "Fix the cause", s: "wait", note: "Waiting" },
+      { name: "Log", s: "todo", note: "Record what happened and what changed" },
+    ],
+    log: [{ event: "Detected", detail, by: "founder" }],
+  };
+}
