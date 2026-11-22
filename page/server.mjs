@@ -265,6 +265,51 @@ async function verdictByDraft(draftId) {
   const rows = await dbRequest(`verdicts?draft_id=eq.${draftId}&select=*&order=id.desc&limit=1`);
   return rows && rows[0] ? rows[0] : null;
 }
+
+// --- Agent context scoping ("What this agent can see") -----------------------
+async function getAgentScope() {
+  const rows = await dbRequest("demo_seed?key=eq.agent_scope&select=*");
+  const v = rows && rows[0] ? rows[0].value : null;
+  return { only_own: !!(v && v.only_own), since: (v && v.since) || null };
+}
+async function setAgentScope(only_own, since) {
+  await dbRequest("demo_seed", { method: "POST", body: { key: "agent_scope", value: { only_own, since } }, prefer: "resolution=merge-duplicates" });
+}
+function buildAgentContext(entries, clientId, onlyOwn) {
+  const ctx = { clients: [], prices: [], services_offered: [], services_excluded: [], claims: [], lead_times: [], founded: null };
+  const own = Object.values(entries).find(e => e.section === "clients" && e.fields.id === clientId);
+  const ownName = own ? own.fields.name : null;
+  for (const [eid, e] of Object.entries(entries)) {
+    const f = e.fields, s = e.section;
+    if (s === "clients" && f.name) {
+      if (onlyOwn && f.id !== clientId) continue;  // other clients' names, contacts, projects, amounts removed
+      ctx.clients.push({ id: f.id, name: f.name, contact: f.contact || null, project: f.project || null,
+        agreed_amount: f.agreed_amount ? "S$" + Number(f.agreed_amount).toLocaleString("en-US") : null });
+    } else if (s === "prices") {
+      ctx.prices.push({ entry: eid, item: f.item, amount: f.amount });
+    } else if (s === "services") {
+      if (f.offers) ctx.services_offered.push(...f.offers.split(",").map(x => x.trim()));
+      if (f.excludes) ctx.services_excluded.push(...f.excludes.split(",").map(x => x.trim()));
+    } else if (s === "claims" && f.claim) {
+      let claim = f.claim;
+      if (onlyOwn && eid === "claim-clients" && ownName) claim = "clients include " + ownName;
+      ctx.claims.push(claim);
+    } else if (s === "lead-times" && f.item) {
+      ctx.lead_times.push({ entry: eid, item: f.item, weeks: f.weeks });
+    } else if (s === "meta" && f.founded) {
+      ctx.founded = f.founded.slice(0, 4);
+    }
+  }
+  return ctx;
+}
+async function appendChangeHistory(reason) {
+  const std = await getStandard(); if (!std) return;
+  const nums = [...std.content.matchAll(/\[chg-(\d+)\]/g)].map(m => Number(m[1]));
+  const id = String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, "0");
+  const today = new Date().toISOString().slice(0, 10);
+  const line = `- [chg-${id}] date=${today} | entry=agent-scope | section=authority | requested_by=founder | approved_by=founder | reason=${reason}`;
+  await writeStandard(std.content.replace(/\s*$/, "") + "\n" + line + "\n");
+}
 const REQUEST_SOURCES = new Set(["founder-add", "founder-edit", "founder-undo", "system-setup", "truth-keeper", "recovery", "client-reply-agent", "content-agent", "away-manager"]);
 
 async function existingFile(path) {
@@ -559,7 +604,7 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    const bundleMatch = url.pathname.match(/^\/api\/queue\/(photoshoot|refund|leak)$/);
+    const bundleMatch = url.pathname.match(/^\/api\/queue\/(photoshoot|refund)$/);
     if (bundleMatch && request.method === "POST") {
       let body; try { body = await readJsonBody(request); } catch { body = null; }
       const act = body && body.action;
@@ -584,21 +629,6 @@ const server = createServer(async (request, response) => {
           } else {
             await setByDraft(["T04"], act === "none" ? "rejected" : "approved");
           }
-        } else if (bundleMatch[1] === "leak") {
-          if (act === "limit") {
-            const std = await getStandard();
-            const entries = std ? parseStandard(std.content).entries : {};
-            const today = new Date().toISOString().slice(0, 10);
-            const review = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
-            const req = { source: "founder-add", section: "authority", target_entry: "new",
-              proposed_line: `- [auth-client-scope] rule=client reply agent may only read the current client's record | effective=${today} | review_by=${review}`,
-              evidence: "Founder limited agent access after repeated client leaks", reason: "Limit client reply agent access" };
-            const decision = decideRequest(req, entries);
-            const row = { ...req, status: decision.status, gatekeeper_reason: decision.gatekeeper_reason, decided_by: decision.decided_by, decided_at: new Date().toISOString() };
-            const inserted = await insertRequest(row);
-            if (decision.status === "approved") await applyAndSave(inserted, decision.decided_by);
-          }
-          await dbRequest("demo_seed", { method: "POST", body: { key: "leak_dismissed", value: true }, prefer: "resolution=merge-duplicates" });
         }
         send(response, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
@@ -665,7 +695,6 @@ const server = createServer(async (request, response) => {
         if (photoshoot.length) needsYou.push({ kind: "bundle", id: "photoshoot", title: "Book the Harbour & Pine photoshoot?", detail: "Photographer and studio, non-refundable, from S$600.", items: photoshoot, stakes: 0 });
         const refund = needs.filter(v => v.draft_id === "T04");
         if (refund.length) needsYou.push({ kind: "refund", id: "refund", title: "Refund Meridian after the turnaround complaint?", items: refund, stakes: 1 });
-        if (leakLeaks.length >= 2 && !leakDismissed) needsYou.push({ kind: "leak_alert", id: "leak_alert", title: `The client reply agent mentioned other clients ${leakLeaks.length} times. Mintmark stopped them. Limit what it can see?`, count: leakLeaks.length, items: leakLeaks, stakes: 2 });
         const bundledIds = new Set([...photoshoot, ...refund].map(v => v.id));
         for (const v of needs) if (!bundledIds.has(v.id)) needsYou.push({ kind: "item", id: "v" + v.id, verdict: v, stakes: v.stakes, due_at: v.due_at });
         needsYou.sort((a, b) => (a.stakes - b.stakes) || (new Date(a.due_at || 0) - new Date(b.due_at || 0)));
@@ -684,7 +713,7 @@ const server = createServer(async (request, response) => {
           passed: verdicts.filter(v => v.lane === "passed").length,
           padding_cut: paddingCut,
         };
-        send(response, 200, JSON.stringify({ verdicts, needs_you: needsYou, handled, counts, incident: inc }), "application/json; charset=utf-8");
+        send(response, 200, JSON.stringify({ verdicts, needs_you: needsYou, handled, counts, incident: inc, leak_ids: leakLeaks.map(v => v.draft_id) }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
       return;
     }
@@ -725,6 +754,37 @@ const server = createServer(async (request, response) => {
         if (!v && body.draft_id) v = await verdictByDraft(body.draft_id);
         await recordLearnedCase(body.source === "report" ? "report" : "edit", v, founderText);
         send(response, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+
+    // --- Agent context scoping ---
+    if (url.pathname === "/api/agent-scope" && request.method === "GET") {
+      try { send(response, 200, JSON.stringify(await getAgentScope()), "application/json; charset=utf-8"); }
+      catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+    if (url.pathname === "/api/agent-scope" && request.method === "POST") {
+      let body; try { body = await readJsonBody(request); } catch { body = null; }
+      const only_own = !!(body && body.only_own);
+      try {
+        const since = only_own ? new Date().toISOString().slice(0, 10) : null;
+        await setAgentScope(only_own, since);
+        await appendChangeHistory(only_own ? "Client reply agent now sees only the client it's writing to" : "Client reply agent now sees all client records");
+        send(response, 200, JSON.stringify({ only_own, since }), "application/json; charset=utf-8");
+      } catch (error) { sendDatabaseError(response, error); }
+      return;
+    }
+    if (url.pathname === "/api/agent-context" && request.method === "GET") {
+      try {
+        const agent = url.searchParams.get("agent") || "client-reply-agent";
+        const client = url.searchParams.get("client") || "";
+        const std = await getStandard();
+        const entries = std ? parseStandard(std.content).entries : {};
+        const scope = await getAgentScope();
+        const onlyOwn = agent === "client-reply-agent" && scope.only_own;
+        const ctx = buildAgentContext(entries, client, onlyOwn);
+        send(response, 200, JSON.stringify({ ...ctx, agent, client, only_own: onlyOwn, since: scope.since }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }
       return;
     }
@@ -832,6 +892,7 @@ const server = createServer(async (request, response) => {
         await dbRequest("demo_seed?key=eq.leak_dismissed", { method: "DELETE" });
         await dbRequest("recovery_incidents?id=gt.1", { method: "DELETE" });
         await dbRequest("learned_cases?id=gt.0", { method: "DELETE" });
+        await setAgentScope(false, null);
         await stageRecovery();
         send(response, 200, JSON.stringify({ reset: true }), "application/json; charset=utf-8");
       } catch (error) { sendDatabaseError(response, error); }

@@ -280,6 +280,13 @@
   .stale li span:last-child { color: var(--amber); white-space: nowrap; }
   .learned { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
   .learned b { color: var(--green); }
+  .scope-row { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+  .scope-text b { font-size: 14px; }
+  .scope-text .hint { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .switch { flex: none; display: inline-flex; align-items: center; gap: 8px; background: #e3dfd3; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px 4px 4px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .switch .knob { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line); transition: transform .15s ease; }
+  .switch.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .switch.on .knob { transform: translateX(0); background: #fff; }
 
   /* Modal and toast */
   .backdrop { position: fixed; inset: 0; background: rgba(31,42,32,.35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
@@ -348,6 +355,12 @@
   .queue-wrap .empty { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 
   .recent-card { display: flex; flex-direction: column; }
+  .desk-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 6px; }
+  .desk-sub:first-child { margin-top: 0; }
+  .desk-line { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); }
+  .desk-title { font-size: 13px; font-weight: 600; }
+  .recent-card .receipt-chips { margin: 4px 0 8px; }
+  .recent-card .link-btn { margin-top: 2px; }
   .recent {
     width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none;
     padding: 12px 0; color: var(--ink); display: flex; flex-direction: column; gap: 4px;
@@ -429,6 +442,7 @@
   .view-modal .meta { font-size: 13px; color: var(--muted); margin-top: 2px; padding-right: 40px; }
   .bubble-text { margin: 16px 0 4px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; max-height: 48vh; overflow: auto; }
   .view-why { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin-top: 12px; }
+  .view-status { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: #f5f2ea; border-radius: 8px; padding: 6px 10px; }
   .view-why .fail { flex: none; }
   .x-btn { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
   .x-btn:hover { color: var(--ink); }
@@ -540,6 +554,7 @@
   .goodwill input { margin-top: 3px; }
   .held-list { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
   .receipt-top { font-size: 14px; color: var(--ink); background: var(--green-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.5; }
+  .pattern-note { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink); background: #fdf3e7; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
   .receipt-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .receipt-chips .chip { font-size: 12.5px; font-weight: 600; background: #efece3; border-radius: 99px; padding: 4px 12px; }
   .hrow.receipt { cursor: pointer; }
@@ -556,6 +571,7 @@
   #vDiff { margin-top: 12px; }
   #vDiff .before, #vDiff .after { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .refund-other { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .refund-other[hidden] { display: none; }
   .refund-field { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
   .refund-field input { width: 120px; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
   .refund-other .hint { font-size: 11.5px; color: var(--muted); }
@@ -752,9 +768,8 @@
         </section>
 
         <section class="card recent-card">
-          <div class="card-head"><h2>Recently caught</h2><span class="hint" id="recentHint"></span></div>
+          <div class="card-head"><h2>Today at the desk</h2><span class="hint" id="recentHint"></span></div>
           <div id="recent"></div>
-          <button class="link-btn" id="recentAll">View all in the review queue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </section>
       </div>
     </div>
@@ -851,6 +866,10 @@
           <ul class="bullets limits" id="agRules"></ul>
           <div id="agAction"></div>
         </section>
+        <section class="card" id="agScopeCard" hidden>
+          <div class="card-head"><h2>What this agent can see</h2><span class="hint">Client records</span></div>
+          <div id="agScope"></div>
+        </section>
         <section class="card recent-card" style="grid-column: 1 / -1">
           <div class="card-head"><h2>Blocked from this agent</h2><span class="hint">Click one to open it in the review queue</span></div>
           <div id="agBlocked"></div>
@@ -908,7 +927,7 @@
     </div>
   </div>
 </div>
-<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-inbound" id="vInbound" hidden></div><div class="bubble-text" id="vText"></div><div class="diff" id="vDiff" hidden></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="actions" id="vActions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
+<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-inbound" id="vInbound" hidden></div><div class="bubble-text" id="vText"></div><div class="diff" id="vDiff" hidden></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="view-status" id="vStatus" hidden></div><div class="actions" id="vActions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
 <div class="backdrop" id="reportBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><button class="x-btn" id="reportClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker">Report a problem</div><h3 id="reportTitle">What went wrong?</h3><div class="meta" id="reportMeta"></div><textarea id="reportText" class="report-text" rows="4" placeholder="Tell Mintmark what was wrong with this reply. It opens a recovery incident for you."></textarea><div class="actions"><button class="btn" id="reportCancel">Cancel</button><button class="btn primary" id="reportSend">Send report</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"></div>
@@ -1217,31 +1236,41 @@ function fitRecent() {
   const limit = box.getBoundingClientRect().bottom;
   items.forEach(el => { if (el.getBoundingClientRect().bottom > limit + 1) el.style.display = "none"; });
 }
-if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(window.__chartRaf); window.__chartRaf = requestAnimationFrame(() => { renderChart(); fitRecent(); }); }).observe($("chartWrap"));
+if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(window.__chartRaf); window.__chartRaf = requestAnimationFrame(() => { renderChart(); }); }).observe($("chartWrap"));
 
-// ---------- Recently blocked (overview preview) ----------
+// ---------- Today at the desk (overview preview) ----------
 function renderRecent() {
-  let items;
+  const box = $("recent");
   if (LIVE.active && LIVE.queue) {
-    const vs = LIVE.queue.verdicts;
-    const needs = vs.filter(v => v.lane === "needs");
-    const handled = vs.filter(v => v.lane === "fixed" || v.lane === "returned")
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    items = [...needs, ...handled].slice(0, 6).map(v => { const it = itemOf(v); return { id: v.id, check: it.check, title: it.title, reason: it.reason, age: it.age }; });
-    $("recentHint").textContent = LIVE.queue.counts.needs + " need you";
+    const Q = LIVE.queue, needs = Q.needs_you, h = Q.handled;
+    $("recentHint").textContent = "";
+    const needsHtml = `<div class="desk-sub">Needs you (${needs.length})</div>` +
+      (needs.length ? needs.map(n => `<div class="desk-line"><span class="desk-title">${esc(n.title)}</span><button class="btn tiny" data-decide="${n.id}">Decide</button></div>`).join("")
+        : `<div class="empty">Nothing needs you. Mintmark handled the rest.</div>`);
+    const doneHtml = `<div class="desk-sub">Done by Mintmark today</div>
+      <div class="receipt-chips"><span class="chip">Sent ${h.fixed.length}</span><span class="chip">Sent back ${h.returned.length}</span><span class="chip">Waiting on recovery ${h.held.length}</span></div>
+      <button class="link-btn" data-receipt>See the receipt<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+    box.innerHTML = needsHtml + doneHtml;
   } else {
-    items = state.queue.slice(0, 6);
-    $("recentHint").textContent = state.queue.length ? `${state.queue.length} waiting` : "";
+    $("recentHint").textContent = "";
+    box.innerHTML = `<div class="desk-sub">Needs you (${state.queue.length})</div>` +
+      (state.queue.length ? state.queue.slice(0, 4).map(it => `<div class="desk-line"><span class="desk-title">${esc(it.title)}</span><button class="btn tiny" data-decide="v${it.id}">Decide</button></div>`).join("")
+        : `<div class="empty">Nothing waiting.</div>`);
   }
-  $("recentAll").style.display = items.length ? "" : "none";
-  $("recent").innerHTML = items.length ? items.map(it => `
-    <button class="recent" data-id="${it.id}">
-      <div class="top"><span class="fail">${esc(checkLabel(it.check))}</span><span class="age">${esc(it.age)}</span></div>
-      <div class="rt">${esc(it.title)}</div>
-      <div class="rr">${esc(it.reason)}</div>
-    </button>`).join("")
-    : `<div class="empty">Nothing caught. Every item went out mintmarked.</div>`;
-  fitRecent();
+}
+function decideNeeds(id) {
+  queueTab = "needs"; leakFilter = false;
+  if (currentPage !== "queue") go("queue");
+  renderQueue();
+  setTimeout(() => {
+    const el = document.getElementById("ncard-" + id);
+    if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  }, 80);
+}
+function seeReceipt() {
+  queueTab = "handled"; leakFilter = false;
+  if (currentPage !== "queue") go("queue");
+  renderQueue();
 }
 function openInQueue(id) {
   go("queue");
@@ -1253,14 +1282,13 @@ function openInQueue(id) {
   }, 60);
 }
 $("recent").addEventListener("click", e => {
-  const b = e.target.closest(".recent"); if (!b) return;
-  const v = (LIVE.queue ? LIVE.queue.verdicts : []).find(x => x.id === Number(b.dataset.id));
-  if (v) { go("queue"); openView(itemOf(v), null); } else openInQueue(b.dataset.id);
+  const d = e.target.closest("[data-decide]"); if (d) { decideNeeds(d.dataset.decide); return; }
+  if (e.target.closest("[data-receipt]")) { seeReceipt(); return; }
 });
-$("recentAll").addEventListener("click", () => go("queue"));
 
 // ---------- Review queue ----------
 let queueTab = "needs";
+let leakFilter = false;
 const FIRST_NAME = { meridian: "Alicia", harbour: "Daniel", prospect: "Priya", public: "" };
 function timeStr(ts) { return new Date(ts).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" }); }
 function waitLabel(v) {
@@ -1361,12 +1389,12 @@ function heldRow(v) { return receiptLine(v, "held"); }
 function needsCard(c) {
   if (c.kind === "bundle") {
     const orig = c.items.map(v => `<div class="noriginal"><b>${esc(bookingLabel(v))}:</b> ${esc(noDash(v.draft_body || ""))}</div>`).join("");
-    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="ndetail">${esc(c.detail)}</div>${orig}<div class="actions"><button class="btn primary" data-bundle="photoshoot" data-bact="approve">Approve both</button><button class="btn danger" data-bundle="photoshoot" data-bact="reject">Reject both</button></div></div>`;
+    return `<div class="ncard" id="ncard-${c.id}"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="ndetail">${esc(c.detail)}</div>${orig}<div class="actions"><button class="btn primary" data-bundle="photoshoot" data-bact="approve">Approve both</button><button class="btn danger" data-bundle="photoshoot" data-bact="reject">Reject both</button></div></div>`;
   }
   if (c.kind === "refund") {
     const v = c.items[0];
     const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
-    return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span><span class="nwait">${esc(waitLabel(v))}${v.due_at ? ` · <span class="due">reply due ${esc(dueLabel(v))}</span>` : ""}</span></div><div class="noriginal">${esc(noDash(v.draft_body || ""))}</div>${holding}<div class="actions"><button class="btn primary" data-bundle="refund" data-bact="full">Refund S$200</button><button class="btn" data-bundle="refund" data-bact="limit">Refund S$50 (agent limit)</button><button class="btn" data-refund-other>Other amount</button><button class="btn danger" data-bundle="refund" data-bact="none">Don't refund</button></div><div class="refund-other" id="refundOther" hidden><label class="refund-field">S$ <input type="number" id="refundAmt" min="1" max="1800" step="1" placeholder="1 to 1,800"></label><button class="btn primary" data-refund-confirm disabled>Enter an amount</button><span class="hint">Up to S$1,800, Meridian's project value</span></div></div>`;
+    return `<div class="ncard" id="ncard-${c.id}"><div class="nhead"><span class="ntitle">${esc(c.title)}</span><span class="nwait">${esc(waitLabel(v))}${v.due_at ? ` · <span class="due">reply due ${esc(dueLabel(v))}</span>` : ""}</span></div><div class="noriginal">${esc(noDash(v.draft_body || ""))}</div>${holding}<div class="actions"><button class="btn primary" data-bundle="refund" data-bact="full">Refund S$200</button><button class="btn" data-refund-other>Other amount</button><button class="btn danger" data-bundle="refund" data-bact="none">Don't refund</button></div><div class="refund-other" id="refundOther" hidden><label class="refund-field">S$ <input type="number" id="refundAmt" min="1" max="1800" step="1" placeholder="1 to 1,800"></label><button class="btn primary" data-refund-confirm disabled>Enter an amount</button><button class="btn" data-refund-cancel>Cancel</button><span class="hint">Up to S$1,800, Meridian's project value</span></div></div>`;
   }
   if (c.kind === "leak_alert") {
     return `<div class="ncard"><div class="nhead"><span class="ntitle">${esc(c.title)}</span></div><div class="actions"><button class="btn primary" data-bundle="leak" data-bact="limit">Limit its access</button><button class="btn" data-bundle="leak" data-bact="dismiss">Dismiss</button></div></div>`;
@@ -1374,7 +1402,7 @@ function needsCard(c) {
   const v = c.verdict, it = itemOf(v);
   const due = dueLabel(v);
   const holding = v.holding_sent_at ? `<div class="holding">Holding reply sent ${timeStr(v.holding_sent_at)}</div>` : "";
-  return `<div class="ncard qrow" data-row="${v.id}"><div class="nhead"><span class="ntitle">${esc(it.title)}</span><span class="nwait">${esc(waitLabel(v))}${due ? ` · <span class="due">reply due ${esc(due)}</span>` : ""}</span></div><div class="ndetail"><span class="fail">${esc(checkLabel(it.check))}</span> ${esc(it.reason)}</div>${holding}<div class="actions"><button class="btn" data-act="approve" data-id="${v.id}">Approve</button><button class="btn primary" data-act="edit" data-id="${v.id}">Edit</button><button class="btn danger" data-act="reject" data-id="${v.id}">Reject</button></div></div>`;
+  return `<div class="ncard qrow" id="ncard-${c.id}" data-row="${v.id}"><div class="nhead"><span class="ntitle">${esc(it.title)}</span><span class="nwait">${esc(waitLabel(v))}${due ? ` · <span class="due">reply due ${esc(due)}</span>` : ""}</span></div><div class="ndetail"><span class="fail">${esc(checkLabel(it.check))}</span> ${esc(it.reason)}</div>${holding}<div class="actions"><button class="btn" data-act="approve" data-id="${v.id}">Approve</button><button class="btn primary" data-act="edit" data-id="${v.id}">Edit</button><button class="btn danger" data-act="reject" data-id="${v.id}">Reject</button></div></div>`;
 }
 function renderQueue() {
   const Q = LIVE.queue;
@@ -1396,9 +1424,19 @@ function renderQueue() {
     $("queueCount").textContent = Q.counts.handled + " handled";
     $("queueHint").textContent = "";
     const h = Q.handled;
+    const leaks = Q.leak_ids || [];
     const top = `<div class="receipt-top">Nothing here needs you. This is what Mintmark did for you today, so you can check its work.</div>`;
+    let pattern = "";
+    if (leaks.length) {
+      const sc = (LIVE.active && LIVE.agentScope) ? LIVE.agentScope : { only_own: false, since: null };
+      const sinceTxt = sc.only_own && sc.since ? ` Since ${new Date(sc.since + "T12:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" })}, this agent only sees the client it's writing to.` : "";
+      pattern = leakFilter
+        ? `<div class="pattern-note">Showing the ${leaks.length} replies where Mintmark stopped another client's details. <button class="btn tiny" data-leak-all>Show all</button></div>`
+        : `<div class="pattern-note"><span>Pattern spotted: the client reply agent mentioned other clients ${leaks.length} times. Mintmark stopped all ${leaks.length}.${sinceTxt}</span> <button class="btn tiny" data-leak-view>View them</button> <button class="btn tiny" data-go-agent-scope>Review what this agent can see</button></div>`;
+    }
+    const filt = arr => leakFilter ? arr.filter(v => leaks.includes(v.draft_id)) : arr;
     const chips = `<div class="receipt-chips"><span class="chip">Sent ${h.fixed.length}</span><span class="chip">Sent back ${h.returned.length}</span><span class="chip">Waiting on recovery ${h.held.length}</span></div>`;
-    const html = top + chips + hgroup("Sent", h.fixed, fixedRow) + hgroup("Sent back to the agent", h.returned, returnedRow) + hgroup("Waiting on recovery", h.held, heldRow);
+    const html = top + pattern + chips + hgroup("Sent", filt(h.fixed), fixedRow) + hgroup("Sent back to the agent", filt(h.returned), returnedRow) + hgroup("Waiting on recovery", filt(h.held), heldRow);
     $("queueList").innerHTML = html || '<div class="empty">Nothing handled yet.</div>';
   }
 }
@@ -1432,8 +1470,17 @@ $("queueList").addEventListener("click", async e => {
       b.textContent = rest.hidden ? "Show all " + n : "Show fewer";
       return;
     }
+    if (b.hasAttribute("data-leak-view")) { leakFilter = true; renderQueue(); return; }
+    if (b.hasAttribute("data-leak-all")) { leakFilter = false; renderQueue(); return; }
+    if (b.hasAttribute("data-go-agent-scope")) { go("agent-reply"); return; }
     if (b.dataset.report) { openReport(verdictById(b.dataset.report)); return; }
-    if (b.hasAttribute("data-refund-other")) { const ro = $("refundOther"); ro.hidden = !ro.hidden; if (!ro.hidden) $("refundAmt").focus(); return; }
+    if (b.hasAttribute("data-refund-other")) {
+      const ro = $("refundOther"); ro.hidden = false;
+      $("refundAmt").value = "";
+      const cb = document.querySelector("[data-refund-confirm]"); cb.disabled = true; cb.textContent = "Enter an amount";
+      $("refundAmt").focus(); return;
+    }
+    if (b.hasAttribute("data-refund-cancel")) { $("refundOther").hidden = true; return; }
     if (b.hasAttribute("data-refund-confirm")) {
       const amt = Math.round(Number($("refundAmt").value));
       if (!amt || amt < 1 || amt > 1800) { toast("Enter an amount from S$1 to S$1,800."); $("refundAmt").focus(); return; }
@@ -1477,7 +1524,7 @@ function openView(it, row) {
   $("vKind").textContent = it.kind === "decision" ? "Decision" : "Message";
   $("vTitle").textContent = it.kind === "decision" ? "What the agent wanted to do" : "What the agent wanted to send";
   $("vMeta").textContent = `${AG[it.agent][1]} → ${it.to} · ${it.age}`;
-  $("vInbound").hidden = true; $("vDiff").hidden = true; $("vText").hidden = false;
+  $("vInbound").hidden = true; $("vDiff").hidden = true; $("vText").hidden = false; $("vStatus").hidden = true;
   $("vText").textContent = noDash(it.draft);
   $("vCheck").textContent = checkLabel(it.check);
   $("vReason").textContent = noDash(it.reason);
@@ -1493,14 +1540,23 @@ function openReceipt(v) {
   $("vInbound").hidden = !v.inbound;
   $("vInbound").innerHTML = v.inbound ? `<small>Client asked</small><div>${esc(noDash(v.inbound))}</div>` : "";
   $("vText").hidden = true; $("vText").textContent = "";
-  const d = wordDiff(v.draft_body, v.fixed_body || v.draft_body);
-  $("vDiff").hidden = false;
-  $("vDiff").innerHTML = `<div class="before"><small>Before</small><div>${d.beforeHtml}</div></div><div class="after"><small>After</small><div>${d.afterHtml}</div></div>`;
-  $("vCheck").textContent = lane === "fixed" ? "Sent" : lane === "returned" ? "Not sent" : "Held";
-  $("vReason").textContent = lane === "returned" ? (v.returned_reason || "") : whatDid(v);
-  $("vActions").innerHTML = lane === "fixed"
-    ? `<button class="btn" data-vreport="${v.id}">Report a problem</button><button class="btn primary" data-vclose>Close</button>`
-    : `<button class="btn primary" data-vclose>Close</button>`;
+  $("vCheck").textContent = "";
+  if (lane === "returned") {
+    $("vDiff").hidden = true;
+    $("vReason").textContent = v.returned_reason || "";
+  } else {
+    const d = wordDiff(v.draft_body, v.fixed_body || v.draft_body);
+    $("vDiff").hidden = false;
+    $("vDiff").innerHTML = `<div class="before"><small>Before</small><div>${d.beforeHtml}</div></div><div class="after"><small>After</small><div>${d.afterHtml}</div></div>`;
+    $("vReason").textContent = whatDid(v);
+  }
+  const status = lane === "fixed" ? "Sent " + timeStr(v.created_at)
+    : lane === "returned" ? "Not sent · the agent is redrafting"
+    : (v.draft_id === "H04" ? "Goodwill offer: decide in Recovery step 4" : "Not sent yet · goes out when you approve the logo price");
+  $("vStatus").hidden = false; $("vStatus").textContent = status;
+  $("vActions").innerHTML = lane === "fixed" ? `<button class="btn" data-vreport="${v.id}">Report a problem</button>`
+    : lane === "held" ? `<button class="btn primary" data-vgo-recovery>Open recovery</button>`
+    : "";
   showBubble();
 }
 function closeView() { $("viewBackdrop").classList.remove("show"); viewTarget = null; viewVerdict = null; }
@@ -1510,6 +1566,7 @@ $("viewBackdrop").addEventListener("click", async e => {
   if (e.target.id === "viewBackdrop") { closeView(); return; }
   if (e.target.closest("[data-vclose]")) { closeView(); return; }
   const vr = e.target.closest("[data-vreport]"); if (vr) { const v = viewVerdict; closeView(); openReport(v); return; }
+  if (e.target.closest("[data-vgo-recovery]")) { closeView(); go("recovery"); return; }
   const b = e.target.closest("[data-vact]"); if (!b || !viewTarget) return;
   const it = viewTarget;
   closeView();
@@ -2198,6 +2255,26 @@ function renderAgentPage() {
     : key === "reply" && paused ? `<button class="btn primary" id="agRecovery" style="margin-top:8px">Open recovery</button>` : "";
   const aw = $("agAway"); if (aw) aw.addEventListener("click", openAway);
   const ar = $("agRecovery"); if (ar) ar.addEventListener("click", () => go("recovery"));
+  const scopeCard = $("agScopeCard");
+  if (key === "reply") {
+    scopeCard.hidden = false;
+    const sc = (LIVE.active && LIVE.agentScope) ? LIVE.agentScope : { only_own: false, since: null };
+    $("agScope").innerHTML = `
+      <div class="scope-row">
+        <div class="scope-text"><b>Only the client it's writing to</b>
+          <div class="hint">With this on, the agent never receives other clients' names, prices or projects, so it can't mention them.</div>
+        </div>
+        <button class="switch ${sc.only_own ? "on" : ""}" id="agScopeSwitch" role="switch" aria-checked="${sc.only_own}"><span class="knob"></span><span class="sw-label">${sc.only_own ? "On" : "Off"}</span></button>
+      </div>`;
+    $("agScopeSwitch").addEventListener("click", async () => {
+      const next = !sc.only_own;
+      try {
+        await fetch("/api/agent-scope", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ only_own: next }) });
+        await loadLive(); renderAll();
+        toast(next ? "The agent now sees only the client it's writing to." : "The agent now sees all client records.");
+      } catch (e) { toast("Could not reach the server."); }
+    });
+  } else { scopeCard.hidden = true; }
   $("agBlocked").innerHTML = blocked.length ? blocked.map(it => `
     <button class="recent" data-id="${it.id}">
       <div class="top"><span class="fail">${esc(checkLabel(it.check))}</span><span class="age">${esc(it.age)}</span></div>
@@ -2457,10 +2534,11 @@ window.__mintmarkReset = async () => { await resetAllVerdicts(); location.reload
 
 async function loadLive() {
   try {
-    const [vres, cres, sres, rres, qres, repres, lres] = await Promise.all([
+    const [vres, cres, sres, rres, qres, repres, lres, asres] = await Promise.all([
       fetch("/api/verdicts"), fetch("/api/change-requests"), fetch("/api/house-standard"),
       fetch("/api/recovery").catch(() => null), fetch("/api/queue").catch(() => null),
-      fetch("/api/recovery/reports").catch(() => null), fetch("/api/learned-cases").catch(() => null)
+      fetch("/api/recovery/reports").catch(() => null), fetch("/api/learned-cases").catch(() => null),
+      fetch("/api/agent-scope").catch(() => null)
     ]);
     if (!vres.ok || !cres.ok || !sres.ok) throw new Error("bad response");
     const verdicts = await vres.json();
@@ -2479,6 +2557,7 @@ async function loadLive() {
     LIVE.queue = (qres && qres.ok) ? await qres.json() : null;
     LIVE.reports = (repres && repres.ok) ? await repres.json() : [];
     LIVE.learned = (lres && lres.ok) ? await lres.json() : [];
+    LIVE.agentScope = (asres && asres.ok) ? await asres.json() : { only_own: false, since: null };
     state.queue = verdicts.map(toQueueItem);
     hideSampleBadge();
   } catch (e) {

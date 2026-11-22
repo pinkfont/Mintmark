@@ -80,7 +80,7 @@
       "trigger_text": "Hi June, your website says S$450 for a logo. Which is right?",
       "held_released": false,
       "linked_request": {
-        "id": 387,
+        "id": 496,
         "status": "awaiting-founder",
         "target_entry": "price-logo"
       },
@@ -107,6 +107,6 @@
       }
     },
     "id": 1,
-    "updated_at": "2026-11-21 21:53:37.193+00"
+    "updated_at": "2026-11-22 04:10:52.054+00"
   }
 ]
