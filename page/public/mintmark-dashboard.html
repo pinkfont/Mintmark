@@ -443,6 +443,14 @@
   .bubble-text { margin: 16px 0 4px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; max-height: 48vh; overflow: auto; }
   .view-why { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin-top: 12px; }
   .view-status { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: #f5f2ea; border-radius: 8px; padding: 6px 10px; }
+  .view-why-list { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .view-why-list > small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .why-line { font-size: 12px; line-height: 1.5; color: var(--muted); padding: 3px 0; }
+  .why-change { color: var(--ink); }
+  .why-entry { font-weight: 700; font-size: 11px; color: var(--sand-deep); margin: 0 4px; }
+  .why-entry::before { content: "· "; color: var(--muted); font-weight: 400; }
+  .why-word::before { content: ": "; }
+  .why-more { font-size: 11.5px; color: var(--muted); padding-top: 2px; }
   .view-why .fail { flex: none; }
   .x-btn { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
   .x-btn:hover { color: var(--ink); }
@@ -927,7 +935,7 @@
     </div>
   </div>
 </div>
-<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-inbound" id="vInbound" hidden></div><div class="bubble-text" id="vText"></div><div class="diff" id="vDiff" hidden></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="view-status" id="vStatus" hidden></div><div class="actions" id="vActions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
+<div class="backdrop" id="viewBackdrop"><div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vTitle"><button class="x-btn" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker" id="vKind">Message</div><h3 id="vTitle"></h3><div class="meta" id="vMeta"></div><div class="bubble-inbound" id="vInbound" hidden></div><div class="bubble-text" id="vText"></div><div class="diff" id="vDiff" hidden></div><div class="view-why-list" id="vWhy" hidden></div><div class="view-why"><span class="fail" id="vCheck"></span><span id="vReason"></span></div><div class="view-status" id="vStatus" hidden></div><div class="actions" id="vActions"><button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button></div></div></div>
 <div class="backdrop" id="reportBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><button class="x-btn" id="reportClose" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="kicker">Report a problem</div><h3 id="reportTitle">What went wrong?</h3><div class="meta" id="reportMeta"></div><textarea id="reportText" class="report-text" rows="4" placeholder="Tell Mintmark what was wrong with this reply. It opens a recovery incident for you."></textarea><div class="actions"><button class="btn" id="reportCancel">Cancel</button><button class="btn primary" id="reportSend">Send report</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"></div>
@@ -1524,12 +1532,152 @@ function openView(it, row) {
   $("vKind").textContent = it.kind === "decision" ? "Decision" : "Message";
   $("vTitle").textContent = it.kind === "decision" ? "What the agent wanted to do" : "What the agent wanted to send";
   $("vMeta").textContent = `${AG[it.agent][1]} → ${it.to} · ${it.age}`;
-  $("vInbound").hidden = true; $("vDiff").hidden = true; $("vText").hidden = false; $("vStatus").hidden = true;
+  $("vInbound").hidden = true; $("vDiff").hidden = true; $("vText").hidden = false; $("vStatus").hidden = true; $("vWhy").hidden = true;
   $("vText").textContent = noDash(it.draft);
   $("vCheck").textContent = checkLabel(it.check);
   $("vReason").textContent = noDash(it.reason);
   $("vActions").innerHTML = `<button class="btn" data-vact="approve">Approve</button><button class="btn primary" data-vact="edit">Edit</button><button class="btn danger" data-vact="reject">Reject</button>`;
   showBubble();
+}
+// ---------- Why it changed (the House Standard rule behind each change) ----------
+function noDashReason(s) { return String(s == null ? "" : s).replace(/\s*—\s*/g, ", "); }
+function dateShort(iso) {
+  const m = String(iso || "").match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return Number(m[3]) + " " + months[Number(m[2]) - 1];
+}
+function entryById(id) { return LIVE.entries.find(e => e.id === id); }
+function shortWording(id) {
+  const e = entryById(id); if (!e) return "";
+  const f = e.fields, sec = e.section;
+  if (id === "client-boundary") return "never mention another client's details";
+  if (id === "figure-rule") return "every amount must match a written price or client record";
+  if (id === "claim-rule") return "only written claims allowed";
+  if (id === "claim-no-awards") return "no awards on record";
+  if (id === "auth-autofix") return "fix only from written wording";
+  if (id === "auth-refund") return "refunds above S$" + f.agent_limit + " need June";
+  if (id === "auth-discount") return "discounts need June";
+  if (id === "auth-booking") return "new bookings need June";
+  if (id === "auth-irreversible") return "irreversible always goes to June";
+  if (id === "auth-default") return "no written rule, goes to June";
+  if (sec === "prices") return (f.item || "") + " S$" + Number(f.amount).toLocaleString("en-US") + (f.effective ? " since " + dateShort(f.effective) : "");
+  if (sec === "lead-times") {
+    if (id === "lead-rush") return "faster needs June";
+    const w = Number(f.weeks); const item = (f.item || "").replace(/\s*(design|package|design and build)\b/g, "").trim();
+    return item + " takes " + w + " week" + (w !== 1 ? "s" : "");
+  }
+  if (sec === "claims") return f.claim || f.rule || "";
+  if (sec === "services") return f.excludes ? (f.excludes + (f.note ? ", " + f.note : "")) : (f.offers || "");
+  if (sec === "clients") return f.confidentiality || "confidential client record";
+  if (sec === "authority") return f.rule || (f.action ? f.action + (f.agent_limit != null ? " up to S$" + f.agent_limit : "") : "");
+  if (id === "voice-banned") return "banned words";
+  if (id === "voice-filler") return "filler to remove";
+  if (id === "voice-substance") return "every sentence must answer or state a fact";
+  if (id === "voice-answer") return "every question answered or deferred";
+  if (id === "voice-greeting") return f.text || "";
+  if (id === "voice-signoff") return "the sign-off";
+  if (id === "voice-tone") return f.tone || "";
+  if (id === "voice-patterns") return "slop patterns";
+  if (id === "figure-rule") return f.rule || "";
+  return f.rule || f.claim || f.item || f.text || "";
+}
+function voicePatternList() {
+  try { return JSON.parse(ent("voice-patterns").patterns || "{}"); } catch (e) { return {}; }
+}
+function classifyDeleted(txt, pat) {
+  const t = lc(txt);
+  if ((pat.empty_openers || []).some(o => t.startsWith(lc(o)))) return "empty opener";
+  if (/\bnot just\b.*\bit'?s\b/.test(t)) return "\"not just X, it's Y\"";
+  if ((pat.empty_closers || []).some(c => t.includes(lc(c)))) return "empty closer";
+  if ((pat.puffery || []).some(p => t.includes(lc(p)))) return "puffery";
+  return "filler";
+}
+function whyChanged(v) {
+  const lines = [], seen = new Set();
+  const add = (change, entry, wording) => {
+    if (!change || !entry) return;
+    const key = entry + "|" + change;
+    if (seen.has(key)) return; seen.add(key);
+    lines.push({ change, entry, wording: wording || shortWording(entry) });
+  };
+  const fs = (v.findings || []).filter(f => f.result === "fix" || f.result === "block" || (f.result === "returned" && v.verdict === "returned"));
+  let leadRush = false;
+  for (const f of fs) {
+    const r = noDashReason(f.reason), id = f.entry;
+    const e = entryById(id), fld = e ? e.fields : {}, sec = e ? e.section : "";
+    let change = null, entry = id, wording = null, m;
+    if (id === "auth-autofix") {
+      if (m = r.match(/stale price (\d+) corrected to the current (\d+)/)) {
+        const pe = LIVE.entries.find(x => x.section === "prices" && Number(x.fields.amount) === Number(m[2]));
+        entry = pe ? pe.id : "price-logo"; change = "S$" + m[1] + " → S$" + m[2];
+      } else if (m = r.match(/lead time corrected to the written (\d+) weeks?/)) {
+        const le = LIVE.entries.find(x => x.section === "lead-times" && Number(x.fields.weeks) === Number(m[1]));
+        entry = le ? le.id : "lead-logo"; change = "Corrected the turnaround to " + m[1] + " weeks";
+      } else if (/greeting added/.test(r)) { entry = "voice-greeting"; change = "Added a greeting"; }
+      else if (/another client's details removed/.test(r)) { entry = "client-boundary"; change = "Removed another client's details"; }
+      else if (/unsupported tenure claim/.test(r)) { entry = "claim-years"; change = "Corrected an unsupported claim"; }
+      else if (/unsupported project claim/.test(r)) { entry = "claim-projects"; change = "Corrected an unsupported claim"; }
+      else if (/unsupported claim deleted/.test(r)) { entry = "claim-rule"; change = "Removed an unsupported claim"; }
+      else if (/award claim deleted/.test(r)) { entry = "claim-no-awards"; change = "Removed the award claim"; }
+      else if (m = r.match(/excluded service offer deleted \(([^)]+)\)/)) {
+        const se = LIVE.entries.find(x => x.section === "services" && x.fields.excludes && lc(x.fields.excludes).includes(lc(m[1])));
+        entry = se ? se.id : "svc-offered"; change = "Removed the " + m[1] + " offer";
+      } else if (/excluded service replaced/.test(r)) { entry = "svc-no-print"; change = "Replaced the print offer with a referral"; }
+      else change = r;
+    } else if (id === "lead-rush") { leadRush = true; continue; }
+    else if (sec === "prices") {
+      m = r.match(/quotes (\d+) but current price is (\d+)/) || r.match(/superseded price (\d+); current is (\d+)/);
+      change = m ? ("S$" + m[1] + " → S$" + m[2]) : r;
+    } else if (sec === "lead-times") {
+      m = r.match(/promises (\d+) days; standard lead time is (\d+) weeks/);
+      change = m ? (m[1] + " days → about " + m[2] + " weeks") : r;
+    } else if (id === "voice-banned") {
+      m = r.match(/banned word '([^']+)'(?:.*?replaced with '([^']+)')?/);
+      change = m ? ("Replaced '" + m[1] + "'" + (m[2] ? " with '" + m[2] + "'" : "")) : r;
+    } else if (id === "voice-filler") {
+      m = r.match(/generic filler '([^']+)'/); change = m ? ("Cut filler '" + m[1] + "'") : r;
+    } else if (id === "voice-patterns") {
+      if (/empty opener removed/.test(r)) { m = r.match(/empty opener removed: (.+)/); change = m ? ("Cut \"" + m[1].trim() + "\"") : r; wording = "empty opener"; }
+      else if (/negative parallelism/.test(r)) { change = "Cut a \"not just X, it's Y\" line"; wording = "\"not just X, it's Y\""; }
+      else if (/significance clause/.test(r)) { change = "Cut a trailing significance clause"; wording = "significance clause"; }
+      else if (/empty closer/.test(r)) { change = "Cut an empty closer"; wording = "empty closer"; }
+      else if (/puffery/.test(r)) { m = r.match(/puffery '([^']+)'/) || r.match(/puffery sentence removed \(([^)]+)\)/); change = m ? ("Cut puffery \"" + m[1] + "\"") : "Cut puffery"; wording = "puffery"; }
+      else if (/em-dash/.test(r)) { change = "Replaced an em-dash with a comma"; wording = "plain punctuation"; }
+      else if (/stock transition/.test(r)) { m = r.match(/stock transition '([^']+)'/); change = m ? ("Dropped \"" + m[1] + "\"") : r; wording = "stock transition"; }
+      else if (/exclamation/.test(r)) { change = "Calmed extra exclamation marks"; wording = "one exclamation"; }
+      else change = r;
+    } else if (id === "voice-substance") {
+      m = r.match(/(\d+) padding/); change = m ? ("Cut " + m[1] + " filler sentence" + (Number(m[1]) !== 1 ? "s" : "")) : r;
+    } else if (id === "voice-greeting") { change = "Added a greeting"; }
+    else if (id === "voice-signoff") { change = "Added the sign-off"; }
+    else if (id === "voice-tone") { change = /first person plural/.test(r) ? "Rewrote we/our as I/my" : "Tidied the wording"; }
+    else if (id === "figure-rule") { m = r.match(/mentions (.+?) which is not/); change = m ? ("Removed unbacked figure " + m[1]) : r; }
+    else if (id === "claim-rule") { m = r.match(/claim '([^']+)'/); change = m ? ("Removed unsupported claim \"" + m[1] + "\"") : r; }
+    else if (id === "claim-no-awards") { change = "Removed the award claim"; }
+    else if (id === "client-boundary") { change = "Removed another client's details"; }
+    else if (sec === "clients") { change = "Removed another client's details"; entry = "client-boundary"; }
+    else if (sec === "services") { m = r.match(/offers '([^']+)'/); change = m ? ("Removed the " + m[1] + " offer") : r; }
+    else if (sec === "authority") { change = "Needs your decision"; }
+    else change = r;
+    add(change, entry, wording);
+  }
+  if (leadRush) {
+    const ll = lines.find(l => { const e = entryById(l.entry); return e && e.section === "lead-times"; });
+    if (ll && !/faster needs June/.test(ll.wording)) ll.wording += ", faster needs June";
+  }
+  const pat = voicePatternList();
+  for (const txt of (v.deleted_sentences || [])) add("Cut \"" + txt + "\"", "voice-patterns", classifyDeleted(txt, pat));
+  return lines;
+}
+function renderWhy(v) {
+  const box = $("vWhy");
+  const lines = whyChanged(v);
+  if (!lines.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const shown = lines.slice(0, 6), more = lines.length - shown.length;
+  box.hidden = false;
+  box.innerHTML = `<small>Why it changed</small>` + shown.map(l =>
+    `<div class="why-line"><span class="why-change">${esc(l.change)}</span> <span class="why-entry">${esc(l.entry)}</span><span class="why-word">${esc(l.wording)}</span></div>`).join("")
+    + (more > 0 ? `<div class="why-more">+${more} more</div>` : "");
 }
 function openReceipt(v) {
   viewTarget = null; viewMode = "receipt"; viewVerdict = v;
@@ -1557,6 +1705,7 @@ function openReceipt(v) {
   $("vActions").innerHTML = lane === "fixed" ? `<button class="btn" data-vreport="${v.id}">Report a problem</button>`
     : lane === "held" ? `<button class="btn primary" data-vgo-recovery>Open recovery</button>`
     : "";
+  renderWhy(v);
   showBubble();
 }
 function closeView() { $("viewBackdrop").classList.remove("show"); viewTarget = null; viewVerdict = null; }
