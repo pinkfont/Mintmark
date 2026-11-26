@@ -1,0 +1,60 @@
+Thanks, the structure works. Please make version 2 with these changes. Reuse everything that still fits (both Seedance clips, the music bed, the sound effects, the end card, the stat cards) and keep every earlier rule: real recordings only, no em-dashes on screen except "— June", MP4 1920x1080, 30 fps, 180 s maximum, never take or open full-page screenshots, and open ?reset=1 once only after you deliver.
+
+1. VOICE
+- Use the most natural and expressive English voice you have. Warm, confident and engaged, with natural emphasis, like a founder showing a friend something she's proud of. Not flat or robotic. If your text-to-speech supports a speaking style or emotion, use a friendly, engaged one.
+- Speak faster than version 1: about 165 words per minute, with short natural pauses between sections.
+- Captions still match the narration word for word, at most 2 lines.
+
+2. NO ZOOMING OUT, EVER
+In version 1, 0:50 to 1:33 shows the whole dashboard page shrunk inside a grey frame, so judges can't read it. Every dashboard shot must be zoomed IN so the part being talked about fills most of the frame and its text is easy to read on a laptop. Record the live app at 1920x1080 with the page zoomed in (for example deviceScaleFactor 2, or browser zoom 150 to 200%), or crop tightly into your recording. Pans and slow push-ins are fine; pulling back to the full page is not.
+
+3. BIGGER OPENING
+Scene 1's text is small in the top-left with empty space below. Make Priya's message and the agent's draft large and centred so they fill the frame (body text at least 40 px at 1080p), with the same one-by-one highlights.
+
+4. SECTIONED STRUCTURE
+Show a small chapter label at the start of each part (for example "1 · House Standard") for about 2 seconds, in the brand style. New timeline and final narration below; read it exactly as written.
+
+0:00 to 0:16 THE PROBLEM
+Animated, large: Priya's message, then the agent's draft, with the problems highlighted one at a time.
+Narration: "June's AI agent just wrote this to a new client. It quotes last month's price. It promises a logo in three days, when June needs two weeks. And half of it is filler that answers nothing, sent with total confidence."
+
+0:16 to 0:30 MEET MINTMARK
+The Seedance desk b-roll, then the Mintmark name card, then the five part names appearing one by one: House Standard, Quality Desk, Gatekeeper, Truth Keeper, Recovery.
+Narration: "June runs Ridgeline Studio alone, and her agents reply to clients while she designs. Mintmark is the quality desk between them. It has five parts: the House Standard, the Quality Desk, the Gatekeeper, the Truth Keeper, and Recovery."
+
+0:30 to 0:48 1 · HOUSE STANDARD
+Live app, House Standard page, zoomed in on "What Mintmark knows": the prices table, services, claims and voice, with a slow pan down.
+Narration: "It starts with the House Standard: June's business, written down once. Her prices, how long each job takes, what she offers and what she doesn't, the claims she can prove, and how she writes. Every check is judged against this page, not against what sounds right."
+
+0:48 to 1:48 2 · QUALITY DESK
+a) Review queue, "Handled by Mintmark", open Priya's reply at the top of the Sent list. Zoom in so the pop-up fills the frame: the client's question, then the before and after, then push in on the "Why it changed" rule lines so each one is readable. Stamp thud on each rule line.
+b) Scroll to "Sent back to the agent" (hold on "Said nothing the client needed"), then the "Pattern spotted" card.
+c) "Needs you (2)": zoom in on the Meridian refund card and tap "Refund S$200".
+Narration: "Every draft goes through the Quality Desk before it can be sent. Here's the reply to Priya. The AI reads the draft and pulls out every fact and every question. Then the rules judge, with no guessing. S$380 is the old price; June's standard says S$450. Three days breaks her two-week turnaround. Each change names the rule behind it. Sentences Priya wouldn't miss are cut, and fixes only use wording June has already written. Then the whole reply is checked again. Forty-three words in, twenty-seven out, and both questions answered. If a draft says nothing worth sending, it goes back to the agent instead of being polished. And when the desk sees a pattern, like an agent mentioning other clients, it stops every one. Only decisions about money, bookings or trust reach June. Agents can refund up to S$50. This one is S$200, so it's hers. One tap."
+
+1:48 to 2:05 3 · GATEKEEPER
+Live app, "Change requests" page, zoomed in on the top line ("Only the gatekeeper can change the House Standard...") and the "From Recovery: Lock in S$450 as the logo price" card with its Now and After you approve rows. Do not click Approve or Deny.
+Narration: "Only the Gatekeeper can change the House Standard, so agents can never rewrite the rules they're judged by. Updates wait here for June, like Recovery asking to lock in S$450 as the only logo price. When June edits a reply herself, she can teach Mintmark the same way."
+
+2:05 to 2:19 4 · TRUTH KEEPER
+Live app: the "Health · Truth keeper" card on the House Standard page ("52 of 52 entries within their review date"), then the "From Truth keeper: Update the projects claim to 45+" card on the Change requests page. Do not click anything.
+Narration: "The Truth Keeper keeps those facts fresh. Every entry has a review date, and all 52 are current. When the facts move on, it speaks up: June's records now show 45 finished projects, so it suggests updating 40-plus to 45-plus."
+
+2:19 to 2:33 5 · RECOVERY
+Live app, Recovery page, zoomed in on the open incident "Wrong logo price sent to Meridian" and its steps (Detect, Assess, Contain, Correct, Fix the cause). Do not click Take over or Approve and send.
+Narration: "And if a mistake does reach a client, Recovery contains it. It paused the agent, held two more quotes with the old price, drafted the correction, and linked the fix, so it can't happen twice."
+
+2:33 to 2:47 RESULTS
+The four stat cards from version 1.
+Narration: "We tested the desk on 50 drafts. It caught all 19 planted mistakes and all 4 empty replies, and let 24 of 25 clean replies through untouched."
+
+2:47 to 3:00 CLOSE
+The website (about 5 s, from the top), the Seedance laptop-closing shot, then the end card.
+Narration: "Mintmark runs on QwenWork. The Quality Desk, Gatekeeper and Recovery are QwenWork skills, and June's desk is a QwenWork Page with its own database. Mintmark. Every reply, checked before it's sent."
+
+5. ORDER AND STATE OF THE LIVE APP
+- I'm putting Priya's reply back on the dashboard now (it was cleared by your reset). Before recording the Quality Desk part, check that Priya's reply is at the top of the Sent list in "Handled by Mintmark". If it isn't there yet, wait 5 minutes and check again. Never reset to make it appear.
+- Record everything else first and the refund tap last, because the tap changes the dashboard.
+- If a section's narration runs long at the new pace, trim pauses, not words. If the whole video comes out well under 180 s, tell me rather than adding filler.
+
+Deliver the new MP4 as Mintmark-Demo-v2.mp4, then open ?reset=1 once.

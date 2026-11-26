@@ -1,0 +1,5 @@
+Mintmark is the quality desk for one-person companies. Solo founders let AI agents answer clients, but many drafts are AI slop: wrong (old prices, impossible deadlines, unprovable claims, another client's details) or empty (filler that says nothing), sent with confidence.
+
+Mintmark checks every draft before it reaches a client. The founder writes her facts once in the House Standard. The Quality Desk uses AI to read each draft for facts, promises and questions; fixed rules then judge it against that standard, citing the rule for every finding. It fixes only with her own wording, re-checks the result, sends back empty replies, and asks her only about money, bookings and trust. Only the Gatekeeper changes the rules, the Truth Keeper keeps facts current, and Recovery contains slip-ups.
+
+Built on QwenWork: skills plus a QwenWork Page with its own database. On 50 test drafts it caught 19 of 19 planted mistakes and 4 of 4 empty replies, and left 24 of 25 clean replies untouched.

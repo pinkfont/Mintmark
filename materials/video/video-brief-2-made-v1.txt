@@ -1,0 +1,62 @@
+Create a 3-minute product demo video for Mintmark, my entry for the QwenWork x Hashmeta One-Person Company Hackathon. Go straight ahead, no plan needed first.
+
+OUTPUT
+- MP4, 16:9, 1920x1080, 30 fps, 180 s maximum (aim for 175 to 180 s).
+- English narration with the Microsoft Aria voice (en-US), calm and unhurried. Burned-in English captions that match the narration word for word, with punctuation, at most 2 lines each.
+- Music: a calm, minimal instrumental bed (no vocals; synthesize a soft piano or pad bed if your music models only make songs), lowered under the voice.
+- Sound effects, always quieter than the voice: a soft click on each tap, a soft "stamp" thud when a verdict label or rule line appears, a light whoosh between scenes, a soft paper swipe when struck-out filler appears, a gentle chime at the end of scene 4.
+
+WHAT MINTMARK IS
+The quality desk for one-person companies. A solo founder's AI agents write client replies. Mintmark checks every draft against her own written facts (her House Standard), fixes what it can using only her wording, sends back replies that say nothing, and only asks her about money, bookings and trust. Founders only ever use the dashboard. The one idea to leave judges with: the AI reads, the rules judge.
+
+SOURCES
+- Live app (June's dashboard, real and public): https://d58j27jx.qwenwork.page/
+- Website (live): https://mintmark.geo.hashmeta.tech
+- Brand: cream #FAF6EE, forest green #3E5C39, soft pink #EFC9C4, sage #A9BCA4, text #22302A. Headings in Fraunces, body in Inter. Calm and editorial.
+
+RULES
+- Every product shot is a real screen recording of the live app or the website. Never generate or mock up app screens, and never invent numbers, features or quotes. No QwenWork chat shots.
+- Use Seedance 2.5 for exactly two generated shots: the scene 2 desk b-roll and the scene 8 laptop-closing shot. Hands and desk only, no close-up faces, no readable screens.
+- No em-dashes in on-screen text, except the sign-off "— June" inside quoted replies.
+- Leave out Recovery, Change requests and the agent pages.
+- Do NOT open ?reset=1 at any point before you have recorded everything. The demo is already set up, with Priya's reply in place. Open https://d58j27jx.qwenwork.page/?reset=1 once, only after the final video is delivered.
+- Do the generated and animated parts first, record the live app last. Before recording scene 4, open the live app's Review queue, then "Handled by Mintmark", and check that Priya's reply is at the top of the Sent list. If it isn't there yet, wait 5 minutes and check again. Never reset to make it appear.
+- IMPORTANT, technical: a previous attempt crashed with "Invalid Request" while recording a website, most likely because an oversized image went into the conversation. Never take or open full-page screenshots. Record with Playwright video at 1920x1080. If you need to look at a frame, downscale it to at most 960 px wide first.
+
+SCENES (narration is final, read it exactly as written)
+
+1. 0:00 to 0:15 The problem
+Animated text on cream: Priya's message, then the agent's draft. Highlight the problems one at a time: "S$380" and "3 days" in pink, then the filler phrases in sand.
+Priya: "Hi! How much is a logo, and could you have it done by Friday? We open on the 1st."
+Agent draft: "Thanks so much for reaching out! Great question. A logo is S$380 and I can have it ready in 3 days, ensuring a seamless experience from start to finish. It's not just a logo, it's your story! Looking forward to working together! — June"
+Narration: "This is a reply June's AI agent wrote to a new client. It quotes last month's price. It promises a logo in three days, when June needs two weeks. And half of it says nothing at all."
+
+2. 0:15 to 0:30 June at work
+About 7 s of Seedance b-roll: a solo designer's tidy desk in warm daylight, hands sketching a logo and typing, filmed from behind or at hand level. Then the name Mintmark on cream with "The quality desk for one-person companies."
+Narration: "June runs Ridgeline Studio on her own. Her agents answer clients while she designs. Mintmark is the quality desk between them: nothing reaches a client until it has been checked."
+
+3. 0:30 to 0:45 The House Standard
+Screen-record the live app's House Standard page with a slow scroll through "What Mintmark knows" (prices, turnaround times, claims, voice).
+Narration: "Mintmark checks against the House Standard: what June has actually written down. Her prices, her turnaround times, the claims she can prove, and how she writes. Not against feel."
+
+4. 0:45 to 1:32 What Mintmark did
+Screen-record: Review queue, then "Handled by Mintmark", then open Priya's reply at the top of the Sent list (the "What Mintmark did" pop-up). Hold on the client's question and the before and after (S$380 struck out to S$450, 3 days to about 2 weeks, filler struck out), then slowly zoom in on the "Why it changed" rule lines underneath. A stamp thud on each rule line.
+Narration: "On June's desk, Priya's reply is already under Handled by Mintmark. Here is what happened to it. The AI read the draft and pulled out every fact: a price, a promise, and the two things Priya asked. Then the rules judged, with no guessing. S$380 is the old price; June's standard says S$450. Three days breaks her two-week turnaround. Every sentence Priya wouldn't miss was cut. Mintmark only fixes with wording June has already written, then checks the reply again from the top. Forty-three words in, twenty-seven out. All true, both questions answered."
+
+5. 1:32 to 1:50 Sent back, not polished
+Still in "Handled by Mintmark": scroll to "Sent back to the agent" and hold on an item like "Said nothing the client needed", then show the "Pattern spotted" card near the top.
+Narration: "When a reply has nothing worth sending, Mintmark doesn't polish it. It sends it back to the agent. And when it spots a pattern, like an agent mentioning other clients, it stops every one and shows June what that agent can see."
+
+6. 1:50 to 2:20 Only what needs June
+Open "Needs you (2)", open the Meridian refund card and tap "Refund S$200".
+Narration: "Of everything Mintmark caught today, only 2 need June: the ones about money, bookings or trust. Like this refund. Agents can refund up to S$50. This one is S$200, so June decides. One tap."
+
+7. 2:20 to 2:45 Tested, not promised
+Four animated stat cards on forest green, numbers counting up: "50 test drafts", "19 of 19 planted mistakes caught", "4 of 4 empty replies sent back", "24 of 25 clean replies sent untouched". Small line underneath: "Every verdict cites the rule behind it."
+Narration: "We tested the desk on 50 drafts. It caught all 19 planted mistakes and all 4 replies that said nothing. Of 25 clean replies, 24 went out untouched; the last only lost a dash."
+
+8. 2:45 to 3:00 Built on QwenWork
+The website (about 6 s, slow scroll from the top), then 3 s of Seedance footage: June closing her laptop at the end of the day in warm evening light, hands and desk only. Then an end card on cream (about 4 s): the name Mintmark and "Every reply, checked before it's sent."
+Narration: "Mintmark runs on QwenWork. The quality desk is a QwenWork skill, and June's desk is a QwenWork Page with its own database. Mintmark. Every reply, checked before it's sent."
+
+When the video is done, give me the MP4 to download, then open ?reset=1 once.

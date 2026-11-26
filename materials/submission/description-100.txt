@@ -1,0 +1,1 @@
+Stops AI slop before it reaches clients: every AI-written reply checked against your own facts.

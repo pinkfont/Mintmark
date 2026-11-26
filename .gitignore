@@ -6,3 +6,7 @@ dist/
 .env.*
 __pycache__/
 *.pyc
+
+# Large video files stay on your computer only
+materials/video/*.zip
+materials/video/*.mp4

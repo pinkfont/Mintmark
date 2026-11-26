@@ -1,0 +1,60 @@
+Create a 3-minute product demo video for Mintmark, my entry for the QwenWork x Hashmeta One-Person Company Hackathon.
+
+OUTPUT
+- Format: MP4, 16:9, 1920x1080, 30 fps
+- Duration: 180 s maximum (aim for 170 to 180 s)
+- English narration: calm, warm, clear voice, unhurried pace. Burned-in English captions that match the narration word for word.
+- Audio: quiet background music under the narration (calm, minimal, modern, no lyrics), lowered whenever the voice speaks.
+- Sound effects, always quieter than the voice: a soft UI click on each tap, a soft "stamp" thud when a verdict label (Fixed, Sent back, Needs you) appears or a rule is flagged, a light whoosh between scenes, a soft paper swipe when filler sentences are deleted, and a gentle chime when the re-check passes.
+
+WHAT MINTMARK IS
+Mintmark is the quality desk for one-person companies. A solo founder's AI agents write client replies. Mintmark checks every draft against the founder's own written facts (her House Standard), fixes what it can using only her wording, sends back replies that say nothing, and only asks her about money, bookings and trust. The one idea judges should leave with: the AI reads, the rules judge.
+
+SOURCES
+- Live web app (real and public, record it): https://d58j27jx.qwenwork.page/
+- Website: https://mintmark.geo.hashmeta.tech (use it only if it loads)
+- Brand: cream background #FAF6EE, forest green #3E5C39, soft pink #EFC9C4, sage #A9BCA4, text #22302A. Headings in Fraunces, body text in Inter. Calm and editorial.
+
+RULES
+- Every product shot must be a real screen recording of the live app or of QwenWork itself. Never generate or mock up app screens, and never invent numbers, features or quotes.
+- Use an AI video model (for example Seedance 2.5, or the best one you have) only for the short b-roll in scene 2, and nothing in it may look like product UI.
+- When a wait is sped up, show a small "Sped up" label.
+- No em-dashes in on-screen text, except the sign-off "— June" inside the quoted replies.
+- Leave out Recovery, Change requests and the agent pages.
+- Order of work: first open https://d58j27jx.qwenwork.page/?reset=1 so the demo data is fresh, then do scene 4, then record scenes 3 and 5.
+
+SCENES (the narration is final, read it exactly as written)
+
+Scene 1 (0:00 to 0:15) The problem
+Animated text on cream: Priya's message, then the agent's draft. Highlight the problems one at a time: "S$380" (wrong price) and "3 days" (impossible deadline) in pink, then the filler phrases in sand.
+Priya: "Hi! How much is a logo, and could you have it done by Friday? We open on the 1st."
+Agent draft: "Thanks so much for reaching out! Great question. A logo is S$380 and I can have it ready in 3 days, ensuring a seamless experience from start to finish. It's not just a logo, it's your story! Looking forward to working together! — June"
+Narration: "This is a reply June's AI agent wrote to a new client. It quotes last month's price. It promises a logo in three days, when June needs two weeks. And half of it says nothing at all."
+
+Scene 2 (0:15 to 0:30) June at work, then the product
+6 to 8 seconds of generated b-roll: a solo designer's tidy desk in warm daylight, hands sketching a logo and typing, filmed from behind or at hand level (no close-up faces). Then the name Mintmark on cream with the line "The quality desk for one-person companies."
+Narration: "June runs Ridgeline Studio on her own. Her agents answer clients while she designs. Mintmark is the quality desk between them: nothing reaches a client until it has been checked."
+
+Scene 3 (0:30 to 0:45) The House Standard
+Screen-record the House Standard page of the live app with a slow scroll through "What Mintmark knows" (prices, turnaround times, claims, voice).
+Narration: "Mintmark checks against the House Standard: what June has actually written down. Her prices, her turnaround times, the claims she can prove, and how she writes. Not against feel."
+
+Scene 4 (0:45 to 1:45) The live check in QwenWork
+If the Mintmark quality-desk skill is available in this task, run "Mintmark, check Priya's enquiry" and screen-record the whole run, sped up to fit, with the "Sped up" label. Zoom in on: the facts the AI read, each rule broken with its House Standard entry (S$380 against price-logo, S$450 since 1 Nov; 3 days against lead-logo, 2 weeks), the deleted filler, the re-check passing, and the final reply. If the skill is not available in this task, stop and tell me before making anything, and I will attach a recording of the run.
+Final reply: "Hi Priya, a logo design is S$450 and takes about 2 weeks. If you need it sooner, I can check whether a rush slot is possible. — June"
+Narration: "Here is that draft going through the desk, live in QwenWork. First, the AI reads. It pulls out every fact: a price, a promise, and the two things Priya asked. Then the rules judge, with no guessing. S$380 is the old logo price; June's standard says S$450 since the first of November. Three days breaks her two-week turnaround. Each finding names the rule it broke. Then the substance check. Would Priya miss this sentence if we deleted it? 'Thanks so much for reaching out.' 'It's not just a logo, it's your story.' No. They go. Mintmark only fixes with wording June has already written, never a guess, and the fixed reply is checked again from the top. It passes. Forty-three words in, twenty-seven out. Every one of them true, and both questions answered."
+
+Scene 5 (1:45 to 2:20) June's desk
+Screen-record the live app's Review queue. Open "Handled by Mintmark" and show Priya's reply at the top with its before and after. Then open "Needs you (2)", open the Meridian refund card and tap "Refund S$200".
+Narration: "On June's desk, Priya's reply is already under Handled by Mintmark, before and after side by side. Of everything Mintmark caught today, only 2 need June: the ones about money, bookings or trust. Like this refund. Agents can refund up to S$50. This one is S$200, so June decides. One tap."
+
+Scene 6 (2:20 to 2:45) Tested, not promised
+Four clean animated stat cards on forest green, numbers counting up: "50 test drafts", "19 of 19 planted mistakes caught", "4 of 4 empty replies sent back", "24 of 25 clean replies sent untouched". Small line underneath: "Every verdict cites the rule behind it."
+Narration: "We tested the desk on 50 drafts. It caught all 19 planted mistakes and all 4 replies that said nothing. Of 25 clean replies, 24 went out untouched; the last only lost a dash."
+
+Scene 7 (2:45 to 3:00) Built on QwenWork
+Quick shots of QwenWork (the skill and the Page), then the Mintmark website if it loads, then an end card on cream: the name Mintmark and "Every reply, checked before it's sent."
+Narration: "Mintmark runs on QwenWork. The quality desk is a QwenWork skill, and June's desk is a QwenWork Page with its own database. Mintmark. Every reply, checked before it's sent."
+
+BEFORE YOU RENDER
+Reply with a short plan first: which shots are screen recordings and which are generated, the video model, the voice, the music and sound effects, and whether you can run the live check in this task. Wait for my OK, then render. When the video is done, open https://d58j27jx.qwenwork.page/?reset=1 once more so the demo is back to its starting state.
